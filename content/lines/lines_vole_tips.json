@@ -3,10 +3,13 @@
     { "text": "Vole: Stand on your pad when I call the lot, my friend, or you are not in it at all!" },
     { "text": "Vole: Step back off the pad and you are out of that lot for good. No second thoughts in this hall!" },
     { "text": "Vole: The weight on the card is exact, to the kilo. The crate itself weighs four if small, nine if large." },
-    { "text": "Vole: The smell is the strongest one inside: rot, then fish, then spice, perfume, tar. 'None' means none at all." },
-    { "text": "Vole: The stencil is the port of loading, and the port's manifest never lies. Northfold is wool and timber, Saffra spice, Kettlemouth iron." },
+    { "text": "Vole: The smell is the strongest one inside: rot, then fish, then spice, perfume, tar. 'Nothing' means nothing at all." },
+    { "text": "Vole: The stencil is the port of loading. Northfold ships wool and timber, Saffra spice, Kettlemouth iron, Lisle glass and scent, Gullrock fish and salvage." },
+    { "text": "Vole: A crate with its stencil scraped off is Unmarked: anything at all, and never more than one a round. Fortune or rubbish, who can say?" },
+    { "text": "Vole: In the Preview, stand right beside a crate, open its card and press Inspect. Hold still two seconds and you will know how many things rattle inside. Once a round, mind." },
     { "text": "Vole: The price climbs by two, then by five from sixty, then by ten from a hundred and fifty. Mind your coin!" },
     { "text": "Vole: Last one on a pad takes the crate at the price showing. If you all flinch at once, I draw a name." },
-    { "text": "Vole: Between rounds, Penhallow at the east counter pays full value for anything worth a copper. Most coin at closing wins!" }
+    { "text": "Vole: Between rounds, Penhallow at the east counter pays full value for anything worth a copper. Most coin at closing wins!" },
+    { "text": "Vole: The night ends with the Quiet Crate: no clock, one sealed bid each, and the highest pays what they wrote. Leave yourself some coin for it." }
   ]
 }

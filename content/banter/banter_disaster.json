@@ -1,7 +1,7 @@
 {
   "cue": "disaster",
   "lines": [
-    "{price} coin for... that. {winner}, I am so sorry. Truly. Ha!",
+    "{price} coin for {value} coin of cargo. The House thanks you for your generosity, {winner}.",
     "A disaster! {winner} pays {price} for {value} worth of cargo. The hall will remember this.",
     "{winner} has bought the most expensive rubbish in Brackwater. Minus {loss}!",
     "Somebody fetch {winner} a chair. Minus {loss}. Oh, that is grim.",

@@ -22,6 +22,21 @@ export function names(list: readonly string[]): string {
   return list.length <= 1 ? (list[0] ?? '') : `${list.slice(0, -1).join(', ')} and ${list.at(-1)}`;
 }
 
+/** What each smell is like, for the call line's `{nose}` (story.md, Tone and voice). */
+const NOSES: Record<string, string> = {
+  rot: 'something that died at sea',
+  fish: 'low tide on Gullet Quay',
+  spice: 'Christmas in a pepper mill',
+  perfume: "a duchess's handkerchief",
+  tar: 'a shipyard on a hot day',
+  none: 'an empty church',
+};
+
+/** A port's stencil as Vole says it: "Lisle stencil", or "no stencil". */
+export function stencilWords(stencil: string): string {
+  return stencil === 'no stencil' ? 'no stencil' : `${stencil.charAt(0)}${stencil.slice(1).toLowerCase()} stencil`;
+}
+
 /** Fills `{name}` placeholders; `{Name}` gives the value with a capital first letter. */
 export function fill(line: string, values: Readonly<Record<string, string | number>>): string {
   return line.replace(/\{(\w+)\}/g, (all, key: string) => {
@@ -91,9 +106,10 @@ export function revealPart(
             say(m, 'call', {
               lot: m.lot,
               size: lot.hints.size,
-              stencil: lot.hints.stencil === 'no stencil' ? 'no stencil' : `${lot.hints.stencil} stencil`,
+              stencil: stencilWords(lot.hints.stencil),
               weight: lot.hints.weight,
               smell: lot.hints.smell === 'none' ? 'nothing' : lot.hints.smell,
+              nose: NOSES[lot.hints.smell] ?? 'nothing in particular',
               opening: lot.hints.opening,
             });
           break;
