@@ -23,6 +23,7 @@ Every time is in ms and counted in ticks by the server. Tests shorten them.
 | `stake` | 300 | R5 |
 | `maxHalls` | 12 | R4 |
 | `regularsAfterMs` | 60000 | R3 |
+| `abandonMs` | 60000 | R30 |
 | `countdownMs`, `fullCountdownMs` | 20000, 5000 | R2 |
 | `gatheringMs` | 20000 | R6 |
 | `rounds`, `lotsPerRound` | 5, 4 | R6, R8 |
@@ -102,3 +103,13 @@ seat entity is a purse (name, bag, coin); its figure is spawned on its
 pad or back tile. Short tables (2 or 3 signed for `regularsAfterMs`)
 take regulars in seating order up to `minSeats`; `auction:table` lists
 them as `regulars`.
+
+## Disconnects (R30)
+
+A seat is its player's character: logging back in during the match
+(the `perMatch` policy still answers the copy) gives the seat the new
+entity, placed in its booth or outside it as the phase needs, and
+sends the match's state. While away the seat shows the coin it left
+with and is out of every lot whose Call ends. With no human seat
+connected for `abandonMs` the match ends at once (`aborted`, no
+Closing, no records).
