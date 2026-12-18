@@ -75,13 +75,16 @@ export function revealPart(
 
   const standings = (m: Match, force = false, only?: readonly EntityId[]): void => {
     const inLot = m.phase === 'clock' ? m.inLot : null;
+    // R30: a seat is away from the moment its player's connection drops, not only once the engine lets the character go.
+    const online = new Set(ctx.players().filter((p) => p.online).map((p) => p.entity));
+    const away = (s: Match['seats'][number]) => s.character !== null && (!m.instance.entities.exists(s.entity) || !online.has(s.entity));
     const seats = m.seats.map((s) => ({
       name: s.name,
       booth: s.booth,
       coin: m.coin(s),
       lots: s.lotsWon,
       inLot: inLot === null ? null : inLot.includes(s.entity),
-      ...(s.left === true ? { away: 'left' as const } : s.character !== null && !m.instance.entities.exists(s.entity) ? { away: 'away' as const } : {}),
+      ...(s.left === true ? { away: 'left' as const } : away(s) ? { away: 'away' as const } : {}),
     }));
     const key = JSON.stringify(seats);
     if (only !== undefined) {

@@ -236,8 +236,10 @@ beside it says the same rules as five tips, in order. The card's lines
   cannot bid in the Last Lot unless back. If they log back in during
   the match they arrive in their booth or on the hall floor as the
   phase needs. If no human seat is connected for 60 s the match ends at
-  once without logbook records. (Back within the engine's linger time,
-  10 s, the character never left: it was moved with the booths.)
+  once without logbook records. The standings mark the seat "(away)"
+  from the moment its connection drops until it is back. (Back within
+  the engine's linger time, 10 s, the character never left: it was
+  moved with the booths.)
 - **R31. Leaving.** The `/leave` command during a match (for now
   `/auction-leave`, or the standings panel's Leave button, clicked
   twice; #98) sends the player to where they signed (the hall floor or

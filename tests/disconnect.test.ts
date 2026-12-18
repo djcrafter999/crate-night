@@ -79,3 +79,21 @@ scenario('R30: a match whose humans are all away for 60 s ends at once, without 
   await world.advance({ ticks: 2 });
   expect(again.mapId()).toBe('crate-night:quay');
 }, 60_000);
+
+scenario('R30: the standings mark a seat away as soon as its tab closes, and clear the mark when it is back', async (t) => {
+  const world = await t.startGame(game, { seed: 2 });
+  const players = await bots(world, 4);
+  const [p1, p2] = players;
+  await startMatch(world, players);
+  await untilPhase(world, 'preview', 1);
+  const p1Shown = () =>
+    (p2!.events().filter((e) => e.name === 'auction:standings').at(-1)!.data as { seats: { name: string; away?: string }[] }).seats.find((s) => s.name === 'p1')!;
+  expect(p1Shown().away).toBeUndefined();
+  p1!.close();
+  // Within the engine's linger time the character still stands in the hall, and the seat already shows as away.
+  await world.advance({ seconds: 1 });
+  expect(p1Shown().away).toBe('away');
+  await world.bot('p1');
+  await world.advance({ ticks: 3 });
+  expect(p1Shown().away).toBeUndefined();
+}, 60_000);
