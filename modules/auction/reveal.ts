@@ -81,6 +81,7 @@ export function revealPart(
       coin: m.coin(s),
       lots: s.lotsWon,
       inLot: inLot === null ? null : inLot.includes(s.entity),
+      ...(s.left === true ? { away: 'left' as const } : s.character !== null && !m.instance.entities.exists(s.entity) ? { away: 'away' as const } : {}),
     }));
     const key = JSON.stringify(seats);
     if (only !== undefined) {

@@ -238,10 +238,12 @@ beside it says the same rules as five tips, in order. The card's lines
   phase needs. If no human seat is connected for 60 s the match ends at
   once without logbook records. (Back within the engine's linger time,
   10 s, the character never left: it was moved with the booths.)
-- **R31. Leaving.** The `/leave` command during a match sends the
-  player to where they signed (the hall floor or the quay); their seat
-  stays in the standings, out of every remaining lot, and gets no
-  logbook record.
+- **R31. Leaving.** The `/leave` command during a match (for now
+  `/auction-leave`, or the standings panel's Leave button, clicked
+  twice; #98) sends the player to where they signed (the hall floor or
+  the quay); their seat stays in the standings with the coin it had,
+  marked "left", out of every remaining lot and the Last Lot, and gets
+  no logbook record. They cannot go back into that match.
 - **R32. Regulars.** A regular is a house bidder with 300 coin. It
   decides its ceiling for each lot from the public hints alone, using
   its strategy in `docs/content.md` (Regulars); it never sees contents

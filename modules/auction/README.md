@@ -113,3 +113,11 @@ sends the match's state. While away the seat shows the coin it left
 with and is out of every lot whose Call ends. With no human seat
 connected for `abandonMs` the match ends at once (`aborted`, no
 Closing, no records).
+
+## Leaving (R31)
+
+The player command `auction-leave` (and the standings panel's Leave
+button) sends a seated player to the quay beside their table. The seat
+stays in the standings (`away: 'left'`) with the coin it had, out of
+every remaining lot and the Last Lot; the policy no longer lets that
+character into the copy.
