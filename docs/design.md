@@ -85,8 +85,9 @@ anything else.
 
 - **R1. Signing.** A player signs for the next match by standing on a
   free signing pad (8 pads per signing table) and unsigns by stepping
-  off. In milestones M1 and M2 the pads are in the hall itself; from
-  M3 they are on Gullet Quay.
+  off. In milestones M1 and M2 the pads are in the hall itself, and
+  while a match runs in the one shared hall the table takes no
+  signatures; from M3 they are on Gullet Quay.
 - **R2. Starting countdown.** When 4 pads are taken, a 20 s countdown
   starts and players may still sign; the match starts when it ends, or
   5 s after the 8th pad is taken if sooner. If signed players drop

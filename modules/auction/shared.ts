@@ -1,5 +1,5 @@
-import { ref, z } from '@flagstone-engine/schema';
-import { defineComponent, defineIntent, defineModule } from '@flagstone-engine/sim';
+import { type EntityId, ref, z } from '@flagstone-engine/schema';
+import { defineComponent, defineEvent, defineIntent, defineModule } from '@flagstone-engine/sim';
 
 const ms = (fallback: number, what: string) => z.number().int().min(50).default(fallback).describe(what);
 
@@ -117,6 +117,21 @@ export const TalkIntent = defineIntent({
   schema: z.strictObject({ entity: z.number().int().positive() }),
 });
 
+/** The signing table as everyone in the hall sees it (R1, R2): sent on every change. */
+export const TableEvent = defineEvent({
+  name: 'auction:table',
+  schema: z.strictObject({
+    /** Names of the signed players, in pad order (pad 1 first; empty pads left out). */
+    signed: z.array(z.string()),
+    pads: z.number().int(),
+    /** Server tick the countdown ends at, or null when there is none. */
+    startsAt: z.number().int().nullable(),
+    /** A match is running: the table waits for it to end. */
+    busy: z.boolean(),
+  }),
+  broadcast: false,
+});
+
 export const auctionModule = defineModule({
   id: 'auction',
   version: '0.1.0',
@@ -133,11 +148,23 @@ export const auctionModule = defineModule({
   entityTypes: { figure: FigureProps, plinth_crate: PlinthCrateProps, stage_crate: StageCrateProps },
   components: { FigureTag },
   intents: { TalkIntent },
+  events: { TableEvent },
 });
 
 /** What other modules and scripts get from ctx.use('auction'). */
 export interface AuctionApi {
   readonly config: AuctionConfig;
+  /** Who is signed at the hall's table, in pad order, and when the countdown ends (tick, or null). */
+  table(): { signed: EntityId[]; startsAt: number | null };
+  /** The running match, or null. */
+  match(): MatchView | null;
+}
+
+/** A running match as the API shows it. */
+export interface MatchView {
+  /** Seats' entities, in booth order (booth 1 first). */
+  readonly seats: readonly EntityId[];
+  readonly startedAt: number;
 }
 
 declare module '@flagstone-engine/sim' {
