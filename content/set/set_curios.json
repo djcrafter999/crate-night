@@ -1,0 +1,10 @@
+{
+  "name": "Cabinet of Curiosities",
+  "items": [
+    "crate-night:stuffed_parrot",
+    "crate-night:old_boot",
+    "crate-night:ivory_comb",
+    "crate-night:opera_glasses"
+  ],
+  "bonus": 100
+}
