@@ -1,0 +1,134 @@
+import type { EntityId } from '@flagstone-engine/schema';
+import type { ServerContext } from '@flagstone-engine/server';
+import { type MapInstance, Name, Position, Sprite, Unsaved } from '@flagstone-engine/sim';
+import type { Match, MatchParts, Seat } from './match.ts';
+import { type AuctionConfig, type auctionModule, ClockEvent, CrateTag } from './shared.ts';
+
+type Ctx = ServerContext<typeof auctionModule>;
+
+/** R16: the step from a price, by the first `clockSteps` entry whose `below` is above it. */
+export function stepFrom(config: AuctionConfig, price: number): number {
+  return config.clockSteps.find((s) => s.below === undefined || price < s.below)?.step ?? 1;
+}
+
+/**
+ * The clock auction of one lot (R15 to R20). The Call ends with the seats
+ * on their pads in the lot. The clock starts at the opening price and steps
+ * every `stepMs`. A seat off its pad is out for good. A seat short of coin
+ * for the next price is out before it shows. One seat left wins at the
+ * price showing; seats that all leave on the same step are drawn among.
+ */
+export function clockPart(
+  ctx: Ctx,
+  hall: MapInstance,
+  onPad: (m: Match, seat: Seat) => boolean,
+): MatchParts & { state(): { price: number; in: EntityId[] } | null } {
+  const { world, config } = ctx;
+  const sizes = ctx.content('crate_size');
+  const stand = ctx.placed('stage_crate').find((p) => p.mapId === hall.mapId)?.entity;
+  let price = 0;
+  let inLot: Seat[] = [];
+  let out: Seat[] = [];
+  let nextAt: number | null = null;
+  let crate: EntityId | null = null;
+
+  const send = (m: Match): void => {
+    const to = m.audience();
+    if (to.length === 0) return;
+    ctx.notify(
+      ClockEvent,
+      {
+        round: m.round,
+        lot: m.lot,
+        price,
+        in: inLot.map((s) => s.name),
+        out: out.map((s) => s.name),
+        nextAt,
+        result: m.result === null ? null : m.result.winner === null ? 'passed' : 'sold',
+        winner: m.result?.winner?.name ?? null,
+      },
+      to,
+    );
+  };
+  const decide = (m: Match, winner: Seat | null): void => {
+    m.result = { winner, price };
+    nextAt = null;
+    send(m);
+  };
+  /** Takes seats out of the lot; returns true once the lot is decided. */
+  const takeOut = (m: Match, leaving: Seat[]): boolean => {
+    if (leaving.length === 0) return false;
+    inLot = inLot.filter((s) => !leaving.includes(s));
+    out = [...out, ...leaving];
+    if (inLot.length === 1) {
+      decide(m, inLot[0]!);
+      return true;
+    }
+    if (inLot.length === 0) {
+      // R19: everyone left on the same step: one of them, drawn with the seeded RNG.
+      decide(m, leaving[world.rng.int(0, leaving.length - 1)]!);
+      return true;
+    }
+    send(m);
+    return false;
+  };
+  const removeCrate = (): void => {
+    if (crate !== null && hall.entities.exists(crate)) hall.entities.destroy(crate);
+    crate = null;
+  };
+
+  return {
+    state: () => (nextAt === null && inLot.length === 0 ? null : { price, in: inLot.map((s) => s.entity) }),
+    entered(m, phase) {
+      if (phase === 'call') {
+        // The lot's crate goes onto the lot stand for its Call, Clock and Reveal.
+        removeCrate();
+        const lot = m.currentLot();
+        const size = lot === undefined ? undefined : sizes.get(lot.hints.sizeId);
+        if (lot !== undefined && size !== undefined && stand !== undefined) {
+          crate = hall.entities.create();
+          hall.entities.set(crate, Unsaved, {});
+          hall.entities.set(crate, Position, { x: stand.x, y: stand.y, floor: stand.floor, facing: 'south' });
+          hall.entities.set(crate, Sprite, { spriteId: size.sprite, animation: 'idle' });
+          hall.entities.set(crate, Name, { name: `Lot ${lot.hints.lot}: ${lot.hints.stencil}` });
+          hall.entities.set(crate, CrateTag, { ...lot.hints, where: 'stage' });
+        }
+        price = lot?.hints.opening ?? 0;
+        inLot = [];
+        out = [];
+        nextAt = null;
+      }
+      if (phase === 'sell_break' || phase === 'last_call') removeCrate();
+    },
+    callEnded(m) {
+      // R15: in the lot are the seats on their own pads when the Call ends, if they can pay the opening price.
+      inLot = m.seats.filter((s) => onPad(m, s) && m.coin(s) >= price);
+      out = m.seats.filter((s) => !inLot.includes(s));
+      if (inLot.length === 0) {
+        decide(m, null); // R20: passed in
+        return false;
+      }
+      if (inLot.length === 1) {
+        decide(m, inLot[0]!); // R19: a lone entrant wins at the opening price
+        return false;
+      }
+      nextAt = world.tick + world.ticksFor(config.stepMs);
+      send(m);
+      return true;
+    },
+    clockTick(m) {
+      // R17: off the pad while the clock runs is out at once, for good.
+      if (takeOut(m, inLot.filter((s) => !onPad(m, s)))) return true;
+      if (nextAt === null || world.tick < nextAt) return false;
+      const next = price + stepFrom(config, price);
+      // R18: short of coin for the next price: out before it shows.
+      const poor = inLot.filter((s) => m.coin(s) < next);
+      if (takeOut(m, poor)) return true;
+      price = next;
+      nextAt = world.tick + world.ticksFor(config.stepMs);
+      send(m);
+      return false;
+    },
+    ended: removeCrate,
+  };
+}
