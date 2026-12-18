@@ -90,7 +90,7 @@ export const auction = defineClient(auctionModule, (ctx) => {
   let round: { round: number; lots: { lot: number; size: string; stencil: string; weight: number; smell: string }[] } | null = null;
   type Reveal = { round: number; lot: number; stencil: string; size: string; contents: { name: string; count: number }[]; value: number; price: number; profit: number; winner: string | null; bids?: { name: string; amount: number }[] };
   const results: Reveal[] = [];
-  let standings: { name: string; booth: number; coin: number; lots: number; inLot: boolean | null }[] = [];
+  let standings: { name: string; booth: number; coin: number; lots: number; inLot: boolean | null; away?: 'left' | 'away' }[] = [];
   ctx.on(TableEvent, (t) => {
     tables.set(t.table, t);
   });
@@ -187,16 +187,36 @@ export const auction = defineClient(auctionModule, (ctx) => {
     position: 'top-left',
     mount(el) {
       el.style.cssText = `${BOX};min-width:170px`;
+      const text = document.createElement('div');
+      // R31: leaving the match, in two clicks (no browser dialog): the seat stays in the standings.
+      const leave = document.createElement('button');
+      leave.dataset.action = 'leave';
+      leave.style.cssText = 'margin-top:6px;font-size:11px';
+      let armed = false;
+      leave.addEventListener('click', () => {
+        if (!armed) {
+          armed = true;
+          leave.textContent = 'Click again to leave';
+          return;
+        }
+        armed = false;
+        void ctx.command('/auction-leave');
+      });
+      el.append(text, leave);
       const last = { key: '' };
       ctx.onFrame(() => {
-        if (!inMatch() && phase?.phase !== 'closing') return lines(el, [], last);
+        const shown = inMatch() || phase?.phase === 'closing';
+        el.hidden = !shown;
+        leave.hidden = !inMatch();
+        if (!armed) leave.textContent = 'Leave the match';
+        if (!shown) return lines(text, [], last);
         const rows: Line[] = [{ text: 'Standings', css: `font-weight:bold;color:${GOLD}` }];
         for (const s of [...standings].sort((a, b) => b.coin - a.coin || b.lots - a.lots))
           rows.push({
-            text: `${s.booth}. ${s.name}: ${s.coin} coin, ${s.lots} lot${s.lots === 1 ? '' : 's'}`,
-            css: s.inLot === false ? 'color:#777' : s.inLot === true ? 'color:#9f9' : '',
+            text: `${s.booth}. ${s.name}: ${s.coin} coin, ${s.lots} lot${s.lots === 1 ? '' : 's'}${s.away === 'left' ? ' (left)' : s.away === 'away' ? ' (away)' : ''}`,
+            css: s.away !== undefined || s.inLot === false ? 'color:#777' : s.inLot === true ? 'color:#9f9' : '',
           });
-        lines(el, rows, last);
+        lines(text, rows, last);
       });
       return undefined;
     },

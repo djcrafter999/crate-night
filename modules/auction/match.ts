@@ -15,8 +15,10 @@ export interface Seat {
   entity: EntityId;
   /** The player's character (`char:<id>`), or null for a regular's seat. */
   readonly character: string | null;
-  /** The seat's coin when its player left the world (R30): what it shows while they are away. */
+  /** The seat's coin when its player left the world (R30) or the match (R31): what it shows while they are away. */
   awayCoin?: number;
+  /** R31: the player left the match with the leave command: the seat stays in the standings, out of every lot, with no record. */
+  left?: boolean;
   readonly name: string;
   /** Booth 1 to 8 (R14). */
   readonly booth: number;
@@ -149,12 +151,13 @@ export class Match {
   present(): EntityId[] {
     return this.seats.map((s) => s.entity).filter((e) => this.instance.entities.has(e, PlayerControlled));
   }
+  /** The seat of a player in the match (not one who has left it, R31). */
   seatOf(entity: EntityId): Seat | undefined {
-    return this.seats.find((s) => s.entity === entity);
+    return this.seats.find((s) => s.entity === entity && s.left !== true);
   }
   coin(seat: Seat): number {
-    // R30: a seat whose player is away keeps the coin it had when they left.
-    if (!this.instance.entities.exists(seat.entity)) return seat.awayCoin ?? 0;
+    // R30, R31: a seat whose player is away or has left keeps the coin it had when they went.
+    if (seat.left === true || !this.instance.entities.exists(seat.entity)) return seat.awayCoin ?? 0;
     return this.inventory.currency(seat.entity);
   }
   /** Players being moved inside the hall copy by the match (booths, the door): their arrival is not a return. */

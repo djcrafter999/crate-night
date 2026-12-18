@@ -253,6 +253,28 @@ export const auction = defineServer(auctionModule, (ctx): AuctionApi => {
     returned(r, instance, entity);
     r.match.welcome(entity);
   });
+  // R31: leaving a match for the quay. The seat stays in the standings with its coin, out of every lot left, with no record.
+  // (Named with the module's prefix until the engine allows /leave: #98.)
+  ctx.command({
+    name: 'auction-leave',
+    role: 'player',
+    usage: '',
+    description: 'Leave your match for the quay; your seat stays in the standings, out of every lot left (R31).',
+    run: (_args, actor) => {
+      const player = ctx.players().find((p) => p.online && p.account === actor.name);
+      const r = player === undefined ? undefined : runningIn(world.instanceOf(player.entity));
+      const seat = player === undefined ? undefined : r?.match.seatOf(player.entity);
+      if (player === undefined || r === undefined || seat === undefined) return { ok: false, output: 'You are not in a match.' };
+      seat.awayCoin = r.match.coin(seat);
+      seat.left = true;
+      if (seat.character !== null) seatKeys.delete(seat.character);
+      const table = TABLES.find((t) => t.name === r.match.table) ?? TABLES[0];
+      r.match.instance.requestTransfer(player.entity, { map: QUAY, ...table.back });
+      chat.system(`${seat.name} has left the hall. Their seat stays at ${seat.awayCoin} coin.`, r.match.present().filter((e) => e !== player.entity));
+      return { ok: true, output: 'You leave the hall for the quay. Your seat stays in the standings, out of every lot left.' };
+    },
+  });
+
   // R30: a seat whose player leaves the world keeps its coin in the standings until they are back.
   ctx.onPlayerLeave((instance, entity) => {
     const r = runningIn(instance);
