@@ -19,6 +19,8 @@ export interface Seat {
 
 /** What the rest of the module plugs into the phase runner (lots, booths, clock, reveal, counters). */
 export interface MatchParts {
+  /** Runs every tick of the match, after the phase logic. */
+  tick?(m: Match): void;
   /** A phase was entered (after the event went out). */
   entered?(m: Match, phase: Phase): void;
   /** The Call ended: true when the clock runs (someone is in), false to go straight to the Reveal. */
@@ -49,6 +51,8 @@ export class Match {
   lots: Lot[] = [];
   /** How the current lot ended: its winner (null: passed in) and the price, once decided. */
   result: { winner: Seat | null; price: number } | null = null;
+  /** Seats still in the lot while the clock runs. */
+  inLot: EntityId[] = [];
   readonly instance: MapInstance;
   private readonly ctx: Ctx;
   private readonly parts: readonly MatchParts[];
@@ -107,6 +111,11 @@ export class Match {
   /** Runs every tick of the hall. */
   update(): void {
     if (this.over) return;
+    this.step();
+    if (!this.over) for (const p of this.parts) p.tick?.(this);
+  }
+
+  private step(): void {
     const { world, config } = this.ctx;
     if (this.phase === 'clock') {
       const tick = this.parts.find((p) => p.clockTick !== undefined)?.clockTick;

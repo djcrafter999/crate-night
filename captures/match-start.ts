@@ -5,7 +5,7 @@ export const matchStart = capture(async (c) => {
   const bots = await Promise.all(['ann', 'bram', 'cole'].map((n) => c.bot(n)));
   await Promise.all(bots.map((b, i) => b.moveTo(18 + i, 27)));
   await c.player.walkTo(22, 27);
-  await c.waitFor(async () => ((await c.player.panel('auction:phase')) ?? '').includes('Gathering'), {
+  await c.waitFor(async () => ((await c.player.panel('auction:clock')) ?? '').includes('Gathering'), {
     timeoutMs: 30_000,
     message: 'the match starts with the Gathering',
   });

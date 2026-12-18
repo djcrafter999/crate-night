@@ -1,0 +1,11 @@
+{
+  "cue": "wash",
+  "lines": [
+    "{winner} pays {price} for {value} worth. A wash! Nobody tell the newspapers.",
+    "Even money for {winner}. All that excitement for nothing at all!",
+    "{winner} breaks about even. The crate was worth exactly what you thought. How boring of it.",
+    "Paid {price}, worth {value}. {winner}, you are the most balanced person in this hall.",
+    "A wash for {winner}! Neither richer nor poorer, only older.",
+    "{winner} nods wisely. Fair price, fair cargo. Next!"
+  ]
+}

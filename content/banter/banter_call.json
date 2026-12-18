@@ -1,0 +1,11 @@
+{
+  "cue": "call",
+  "lines": [
+    "Lot {lot}! {Size} crate, {stencil}, {weight} kilos, smelling of {smell}. To your pads!",
+    "And now lot {lot}: a {size} crate, {stencil}, {weight} kilos on the nose, a whiff of {smell}. Who's in?",
+    "Lot {lot}, ladies and gentlemen! {Size}, {stencil}, {weight} kilos, {smell}. Step up!",
+    "Lot {lot}. {Weight} kilos of {stencil} mystery, {size}, and it smells of {smell}. Pads, please!",
+    "Here's lot {lot}: {size} crate, {stencil}, {weight} kilos. The nose says {smell}. Do you dare?",
+    "Lot {lot}! A {size} crate, stencil {stencil}, weighing {weight}, reeking faintly of {smell}. Opening at {opening}!"
+  ]
+}
