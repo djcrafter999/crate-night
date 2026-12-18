@@ -58,7 +58,7 @@ scenario('R21, R27: overflow lands on the booth tile for the winner alone, even 
   expect(await winner.intent('inventory:pickUp', { entity: ground[0]!.id })).toEqual({ ok: true });
 });
 
-scenario('R27: dropping an item in the hall is refused, and nothing moves between two players', async (t) => {
+scenario('R27: dropping an item is refused (here on the quay), and nothing moves between two players', async (t) => {
   const world = await t.startGame(game);
   const inventory = world.server.modules.use('inventory');
   const [ann, bob] = await bots(world, 2);
@@ -66,7 +66,7 @@ scenario('R27: dropping an item in the hall is refused, and nothing moves betwee
   const b = bob!.self().id as EntityId;
   inventory.give(a, 'crate-night:bronze_bell', 1);
   inventory.addCurrency(a, 100);
-  expect(await ann!.intent('inventory:drop', { bag: 0 })).toEqual({ ok: false, code: 'no_drops_in_the_hall' });
+  expect(await ann!.intent('inventory:drop', { bag: 0 })).toEqual({ ok: false, code: 'no_drops' });
   for (const [intent, data] of [
     ['trade:request', { player: 'p2' }],
     ['trade:offer', { slot: 0, count: 1 }],

@@ -3,6 +3,8 @@
 Crate Night's game-local module: signing and matches, lots and hints, the
 clock auction, payment and reveal, selling and the no-transfer guards.
 Rules are R1 to R29 and R33 in `docs/design.md`; content in `docs/content.md`.
+Players sign at the two tables on Gullet Quay; every match plays in its
+own copy of the hall (the `perMatch` instance policy, R4).
 
 ```ts
 import { auction } from '#auction';
@@ -19,6 +21,7 @@ Every time is in ms and counted in ticks by the server. Tests shorten them.
 | `minSeats` | 4 | R2 |
 | `maxSeats` | 8 | R1 |
 | `stake` | 300 | R5 |
+| `maxHalls` | 12 | R4 |
 | `countdownMs`, `fullCountdownMs` | 20000, 5000 | R2 |
 | `gatheringMs` | 20000 | R6 |
 | `rounds`, `lotsPerRound` | 5, 4 | R6, R8 |
@@ -62,3 +65,26 @@ Every time is in ms and counted in ticks by the server. Tests shorten them.
   `over_coin`. The bidder alone gets `auction:your_bid` `{ amount }`; the
   Last Lot's `auction:reveal` carries `bids`, every bid, highest first.
   The bid panel has a number field, -5 and +5 and Bid (keys -, = and B).
+
+## Matches and hall copies
+
+- The quay's pads are tagged `sign` and `table_a` or `table_b`. When a
+  table's countdown ends the module creates the hall copy `match-<n>`,
+  seats the players (stake, empty bag) and moves them in at the
+  gathering spot; the Gathering starts on the copy's first tick.
+- The instance policy `perMatch` (set on the hall's `map.json`) answers a
+  seated character with its match's key and anyone else with no copy, so
+  a portal or teleport into the hall fails and a login goes to the quay.
+- While `maxHalls` matches run a table's countdown holds at its end and
+  `auction:table` says `full` ("The hall is full: next table in a
+  moment"). After Closing the seats go back to the quay beside their
+  table and the copy is released once empty.
+- `auction:table` `{ table, signed, pads, startsAt, full }` goes to the
+  players on the quay. A player arriving in a hall copy mid-match gets
+  the phase, the round's lots, the clock and the standings.
+
+## Server API (`ctx.use('auction')`)
+
+`table(name = 'A')`, `match(key?)` (default: the match started last),
+`matches()`, `result(key?)`, `guide(origin, size)`, `lots(key?)` (with
+contents: server side only).

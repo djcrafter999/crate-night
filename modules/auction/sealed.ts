@@ -1,8 +1,8 @@
 import type { EntityId } from '@flagstone-engine/schema';
 import type { ServerContext } from '@flagstone-engine/server';
-import { type MapInstance, OK, reject } from '@flagstone-engine/sim';
+import { type IntentResult, OK, reject } from '@flagstone-engine/sim';
 import type { Match, MatchParts, Seat } from './match.ts';
-import { type auctionModule, BidIntent, YourBidEvent } from './shared.ts';
+import { type auctionModule, YourBidEvent } from './shared.ts';
 
 type Ctx = ServerContext<typeof auctionModule>;
 
@@ -13,13 +13,13 @@ type Ctx = ServerContext<typeof auctionModule>;
  * up the highest bid wins and pays its own bid; equal top bids are drawn
  * with the seeded RNG; with no bids the crate is passed in.
  */
-export function sealedPart(ctx: Ctx, hall: MapInstance, match: () => Match | null): MatchParts & { bids(): ReadonlyMap<EntityId, number> } {
+export function sealedPart(ctx: Ctx): MatchParts & { bids(): ReadonlyMap<EntityId, number>; bid(m: Match, player: EntityId, amount: number): IntentResult } {
   const { world } = ctx;
   let bids = new Map<EntityId, number>();
 
-  ctx.intent(BidIntent, (instance, player, { amount }) => {
-    const m = match();
-    if (instance !== hall || m === null || m.phase !== 'sealed_bid') return reject('not_bidding');
+  /** `auction:bid` from a player in this match's hall copy. */
+  const bid = (m: Match, player: EntityId, amount: number): IntentResult => {
+    if (m.phase !== 'sealed_bid') return reject('not_bidding');
     const seat = m.seatOf(player);
     if (seat === undefined) return reject('not_seated');
     const opening = m.currentLot()?.hints.opening ?? 0;
@@ -28,9 +28,10 @@ export function sealedPart(ctx: Ctx, hall: MapInstance, match: () => Match | nul
     bids.set(player, amount);
     ctx.notify(YourBidEvent, { amount }, [player]);
     return OK;
-  });
+  };
 
   return {
+    bid,
     bids: () => bids,
     entered(_m, phase) {
       if (phase === 'sealed_bid') bids = new Map();

@@ -16,7 +16,7 @@ scenario('R1: three players on the pads never start a match', async (t) => {
   await world.advance({ seconds: 60 });
   expect(auction.match()).toBeNull();
   // Stepping off unsigns.
-  await players[0]?.step('north');
+  await players[0]?.step('south');
   await world.advance({ ticks: 6 });
   expect(auction.table().signed).toHaveLength(2);
 });
@@ -48,7 +48,7 @@ scenario('R2: dropping below four players stops the countdown', async (t) => {
   for (const [i, b] of players.entries()) await sign(b, i, world);
   await world.advance({ seconds: 10 });
   expect(auction.table().startsAt).not.toBeNull();
-  await players[1]?.step('north');
+  await players[1]?.step('south');
   await world.advance({ ticks: 6 });
   expect(auction.table().startsAt).toBeNull();
   await world.advance({ seconds: 30 });

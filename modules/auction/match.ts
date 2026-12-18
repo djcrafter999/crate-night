@@ -21,6 +21,8 @@ export interface Seat {
 export interface MatchParts {
   /** Runs every tick of the match, after the phase logic. */
   tick?(m: Match): void;
+  /** A seat or onlooker arrived in the match's hall copy (at the start, or back after a disconnect): send it the state. */
+  arrived?(m: Match, entity: EntityId): void;
   /** A phase was entered (after the event went out). */
   entered?(m: Match, phase: Phase): void;
   /** The Call ended: true when the clock runs (someone is in), false to go straight to the Reveal. */
@@ -43,6 +45,9 @@ export interface MatchParts {
  * Reveal; Sell breaks between rounds; the Last Lot; Last Call; Closing.
  */
 export class Match {
+  /** The key of its hall copy (`match-<n>`) and the quay table it was signed at. */
+  readonly key: string;
+  readonly table: string;
   readonly seats: Seat[];
   readonly startedAt: number;
   phase: Phase = 'gathering';
@@ -61,24 +66,50 @@ export class Match {
   private readonly ctx: Ctx;
   private readonly parts: readonly MatchParts[];
 
-  constructor(ctx: Ctx, instance: MapInstance, players: readonly EntityId[], parts: readonly MatchParts[]) {
+  /** Whether the Gathering has begun: the seats have arrived in the hall copy. */
+  private begun = false;
+
+  /**
+   * Seats the players (wherever they stand now: the quay) at the table of a
+   * hall copy. The match begins with `begin()` once they are in the copy.
+   */
+  constructor(ctx: Ctx, instance: MapInstance, players: readonly EntityId[], parts: readonly MatchParts[], where: { key: string; table: string }) {
     this.ctx = ctx;
     this.instance = instance;
     this.parts = parts;
+    this.key = where.key;
+    this.table = where.table;
     const inventory = ctx.use('inventory');
     this.startedAt = ctx.world.tick;
     this.seats = players.map((entity, i) => ({
       entity,
-      name: instance.entities.get(entity, Name)?.name ?? `#${entity}`,
+      name: ctx.world.instanceOf(entity)?.entities.get(entity, Name)?.name ?? `#${entity}`,
       booth: i + 1,
       lotsWon: 0,
     }));
     // R5: exactly the stake and an empty bag, whatever they had before.
     for (const s of this.seats) {
-      emptyBag(inventory, instance, s.entity);
+      const at = ctx.world.instanceOf(s.entity);
+      if (at !== undefined) emptyBag(inventory, at, s.entity);
       inventory.addCurrency(s.entity, ctx.config.stake - inventory.currency(s.entity));
     }
-    this.enter('gathering', ctx.config.gatheringMs);
+  }
+
+  /** Starts the Gathering (R6), once the seats are in the hall copy. */
+  begin(): void {
+    if (this.begun) return;
+    this.begun = true;
+    this.enter('gathering', this.ctx.config.gatheringMs);
+  }
+  get started(): boolean {
+    return this.begun;
+  }
+
+  /** Someone arrived in the hall copy after the match began: the phase, then each part's state. */
+  welcome(entity: EntityId): void {
+    if (!this.begun || this.over) return;
+    this.ctx.notify(PhaseEvent, { phase: this.phase, round: this.round, lot: this.lot, at: this.phaseAt, endsAt: this.endsAt }, [entity]);
+    for (const p of this.parts) p.arrived?.(this, entity);
   }
 
   /** The lot being called, bid on or revealed. */
@@ -118,7 +149,7 @@ export class Match {
 
   /** Runs every tick of the hall. */
   update(): void {
-    if (this.over) return;
+    if (this.over || !this.begun) return;
     this.step();
     if (!this.over) for (const p of this.parts) p.tick?.(this);
   }
@@ -207,6 +238,8 @@ export class Match {
 
   view(): MatchView {
     return {
+      key: this.key,
+      table: this.table,
       seats: this.seats.map((s) => s.entity),
       seatViews: this.seats.map((s) => ({
         entity: s.entity,

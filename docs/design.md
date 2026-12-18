@@ -101,9 +101,8 @@ beside it says the same rules as five tips, in order. The card's lines
 
 - **R1. Signing.** A player signs for the next match by standing on a
   free signing pad (8 pads per signing table) and unsigns by stepping
-  off. In milestones M1 and M2 the pads are in the hall itself, and
-  while a match runs in the one shared hall the table takes no
-  signatures; from M3 they are on Gullet Quay.
+  off. The two signing tables, A and B, are on Gullet Quay, where every
+  player arrives (in M1 and M2 one table stood in the hall itself).
 - **R2. Starting countdown.** When 4 pads are taken, a 20 s countdown
   starts and players may still sign; the match starts when it ends, or
   5 s after the 8th pad is taken if sooner. If signed players drop
@@ -116,7 +115,8 @@ beside it says the same rules as five tips, in order. The card's lines
 - **R4. One hall copy per match.** Each match plays in its own copy of
   the Customs Hall (instance policy `perMatch`). At most 12 copies run
   at once; while 12 run, a full signing table does not start and its
-  pads say "The hall is full: next table in a moment."
+  pads say "The hall is full: next table in a moment." Nobody but a
+  match's seats can enter its copy.
 - **R5. Stake.** When a match starts every seat has exactly 300 coin
   and an empty bag, whatever it had before.
 - **R6. Running order.** Gathering 20 s; rounds 1 to 5, each a Preview
@@ -212,8 +212,8 @@ beside it says the same rules as five tips, in order. The card's lines
 - **R26. Closed counters.** Outside Sell breaks and Last Call the
   counter tiles do nothing.
 - **R27. No transfers.** No action moves coin or items between players:
-  in a hall copy players cannot drop items, and a ground item can be
-  picked up only by the seat it was dropped for (R21).
+  players cannot drop items (in a hall copy or on the quay), and a
+  ground item can be picked up only by the seat it was dropped for (R21).
 
 ### The Last Lot
 

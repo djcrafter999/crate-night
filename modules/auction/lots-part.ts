@@ -59,6 +59,9 @@ export function lotsPart(ctx: Ctx, hall: MapInstance): MatchParts & { crateOf(lo
     crateOf: (lot) => crates.get(lot),
     /** Whether the game has a Quiet Crate for the Last Lot (R28). */
     hasLastLot: () => quiet !== undefined && sizes.has(quiet.size),
+    arrived(m, entity) {
+      if (m.lots.length > 0 && m.round > 0) ctx.notify(LotsEvent, { round: m.round, lots: m.lots.map((l) => l.hints) }, [entity]);
+    },
     entered(m, phase) {
       if (phase === 'last_preview' && quiet !== undefined) {
         clear();

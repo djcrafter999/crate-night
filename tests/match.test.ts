@@ -47,10 +47,13 @@ scenario('R6: with no bidding the phases follow the full order with its timings,
     const next = phases[i + 1];
     if (next !== undefined) expect(next.at, `${next.phase} starts when ${p.phase} ends`).toBe(p.endsAt);
   }
-  // After Closing the match is over and every seat is back on the hall floor near the gathering spot.
+  // After Closing the match is over and every seat is back on the quay beside table A (R6).
   await world.advance({ seconds: 16 });
   expect(world.server.modules.use('auction').match()).toBeNull();
-  for (const b of players) expect(Math.abs(b.self().x - 21) + Math.abs(b.self().y - 24)).toBeLessThanOrEqual(4);
+  for (const b of players) {
+    expect(b.mapId()).toBe('crate-night:quay');
+    expect(Math.abs(b.self().x - 11) + Math.abs(b.self().y - 10)).toBeLessThanOrEqual(4);
+  }
 });
 
 scenario('R7: the most coin wins and leftover cargo is gone after Closing', async (t) => {

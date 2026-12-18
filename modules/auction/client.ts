@@ -22,6 +22,7 @@ import {
 
 const TICK_MS = 50;
 const QUAY = 'crate-night:quay';
+const HALL = 'crate-night:hall';
 /** The notice board on the quay (map-scripts/quay.ts). */
 const NOTICE_BOARD = { x: 20, y: 4 };
 /** The rules card's five lines (content/lines/lines_rules_card.json). */
@@ -82,7 +83,8 @@ export const auction = defineClient(auctionModule, (ctx) => {
   }, 5);
 
   // State from the server's events.
-  let table: { signed: string[]; pads: number; startsAt: number | null; busy: boolean } | null = null;
+  const tables = new Map<string, { table: string; signed: string[]; pads: number; startsAt: number | null; full: boolean }>();
+  const inHall = () => ctx.map()?.id === HALL;
   let phase: { phase: Phase; round: number; lot: number; endsAt: number | null } | null = null;
   let clock: { round: number; lot: number; price: number; in: string[]; out: string[]; result: string | null; winner: string | null } | null = null;
   let round: { round: number; lots: { lot: number; size: string; stencil: string; weight: number; smell: string }[] } | null = null;
@@ -90,7 +92,17 @@ export const auction = defineClient(auctionModule, (ctx) => {
   const results: Reveal[] = [];
   let standings: { name: string; booth: number; coin: number; lots: number; inLot: boolean | null }[] = [];
   ctx.on(TableEvent, (t) => {
-    table = t;
+    tables.set(t.table, t);
+  });
+  // Back on the quay the match's boards go; a hall copy sends its state on arrival.
+  ctx.onMapEnter((map) => {
+    if (map.id !== HALL) {
+      phase = null;
+      clock = null;
+      round = null;
+      results.length = 0;
+      standings = [];
+    }
   });
   ctx.on(PhaseEvent, (p) => {
     phase = p;
@@ -109,7 +121,7 @@ export const auction = defineClient(auctionModule, (ctx) => {
   ctx.on(StandingsEvent, (s) => {
     standings = s.seats;
   });
-  const inMatch = () => phase !== null && phase.phase !== 'closing' && table?.busy === true;
+  const inMatch = () => phase !== null && phase.phase !== 'closing' && inHall();
 
   // The clock board (top centre): the lot, its hints, the price in large type, and who is still in.
   // Laid out wide and low (text left, price right) so the lot stand on the stage stays in view from the booths.
@@ -129,7 +141,7 @@ export const auction = defineClient(auctionModule, (ctx) => {
       const lastBig = { key: '' };
       ctx.onFrame(() => {
         const p = phase;
-        if (p === null || table?.busy !== true) {
+        if (p === null || !inHall()) {
           el.hidden = true;
           return;
         }
@@ -476,28 +488,27 @@ export const auction = defineClient(auctionModule, (ctx) => {
   });
   ctx.bind('KeyR', 'The rules card', () => rulesCard.toggle());
 
-  // The signing table (R1, R2): who is signed and the countdown. Hidden while a match runs.
+  // The quay's signing tables (R1, R2, R4): who is signed at each and the countdown. Shown on the quay only.
   ctx.panel({
     id: 'auction:table',
-    title: 'Signing table',
+    title: 'Signing tables',
     hud: true,
     position: 'top-right',
     mount(el) {
       el.style.cssText = `${BOX};min-width:200px`;
       const last = { key: '' };
       ctx.onFrame(() => {
-        const t = table;
-        if (t === null || t.busy) return lines(el, [], last);
-        const left = secondsTo(t.startsAt);
-        lines(
-          el,
-          [
-            { text: `Signing table: ${t.signed.length} / ${t.pads}`, css: `font-weight:bold;color:${GOLD}` },
-            t.signed.length === 0 ? 'Stand on a blue pad to sign.' : t.signed.join(', '),
-            left === null ? 'Starts when 4 have signed.' : `Match starts in ${left} s`,
-          ],
-          last,
-        );
+        if (ctx.map()?.id !== QUAY) return lines(el, [], last);
+        const rows: Line[] = [];
+        for (const t of [...tables.values()].sort((a, b) => a.table.localeCompare(b.table))) {
+          const left = secondsTo(t.startsAt);
+          rows.push(
+            { text: `Table ${t.table}: ${t.signed.length} / ${t.pads}`, css: `font-weight:bold;color:${GOLD}` },
+            t.signed.length === 0 ? `Stand on a ${t.table === 'A' ? 'blue' : 'orange'} pad to sign.` : t.signed.join(', '),
+            t.full ? 'The hall is full: next table in a moment.' : left === null ? 'Starts when 4 have signed.' : `Match starts in ${left} s`,
+          );
+        }
+        lines(el, rows, last);
       });
       return undefined;
     },
