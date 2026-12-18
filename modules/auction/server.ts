@@ -3,7 +3,7 @@ import type {} from '@flagstone-engine/inventory/shared';
 import type { EntityId, MapId } from '@flagstone-engine/schema';
 import { defineServer } from '@flagstone-engine/server';
 import { ItemSold } from '@flagstone-engine/shops/shared';
-import { defineSystem, type MapInstance, PlayerControlled, reject } from '@flagstone-engine/sim';
+import { defineSystem, type MapInstance, PlayerControlled, Position, reject } from '@flagstone-engine/sim';
 import { boothsPart } from './booths.ts';
 import { clockPart } from './clock.ts';
 import { doorPart } from './door.ts';
@@ -38,9 +38,13 @@ interface Running {
   readonly inspect: ReturnType<typeof inspectPart>;
   readonly sealed: ReturnType<typeof sealedPart>;
   readonly counters: ReturnType<typeof countersPart>;
-  /** Players in the hall copy who were already sent its state (a move into or out of a booth also counts as arriving). */
-  readonly here: Set<EntityId>;
+  readonly booths: ReturnType<typeof boothsPart>;
+  /** Since when no human seat has been connected (R30), or null. */
+  aloneSince: number | null;
 }
+
+/** The phases in which seats stand in their booths (R14): a seat coming back then goes to its booth (R30). */
+const BOOTH_PHASES = new Set(['call', 'clock', 'reveal', 'sealed_bid', 'last_reveal']);
 
 /** The auction module's server part: quay tables, matches in their own hall copies, lots, the clock, selling (README.md). */
 export const auction = defineServer(auctionModule, (ctx): AuctionApi => {
@@ -146,10 +150,7 @@ export const auction = defineServer(auctionModule, (ctx): AuctionApi => {
           ended: (m) => {
             // R6: every seat goes back to the quay, beside the table it signed at.
             for (const s of m.seats) if (hall.entities.exists(s.entity)) hall.requestTransfer(s.entity, { map: QUAY, ...table.back });
-            for (const s of m.seats) {
-              const c = characterOf(s.entity);
-              if (c !== undefined && seatKeys.get(c) === key) seatKeys.delete(c);
-            }
+            for (const s of m.seats) if (s.character !== null && seatKeys.get(s.character) === key) seatKeys.delete(s.character);
             running.delete(key);
             releasing.add(key);
           },
@@ -157,7 +158,7 @@ export const auction = defineServer(auctionModule, (ctx): AuctionApi => {
       ],
       { key, table: table.name, regulars: purses },
     );
-    running.set(key, { match, inspect, sealed, counters, here: new Set(players) });
+    running.set(key, { match, inspect, sealed, counters, booths, aloneSince: null });
     for (const entity of players) {
       const c = characterOf(entity);
       if (c !== undefined) seatKeys.set(c, key);
@@ -231,20 +232,53 @@ export const auction = defineServer(auctionModule, (ctx): AuctionApi => {
         r.match.begin();
         r.match.update();
         r.counters.update();
+        // R30: with no human seat connected for abandonMs, the match ends at once, without records.
+        const online = new Set(ctx.players().filter((p) => p.online).map((p) => p.entity));
+        const anyone = r.match.seats.some((s) => s.character !== null && online.has(s.entity) && instance.entities.exists(s.entity));
+        if (anyone) r.aloneSince = null;
+        else {
+          r.aloneSince ??= world.tick;
+          if (world.tick - r.aloneSince >= world.ticksFor(config.abandonMs)) {
+            ctx.log(`${r.match.key}: no player connected for ${config.abandonMs / 1000} s; the match ends without records.`);
+            r.match.abort();
+          }
+        }
       },
     }),
   );
   ctx.onPlayerArrive((instance, entity) => {
     if (instance === quay) for (const t of tables) t.show(entity);
     const r = runningIn(instance);
-    if (r !== undefined && !r.here.has(entity)) {
-      r.here.add(entity);
-      r.match.welcome(entity);
-    }
+    if (r === undefined || r.match.moving.delete(entity)) return; // a move into or out of a booth is no return
+    returned(r, instance, entity);
+    r.match.welcome(entity);
   });
+  // R30: a seat whose player leaves the world keeps its coin in the standings until they are back.
   ctx.onPlayerLeave((instance, entity) => {
-    runningIn(instance)?.here.delete(entity);
+    const r = runningIn(instance);
+    const seat = r?.match.seatOf(entity);
+    if (r !== undefined && seat !== undefined) seat.awayCoin = inventory.currency(entity);
   });
+
+  /** R30: a seat's player is back in its hall copy (logged in again): the seat follows its new entity, to its booth or the floor as the phase needs. */
+  const returned = (r: Running, hall: MapInstance, entity: EntityId): void => {
+    const m = r.match;
+    const character = hall.entities.get(entity, PlayerControlled)?.characterId;
+    const seat = m.seats.find((s) => s.character !== null && s.character === character);
+    // Back within the linger time the character keeps its entity, moved with the booths while away: nothing to do.
+    if (seat === undefined || !m.started || seat.entity === entity) return;
+    seat.entity = entity;
+    delete seat.awayCoin;
+    const booth = r.booths.boothOf(seat);
+    const at = hall.entities.get(entity, Position);
+    if (booth === undefined || at === undefined) return;
+    const inBooth = (at.x === booth.pad.x && at.y === booth.pad.y) || (at.x === booth.back.x && at.y === booth.back.y);
+    const want = BOOTH_PHASES.has(m.phase) ? booth.back : inBooth || r.booths.booths.some((b) => b.back.x === at.x && b.back.y === at.y) ? booth.exit : null;
+    if (want !== null && (want.x !== at.x || want.y !== at.y)) {
+      m.moving.add(entity);
+      hall.requestTransfer(entity, { map: HALL, ...want });
+    }
+  };
 
   return {
     config: ctx.config,

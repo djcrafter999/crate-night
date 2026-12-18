@@ -11,7 +11,12 @@ type Ctx = ServerContext<typeof auctionModule>;
 
 /** One seat at the table. */
 export interface Seat {
-  readonly entity: EntityId;
+  /** The seat's entity now: a player's character changes entity if it logs back in after a disconnect (R30). */
+  entity: EntityId;
+  /** The player's character (`char:<id>`), or null for a regular's seat. */
+  readonly character: string | null;
+  /** The seat's coin when its player left the world (R30): what it shows while they are away. */
+  awayCoin?: number;
   readonly name: string;
   /** Booth 1 to 8 (R14). */
   readonly booth: number;
@@ -97,6 +102,7 @@ export class Match {
     this.seats = players.map((entity, i) => ({
       entity,
       name: ctx.world.instanceOf(entity)?.entities.get(entity, Name)?.name ?? `#${entity}`,
+      character: ctx.world.instanceOf(entity)?.entities.get(entity, PlayerControlled)?.characterId ?? null,
       booth: i + 1,
       lotsWon: 0,
       ...(where.regulars?.has(entity) === true ? { regular: where.regulars.get(entity)!, pad: false } : {}),
@@ -147,7 +153,20 @@ export class Match {
     return this.seats.find((s) => s.entity === entity);
   }
   coin(seat: Seat): number {
+    // R30: a seat whose player is away keeps the coin it had when they left.
+    if (!this.instance.entities.exists(seat.entity)) return seat.awayCoin ?? 0;
     return this.inventory.currency(seat.entity);
+  }
+  /** Players being moved inside the hall copy by the match (booths, the door): their arrival is not a return. */
+  readonly moving = new Set<EntityId>();
+  /** Whether the match ended early, with nobody connected (R30): no records. */
+  aborted = false;
+
+  /** R30: no human seat connected for too long ends the match at once, without Closing or records. */
+  abort(): void {
+    if (this.over) return;
+    this.aborted = true;
+    this.end();
   }
 
   private enter(phase: Phase, ms: number | null): void {
@@ -238,7 +257,7 @@ export class Match {
   private close(): void {
     const winners = this.winners();
     const standings = this.seats.map((s) => ({ name: s.name, coin: this.coin(s), lots: s.lotsWon }));
-    for (const s of this.seats) emptyBag(this.inventory, this.instance, s.entity);
+    for (const s of this.seats) if (this.instance.entities.exists(s.entity)) emptyBag(this.inventory, this.instance, s.entity);
     this.enter('closing', this.ctx.config.closingMs);
     const to = this.audience();
     if (to.length > 0) this.ctx.notify(ClosingEvent, { winners: winners.map((w) => w.name), standings }, to);

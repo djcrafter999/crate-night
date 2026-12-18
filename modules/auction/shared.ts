@@ -10,6 +10,7 @@ export const AuctionConfigSchema = z.strictObject({
   maxSeats: z.number().int().min(1).max(8).default(8).describe('Signing pads and booths per table (R1).'),
   stake: z.number().int().min(0).default(300).describe('Coin every seat has when a match starts (R5).'),
   maxHalls: z.number().int().min(1).default(12).describe('Hall copies (matches) that may run at once (R4).'),
+  abandonMs: ms(60_000, 'A match with no human seat connected this long ends at once, without records (R30).'),
   regularsAfterMs: ms(60_000, 'How long 2 or 3 players stay signed without a countdown before regulars fill the table (R3).'),
   countdownMs: ms(20_000, 'Starting countdown once minSeats are signed (R2).'),
   fullCountdownMs: ms(5_000, 'Countdown once every pad is taken, if sooner (R2).'),
