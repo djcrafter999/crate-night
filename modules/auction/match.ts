@@ -1,0 +1,196 @@
+import type { ChatApi } from '@flagstone-engine/chat/shared';
+import { Bag, type InventoryApi } from '@flagstone-engine/inventory/shared';
+import type { EntityId } from '@flagstone-engine/schema';
+import type { ServerContext } from '@flagstone-engine/server';
+import { type MapInstance, Name, PlayerControlled } from '@flagstone-engine/sim';
+import { type auctionModule, ClosingEvent, type MatchView, type Phase, PhaseEvent } from './shared.ts';
+
+type Ctx = ServerContext<typeof auctionModule>;
+
+/** One seat at the table. */
+export interface Seat {
+  readonly entity: EntityId;
+  readonly name: string;
+  /** Booth 1 to 8 (R14). */
+  readonly booth: number;
+  lotsWon: number;
+}
+
+/** What the rest of the module plugs into the phase runner (lots, booths, clock, reveal, counters). */
+export interface MatchParts {
+  /** A phase was entered (after the event went out). */
+  entered?(m: Match, phase: Phase): void;
+  /** The Call ended: true when the clock runs (someone is in), false to go straight to the Reveal. */
+  callEnded?(m: Match): boolean;
+  /** One tick of the Clock: true once the lot is knocked down. */
+  clockTick?(m: Match): boolean;
+  /** Closing: the match's results are final. */
+  closed?(m: Match, winners: readonly Seat[]): void;
+  /** The match is over and the hall is free. */
+  ended?(m: Match): void;
+}
+
+/**
+ * A match in the hall (R5 to R7): the stake, then the phases of R6 counted
+ * in ticks (M1 order: Gathering; rounds of Preview and lots of Call, Clock
+ * and Reveal; Sell breaks between rounds; Last Call; Closing).
+ */
+export class Match {
+  readonly seats: Seat[];
+  readonly startedAt: number;
+  phase: Phase = 'gathering';
+  round = 0;
+  lot = 0;
+  phaseAt = 0;
+  endsAt: number | null = null;
+  over = false;
+  readonly instance: MapInstance;
+  private readonly ctx: Ctx;
+  private readonly parts: MatchParts;
+
+  constructor(ctx: Ctx, instance: MapInstance, players: readonly EntityId[], parts: MatchParts) {
+    this.ctx = ctx;
+    this.instance = instance;
+    this.parts = parts;
+    const inventory = ctx.use('inventory');
+    this.startedAt = ctx.world.tick;
+    this.seats = players.map((entity, i) => ({
+      entity,
+      name: instance.entities.get(entity, Name)?.name ?? `#${entity}`,
+      booth: i + 1,
+      lotsWon: 0,
+    }));
+    // R5: exactly the stake and an empty bag, whatever they had before.
+    for (const s of this.seats) {
+      emptyBag(inventory, instance, s.entity);
+      inventory.addCurrency(s.entity, ctx.config.stake - inventory.currency(s.entity));
+    }
+    this.enter('gathering', ctx.config.gatheringMs);
+  }
+
+  private get inventory(): InventoryApi {
+    return this.ctx.use('inventory');
+  }
+
+  /** Everyone in the hall: seats and onlookers. */
+  audience(): EntityId[] {
+    return this.instance.entities.with(PlayerControlled);
+  }
+  seatOf(entity: EntityId): Seat | undefined {
+    return this.seats.find((s) => s.entity === entity);
+  }
+  coin(seat: Seat): number {
+    return this.inventory.currency(seat.entity);
+  }
+
+  private enter(phase: Phase, ms: number | null): void {
+    const { world } = this.ctx;
+    this.phase = phase;
+    this.phaseAt = world.tick;
+    this.endsAt = ms === null ? null : world.tick + world.ticksFor(ms);
+    const to = this.audience();
+    if (to.length > 0)
+      this.ctx.notify(PhaseEvent, { phase, round: this.round, lot: this.lot, at: this.phaseAt, endsAt: this.endsAt }, to);
+    this.parts.entered?.(this, phase);
+  }
+
+  /** Runs every tick of the hall. */
+  update(): void {
+    if (this.over) return;
+    const { world, config } = this.ctx;
+    if (this.phase === 'clock') {
+      if (this.parts.clockTick?.(this) ?? true) this.enter('reveal', config.revealMs);
+      return;
+    }
+    if (this.endsAt === null || world.tick < this.endsAt) return;
+    switch (this.phase) {
+      case 'gathering':
+      case 'sell_break':
+        this.round += 1;
+        this.lot = 0;
+        this.enter('preview', config.previewMs);
+        break;
+      case 'preview':
+        this.lot = 1;
+        this.enter('call', config.callMs);
+        break;
+      case 'call':
+        if (this.parts.callEnded?.(this) ?? false) this.enter('clock', null);
+        else this.enter('reveal', config.revealMs);
+        break;
+      case 'reveal':
+        if (this.lot < config.lotsPerRound) {
+          this.lot += 1;
+          this.enter('call', config.callMs);
+        } else {
+          this.lot = 0;
+          if (this.round < config.rounds) this.enter('sell_break', config.sellBreakMs);
+          else this.enter('last_call', config.lastCallMs); // R6: no Last Lot in M1
+        }
+        break;
+      case 'last_call':
+        this.close();
+        break;
+      case 'closing':
+        this.end();
+        break;
+    }
+  }
+
+  /** R7: most coin wins; a tie goes to more lots won; still tied, a shared win. Bags are emptied. */
+  winners(): Seat[] {
+    return decideWinners(this.seats.map((s) => ({ seat: s, coin: this.coin(s), lotsWon: s.lotsWon }))).map((w) => w.seat);
+  }
+
+  private close(): void {
+    const winners = this.winners();
+    const standings = this.seats.map((s) => ({ name: s.name, coin: this.coin(s), lots: s.lotsWon }));
+    for (const s of this.seats) emptyBag(this.inventory, this.instance, s.entity);
+    this.enter('closing', this.ctx.config.closingMs);
+    const to = this.audience();
+    if (to.length > 0) this.ctx.notify(ClosingEvent, { winners: winners.map((w) => w.name), standings }, to);
+    this.parts.closed?.(this, winners);
+  }
+
+  private end(): void {
+    this.over = true;
+    this.parts.ended?.(this);
+  }
+
+  view(): MatchView {
+    return {
+      seats: this.seats.map((s) => s.entity),
+      seatViews: this.seats.map((s) => ({
+        entity: s.entity,
+        name: s.name,
+        booth: s.booth,
+        coin: this.coin(s),
+        lotsWon: s.lotsWon,
+      })),
+      startedAt: this.startedAt,
+      phase: this.phase,
+      round: this.round,
+      lot: this.lot,
+      endsAt: this.endsAt,
+    };
+  }
+}
+
+/** R7: the most coin wins; a tie goes to more lots won; still tied, every one of them wins. */
+export function decideWinners<T extends { coin: number; lotsWon: number }>(seats: readonly T[]): T[] {
+  if (seats.length === 0) return [];
+  const best = Math.max(...seats.map((s) => s.coin));
+  const rich = seats.filter((s) => s.coin === best);
+  const most = Math.max(...rich.map((s) => s.lotsWon));
+  return rich.filter((s) => s.lotsWon === most);
+}
+
+/** Takes every item out of a bag (R5, R7). */
+export function emptyBag(inventory: InventoryApi, instance: MapInstance, entity: EntityId): void {
+  const bag = instance.entities.get(entity, Bag);
+  const counts = new Map<string, number>();
+  for (const stack of bag?.slots ?? []) if (stack !== null) counts.set(stack.item, (counts.get(stack.item) ?? 0) + stack.count);
+  for (const [item, n] of counts) inventory.take(entity, item, n);
+}
+
+export type { ChatApi };
