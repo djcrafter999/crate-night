@@ -25,6 +25,13 @@ A Flagstone game (top-down, tile-based, multiplayer, in the browser).
 - Commits are small, one change each, with an imperative subject
   (`maps: add the mill`). Work on a branch and open a pull request;
   CI (`.github/workflows/ci.yml`) runs validate, test and build.
+- Every pull request that changes what players see or hear shows it:
+  screenshots (`npx flagstone screenshot`) or a capture
+  (`npx flagstone capture`, PNG stills and GIFs) in the PR description.
+- At the end of each milestone, publish a visual HTML report of it
+  (what was built, screenshots and captures, test results, what is
+  next) and link it in the milestone's last PR. Do not wait for it to
+  be viewed before starting the next milestone.
 - Commit `package-lock.json`: CI installs from it with `npm ci`.
 
 ## Rules
