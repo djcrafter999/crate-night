@@ -47,6 +47,7 @@ const PHASE_NAMES: Record<Phase, string> = {
   clock: 'The clock is running',
   reveal: 'Reveal',
   sell_break: 'Sell break: the pawnbroker is open',
+  last_preview: 'The Last Lot: look at the Quiet Crate',
   last_call: 'Last Call: sell what you can',
   closing: 'Closing time',
 };
@@ -111,7 +112,7 @@ export const auction = defineClient(auctionModule, (ctx) => {
         el.dataset.phase = p.phase;
         const left = secondsTo(p.endsAt);
         const rows: Line[] = [
-          p.round === 0 ? 'Crate Night' : `Round ${p.round} of ${ctx.config.rounds}${p.lot > 0 ? `, lot ${p.lot}` : ''}`,
+          p.round === 0 ? 'Crate Night' : p.round > ctx.config.rounds ? 'The Last Lot' : `Round ${p.round} of ${ctx.config.rounds}${p.lot > 0 ? `, lot ${p.lot}` : ''}`,
           { text: `${PHASE_NAMES[p.phase]}${left === null ? '' : ` (${left} s)`}`, css: `font-weight:bold;color:${GOLD}` },
         ];
         const lot = p.lot > 0 ? round?.lots.find((l) => l.lot === p.lot) : undefined;
@@ -167,11 +168,11 @@ export const auction = defineClient(auctionModule, (ctx) => {
         const rows: Line[] = [];
         const r = round;
         if (r !== null && phase !== null && phase.round === r.round && phase.phase !== 'sell_break' && phase.phase !== 'last_call') {
-          rows.push({ text: `Round ${r.round} lots`, css: `font-weight:bold;color:${GOLD}` });
+          rows.push({ text: r.round > ctx.config.rounds ? 'The Last Lot' : `Round ${r.round} lots`, css: `font-weight:bold;color:${GOLD}` });
           for (const l of r.lots) {
             const done = results.some((x) => x.round === r.round && x.lot === l.lot);
             rows.push({
-              text: `${l.lot}. ${l.size} ${l.stencil}, ${l.weight} kg, ${smell(l.smell)}`,
+              text: r.round > ctx.config.rounds ? `The Quiet Crate: ${l.size}, ${l.stencil}, ${l.weight} kg (packed with straw), ${smell(l.smell)}` : `${l.lot}. ${l.size} ${l.stencil}, ${l.weight} kg, ${smell(l.smell)}`,
               css: done ? 'color:#777;text-decoration:line-through' : l.lot === phase.lot ? `color:${GOLD}` : '',
             });
           }
@@ -264,9 +265,9 @@ export const auction = defineClient(auctionModule, (ctx) => {
           h === undefined
             ? []
             : [
-                { text: `${h.round > ctx.config.rounds ? 'The Last Lot' : `Lot ${h.lot} of round ${h.round}`}`, css: `font-weight:bold;color:${GOLD}` },
+                { text: h.round > ctx.config.rounds ? 'The Last Lot: the Quiet Crate' : `Lot ${h.lot} of round ${h.round}`, css: `font-weight:bold;color:${GOLD}` },
                 `${h.size === 'large' ? 'Large' : 'Small'} crate, ${h.stencil === 'no stencil' ? 'no stencil' : `${h.stencil} stencil`}`,
-                `Weight: ${h.weight} kg exactly`,
+                h.round > ctx.config.rounds ? `Weight: ${h.weight} kg (packed to weight with straw)` : `Weight: ${h.weight} kg exactly`,
                 `Smells of ${smell(h.smell)}`,
                 `Opening price: ${h.opening}`,
               ],
@@ -274,7 +275,7 @@ export const auction = defineClient(auctionModule, (ctx) => {
         );
         const key = h === undefined ? '' : `${h.round}/${h.lot}`;
         const known = counts.get(key);
-        const previewing = phase?.phase === 'preview';
+        const previewing = phase?.phase === 'preview' || phase?.phase === 'last_preview';
         row.hidden = h === undefined || h.where !== 'plinth';
         button.hidden = known !== undefined || !previewing;
         // Moving cancels an inspect on the server; the ring follows.

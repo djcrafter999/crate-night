@@ -8,7 +8,7 @@ import { type auctionModule, CrateTag, InspectEvent, InspectingEvent, InspectInt
 type Ctx = ServerContext<typeof auctionModule>;
 
 /** The phases in which crates stand on the dock to be inspected (R13, R28). */
-export const INSPECT_PHASES: ReadonlySet<Phase> = new Set<Phase>(['preview']);
+export const INSPECT_PHASES: ReadonlySet<Phase> = new Set<Phase>(['preview', 'last_preview']);
 
 interface Leaning {
   readonly seat: Seat;

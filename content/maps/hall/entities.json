@@ -6,5 +6,6 @@
   {"id":"plinth_3","type":"plinth_crate","x":25,"y":18,"props":{"lot":3}},
   {"id":"plinth_4","type":"plinth_crate","x":31,"y":18,"props":{"lot":4}},
   {"id":"fig_penhallow","type":"figure","x":41,"y":18,"props":{"name":"Gus Penhallow","sprite":"crate-night:spr_figures","animation":"penhallow","lines":"crate-night:lines_penhallow"}},
-  {"id":"start","type":"spawn_point","x":21,"y":24}
+  {"id":"start","type":"spawn_point","x":21,"y":24},
+  {"id":"last_lot_stand","type":"last_lot_stand","x":21,"y":18}
 ]

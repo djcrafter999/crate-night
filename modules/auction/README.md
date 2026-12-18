@@ -25,7 +25,7 @@ Every time is in ms and counted in ticks by the server. Tests shorten them.
 | `previewMs` | 25000 | R6 |
 | `callMs`, `stepMs` | 3000, 500 | R15, R16 |
 | `revealMs` | 5000 | R22 |
-| `sellBreakMs`, `lastCallMs`, `closingMs` | 40000, 40000, 15000 | R6 |
+| `sellBreakMs`, `lastPreviewMs`, `lastCallMs`, `closingMs` | 40000, 20000, 40000, 15000 | R6 |
 | `inspectMs` | 2000 | R13 |
 | `clockSteps` | +2 under 60, +5 under 150, +10 | R16 |
 
@@ -36,6 +36,7 @@ Every time is in ms and counted in ticks by the server. Tests shorten them.
 | `crate_size` | Rolls, tare, opening price, sprite | yes |
 | `origin` | A port's stencil and manifest | **no** (`serverOnlyContent`) |
 | `lot_draw` | Origin and size weights, `maxPerRound` | **no** (`serverOnlyContent`) |
+| `quiet_crate` | The Last Lot's crate: size, fixed weight hint, manifest (R28) | **no** (`serverOnlyContent`) |
 | `lines` | A figure's lines, each with an optional cue | yes |
 | `banter` | The auctioneer's lines for one cue | yes |
 
@@ -43,6 +44,7 @@ Every time is in ms and counted in ticks by the server. Tests shorten them.
 
 - `figure` `{ name, sprite, animation?, lines? }`: a standing person.
 - `plinth_crate` `{ lot }`: where lot 1 to 4 stands during a Preview.
+- `last_lot_stand` `{}`: where the Quiet Crate stands during the Last Lot's Preview.
 - `stage_crate` `{}`: the lot stand.
 
 ## Intents and events

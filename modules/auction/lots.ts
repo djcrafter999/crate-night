@@ -1,6 +1,6 @@
 import type { InventoryApi } from '@flagstone-engine/inventory/shared';
 import type { Rng } from '@flagstone-engine/sim';
-import type { CrateSize, LotDraw, Origin } from './shared.ts';
+import type { CrateSize, LotDraw, Origin, QuietCrate } from './shared.ts';
 
 /** The smell order of R11, strongest first. */
 export const SMELLS = ['rot', 'fish', 'spice', 'perfume', 'tar', 'none'] as const;
@@ -117,4 +117,15 @@ export function valueOf(inventory: InventoryApi, contents: ReadonlyMap<string, n
   let v = 0;
   for (const [item, n] of contents) v += (inventory.item(item)?.value ?? 0) * n;
   return v;
+}
+
+/**
+ * R28: the Quiet Crate's lot. Its contents are rolled from its own manifest;
+ * its weight hint is fixed, its smell follows R11 and it has no stencil.
+ */
+export function rollQuiet(inventory: InventoryApi, rng: Rng, round: number, quiet: QuietCrate, sizeId: string, size: CrateSize): Lot {
+  const origin: Origin = { name: quiet.name, stencil: null, manifest: quiet.manifest };
+  const contents = rollContents(rng, origin, quiet.rolls);
+  const hints = hintsOf(inventory, round, 1, sizeId, size, origin, contents);
+  return { origin: 'crate-night:quiet_crate', contents, hints: { ...hints, weight: quiet.weightHint } };
 }

@@ -22,7 +22,7 @@ scenario('R5: a seat starts the match with exactly 300 coin and an empty bag', a
   }
 });
 
-scenario('R6: with no bidding the phases follow the M1 order with its timings, to the tick', async (t) => {
+scenario('R6: with no bidding the phases follow the full order with its timings, to the tick', async (t) => {
   const world = await t.startGame(game);
   const players = await bots(world, 4);
   await startMatch(world, players);
@@ -32,14 +32,14 @@ scenario('R6: with no bidding the phases follow the M1 order with its timings, t
     .events()
     .filter((e) => e.name === 'auction:phase')
     .map((e) => e.data as { phase: string; round: number; lot: number; at: number; endsAt: number | null });
-  // The order: Gathering; per round a Preview and 4 lots of Call and Reveal (passed in); Sell breaks; Last Call; Closing.
+  // The order: Gathering; per round a Preview and 4 lots of Call and Reveal (passed in); Sell breaks; the Last Lot; Last Call; Closing.
   const expected: [string, number, number, number][] = [['gathering', 0, 0, 20]];
   for (let round = 1; round <= 5; round++) {
     expected.push(['preview', round, 0, 25]);
     for (let lot = 1; lot <= 4; lot++) expected.push(['call', round, lot, 3], ['reveal', round, lot, 5]);
-    expected.push(round < 5 ? ['sell_break', round, 0, 40] : ['last_call', round, 0, 40]);
+    if (round < 5) expected.push(['sell_break', round, 0, 40]);
   }
-  expected.push(['closing', 5, 0, 15]);
+  expected.push(['last_preview', 6, 0, 20], ['last_call', 6, 0, 40], ['closing', 6, 0, 15]);
   expect(phases.map((p) => [p.phase, p.round, p.lot])).toEqual(expected.map(([p, r, l]) => [p, r, l]));
   for (const [i, p] of phases.entries()) {
     const seconds = expected[i]![3];

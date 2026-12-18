@@ -27,6 +27,8 @@ export interface MatchParts {
   callEnded?(m: Match): boolean;
   /** One tick of the Clock: true once the lot is knocked down. */
   clockTick?(m: Match): boolean;
+  /** Whether this match ends with the Last Lot (R28): its part has a Quiet Crate. */
+  hasLastLot?(): boolean;
   /** Closing: the match's results are final. */
   closed?(m: Match, winners: readonly Seat[]): void;
   /** The match is over and the hall is free. */
@@ -35,8 +37,8 @@ export interface MatchParts {
 
 /**
  * A match in the hall (R5 to R7): the stake, then the phases of R6 counted
- * in ticks (M1 order: Gathering; rounds of Preview and lots of Call, Clock
- * and Reveal; Sell breaks between rounds; Last Call; Closing).
+ * in ticks: Gathering; rounds of Preview and lots of Call, Clock and
+ * Reveal; Sell breaks between rounds; the Last Lot; Last Call; Closing.
  */
 export class Match {
   readonly seats: Seat[];
@@ -147,8 +149,15 @@ export class Match {
         } else {
           this.lot = 0;
           if (this.round < config.rounds) this.enter('sell_break', config.sellBreakMs);
-          else this.enter('last_call', config.lastCallMs); // R6: no Last Lot in M1
+          else if (this.parts.some((p) => p.hasLastLot?.() === true)) {
+            // R6, R28: after the last round, the Last Lot (counted as one round more).
+            this.round += 1;
+            this.enter('last_preview', config.lastPreviewMs);
+          } else this.enter('last_call', config.lastCallMs);
         }
+        break;
+      case 'last_preview':
+        this.enter('last_call', config.lastCallMs);
         break;
       case 'last_call':
         this.close();
