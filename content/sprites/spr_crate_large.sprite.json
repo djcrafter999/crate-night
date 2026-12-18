@@ -1,9 +1,23 @@
 {
-  "image": "placeholder-crate-large.png",
+  "image": "spr_crate_large.png",
   "frameWidth": 32,
   "frameHeight": 32,
   "animations": {
-    "idle": { "frames": [0], "ms": 1000 },
-    "crack": { "frames": [1, 2], "ms": 250, "loop": false }
+    "idle": {
+      "frames": [
+        0
+      ],
+      "ms": 1000
+    },
+    "crack": {
+      "frames": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "ms": 150,
+      "loop": false
+    }
   }
 }
