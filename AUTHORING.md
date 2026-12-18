@@ -133,7 +133,7 @@ first ID). Two ways to make a map:
 - **Map commands** (best for small edits):
 
 ```
-npx flagstone map new cave --size 30x20 --tilesets crate-night:placeholder --fill 4
+npx flagstone map new cave --size 30x20 --tilesets crate-night:ts_quay --fill 1
 npx flagstone map rect cave 0 0 30 20 5 --outline
 npx flagstone map place cave portal 1 10 --id to_town --props '{"to":{"map":"crate-night:town","x":21,"y":9}}'
 npx flagstone map check            # unreachable areas, blocked entities, bad portal targets

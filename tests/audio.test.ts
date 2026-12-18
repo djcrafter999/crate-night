@@ -107,3 +107,15 @@ scenario('M4: finding a crate note plays the paper to the finder only; opening a
   expect(sounds(p2, 'snd_strongbox').length).toBe(1);
   for (const b of [p1, ...players.slice(2)]) expect(sounds(b, 'snd_strongbox'), b.self().name).toEqual([]);
 }, 60_000);
+
+test('M5: no placeholder art or sound is left (#58)', () => {
+  const credits = readFileSync(`${game}/CREDITS.md`, 'utf8');
+  expect(credits).not.toMatch(/placeholder/i);
+  for (const dir of ['sprites', 'tilesets', 'sounds']) {
+    for (const f of readdirSync(`${game}/content/${dir}`)) {
+      expect(f, `${dir}/${f}`).not.toMatch(/placeholder/i);
+      // Every art and sound file is listed in CREDITS.md.
+      if (!f.endsWith('.json')) expect(credits, `${dir}/${f}`).toContain(`${dir}/${f}`);
+    }
+  }
+});

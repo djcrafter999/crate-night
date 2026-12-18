@@ -2,6 +2,7 @@ import { defineClient } from '@flagstone-engine/client';
 import type {} from '@flagstone-engine/audio/client';
 import type {} from '@flagstone-engine/chat/client';
 import { Name } from '@flagstone-engine/sim';
+import { Record as LogbookRecord } from '../logbook/shared.ts';
 import { BRASS, BRASS_LIGHT, BRASS_NUMERAL, CARD, GOLD, INK, installTheme, LOSS, MUTED, PROFIT, TWIST } from './theme.ts';
 import {
   auctionModule,
@@ -593,6 +594,10 @@ export const auction = defineClient(auctionModule, (ctx) => {
       ctx.onFrame(() => {
         if (ctx.map()?.id !== QUAY) return lines(el, [], last);
         const rows: Line[] = [];
+        // First-time help (#58): a character with no matches is pointed to the rules card.
+        const me = ctx.self();
+        if (me !== null && (ctx.entity(me)?.get(LogbookRecord)?.matches ?? 0) === 0)
+          rows.push({ text: 'New here? Press R for the rules.', css: `color:${PROFIT};font-weight:bold;margin-bottom:4px` });
         for (const t of [...tables.values()].sort((a, b) => a.table.localeCompare(b.table))) {
           const left = secondsTo(t.startsAt);
           rows.push(
