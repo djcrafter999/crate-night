@@ -298,7 +298,7 @@ The dialogue module is off. Figures speak from line sets, content type
 | `crate-night:banter_closing` | Closing, names the winner | 4 | M1 |
 | `crate-night:banter_closing_shared` | Closing with a shared win (R7), names the winners | 3 | M1 |
 | `crate-night:banter_house_wins` | Closing when a regular wins | 3 | M3 |
-| `crate-night:banter_ledger` | The ending beat (R41): Vole reads the ledger's first page | 1 (three lines in sequence) | M5 |
+| `crate-night:banter_ledger` | The ending beat (R41): Vole reads the ledger's first page, all three lines in order | 3 | M5 |
 
 ## Shops
 

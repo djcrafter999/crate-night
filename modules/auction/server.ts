@@ -110,6 +110,27 @@ export const auction = defineServer(auctionModule, (ctx): AuctionApi => {
     },
   };
 
+  /**
+   * R41: the ending beat. An Archivist (all 12 notes) who wins the
+   * Marigold's ledger for the first time hears Vole read its first page
+   * to the whole match, Harrow says his parting line and leaves that hall
+   * copy, and the logbook marks the ledger read. Otherwise it is cargo.
+   */
+  const LEDGER = 'crate-night:marigold_ledger';
+  const ledgerPart: MatchParts = {
+    entered(m, phase) {
+      if (phase !== 'last_reveal') return;
+      const winner = m.result?.winner;
+      if (winner == null || winner.character === null || (m.currentLot()?.contents.get(LEDGER) ?? 0) === 0 || !ctx.has('logbook')) return;
+      if (!ctx.use('logbook').readLedger(winner.character)) return;
+      const to = m.present();
+      for (const line of ctx.content('banter').get('crate-night:banter_ledger')?.lines ?? []) chat.system(`Vole: ${line}`, to);
+      const parting = ctx.content('lines').get('crate-night:lines_harrow')?.lines.find((l) => l.cue === 'parting');
+      if (parting !== undefined) chat.system(parting.text, to);
+      figs.remove(m.instance, 'fig_harrow');
+    },
+  };
+
   const startMatch = (table: (typeof TABLES)[number], players: EntityId[], regularIds: readonly string[] = []): void => {
     const key = `match-${nextKey++}`;
     const hall = world.instances.create(HALL, key);
@@ -163,6 +184,8 @@ export const auction = defineServer(auctionModule, (ctx): AuctionApi => {
         payment,
         notesPart,
         reveal,
+        // After the reveal, so Vole reads the ledger once the Quiet Crate is knocked down (R41).
+        ledgerPart,
         counters,
         collector,
         doorPart(hall, { map: QUAY, ...table.back }),

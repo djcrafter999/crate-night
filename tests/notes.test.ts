@@ -14,10 +14,10 @@ const QUICK = gameWith(
 );
 const recordOf = (b: Bot) => b.self().components['logbook:record'] as LogbookRecord | undefined;
 
-test('R37: notes 1 to 12, in three acts; notes 1 to 8 are written (60 to 120 words), 9 to 12 wait for M5', () => {
+test('R37: notes 1 to 12, in three acts, each written (60 to 120 words)', () => {
   expect(notes.map((n) => n.number).sort((a, b) => a - b)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
   for (const n of notes) expect(n.act, `note ${n.number}`).toBe(n.number <= 4 ? 1 : n.number <= 8 ? 2 : 3);
-  for (const n of notes.filter((x) => x.number <= 8)) {
+  for (const n of notes) {
     const words = n.text.split(/\s+/).length;
     expect(words, `note ${n.number}`).toBeGreaterThanOrEqual(60);
     expect(words, `note ${n.number}`).toBeLessThanOrEqual(120);

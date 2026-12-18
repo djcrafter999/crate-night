@@ -65,6 +65,10 @@ export function figures(ctx: Ctx, chat: ChatApi) {
       voices.set(figure, v);
     },
     nextLine,
+    /** R41: takes a figure out of one instance (Harrow after the ending beat); other copies keep theirs. */
+    remove(instance: MapInstance, figure: string): void {
+      for (const e of instance.entities.with(FigureTag)) if (instance.entities.get(e, FigureTag)?.figure === figure) instance.entities.destroy(e);
+    },
     /** A line of a set by cue, in order per player. */
     line(set: string, figure: string, player: EntityId, cue?: string): string | undefined {
       const s = lines.get(set);

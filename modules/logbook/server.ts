@@ -6,8 +6,9 @@ import { type MapInstance, OK, PlayerControlled } from '@flagstone-engine/sim';
 import { type BestNight, EMPTY_RECORD, earnedTitles, TITLES, withNights, type LogbookApi, LogbookEvent, type LogbookRecord, logbookModule, type MatchResult, NoteFound, OpenIntent, Record, RecordSchema } from './shared.ts';
 
 /** A change waiting for a character who is not in the world: a match (R38) or a note found (R37). */
-type Pending = { match: MatchResult } | { note: number };
-const apply = (r: LogbookRecord, p: Pending): LogbookRecord => ('match' in p ? withMatch(r, p.match) : { ...r, notes: [...r.notes, p.note] });
+type Pending = { match: MatchResult } | { note: number } | { ledger: true };
+const apply = (r: LogbookRecord, p: Pending): LogbookRecord =>
+  'match' in p ? withMatch(r, p.match) : 'note' in p ? { ...r, notes: [...r.notes, p.note] } : { ...r, ledgerRead: true };
 
 /** R37: the lowest note number from 1 to 12 not yet logged, or null with all 12. */
 export function nextNote(notes: readonly number[]): number | null {
@@ -168,6 +169,12 @@ export const logbook = defineServer(logbookModule, (ctx): LogbookApi => {
     },
     titles,
     bestNights,
+    readLedger(character) {
+      const r = record(character);
+      if (r.ledgerRead || new Set(r.notes).size < 12) return false;
+      change(character, { ledger: true });
+      return true;
+    },
     closeNight(seats) {
       const match = ((ctx.store.get('matches') as number | undefined) ?? 0) + 1;
       ctx.store.set('matches', match);
