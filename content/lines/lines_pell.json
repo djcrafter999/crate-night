@@ -1,0 +1,28 @@
+{
+  "lines": [
+    {
+      "cue": "seated",
+      "text": "Old Pell: Evening. Fair prices tonight, I hope."
+    },
+    {
+      "cue": "seated",
+      "text": "Old Pell: I'll sit in, if nobody minds. I don't bite and I don't overpay."
+    },
+    {
+      "cue": "won",
+      "text": "Old Pell: Fair price. That's all I ask."
+    },
+    {
+      "cue": "won",
+      "text": "Old Pell: Mine, then. Steady does it."
+    },
+    {
+      "cue": "stepped_back",
+      "text": "Old Pell: Not at that money."
+    },
+    {
+      "cue": "stepped_back",
+      "text": "Old Pell: Too rich for me. Always is, past a point."
+    }
+  ]
+}

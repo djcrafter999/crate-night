@@ -1,0 +1,28 @@
+{
+  "lines": [
+    {
+      "cue": "seated",
+      "text": "Nan Rook: Budge up, dearie. Nan's nose is working tonight."
+    },
+    {
+      "cue": "seated",
+      "text": "Nan Rook: I can smell saffron through oak, dearie."
+    },
+    {
+      "cue": "won",
+      "text": "Nan Rook: Smelled that one coming a mile off."
+    },
+    {
+      "cue": "won",
+      "text": "Nan Rook: Into Nan's basket it goes."
+    },
+    {
+      "cue": "stepped_back",
+      "text": "Nan Rook: Pah. Smells of nothing worth having."
+    },
+    {
+      "cue": "stepped_back",
+      "text": "Nan Rook: My nose says no, and my nose is never wrong. Mostly."
+    }
+  ]
+}

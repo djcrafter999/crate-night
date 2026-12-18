@@ -1,0 +1,8 @@
+{
+  "name": "Lucky Sal",
+  "sprite": "crate-night:spr_figures",
+  "animation": "sal",
+  "strategy": "gambler",
+  "lines": "crate-night:lines_sal",
+  "order": 3
+}

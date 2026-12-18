@@ -1,0 +1,8 @@
+{
+  "name": "Brother Tobias",
+  "sprite": "crate-night:spr_figures",
+  "animation": "tobias",
+  "strategy": "miser",
+  "lines": "crate-night:lines_tobias",
+  "order": 4
+}

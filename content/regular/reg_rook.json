@@ -1,0 +1,8 @@
+{
+  "name": "Nan Rook",
+  "sprite": "crate-night:spr_figures",
+  "animation": "rook",
+  "strategy": "nose",
+  "lines": "crate-night:lines_rook",
+  "order": 2
+}
