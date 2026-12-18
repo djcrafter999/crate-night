@@ -1,5 +1,6 @@
 import { type EntityId, ref, z } from '@flagstone-engine/schema';
 import { defineComponent, defineEvent, defineIntent, defineModule } from '@flagstone-engine/sim';
+import type { Lot } from './lots.ts';
 
 const ms = (fallback: number, what: string) => z.number().int().min(50).default(fallback).describe(what);
 
@@ -171,6 +172,33 @@ export const ClosingEvent = defineEvent({
   broadcast: false,
 });
 
+const HintsSchema = z.strictObject({
+  lot: z.number().int(),
+  round: z.number().int(),
+  size: z.string(),
+  sizeId: z.string(),
+  stencil: z.string(),
+  weight: z.number().int(),
+  smell: z.string(),
+  opening: z.number().int(),
+});
+
+/** A crate standing in the hall (on a plinth in the Preview, on the lot stand from its Call): its public hints. */
+export const CrateTag = defineComponent({
+  id: 'auction:crate',
+  schema: HintsSchema.extend({ where: z.enum(['plinth', 'stage']) }),
+  version: 1,
+  persist: false,
+  sync: 'observers',
+});
+
+/** A round's lots and their hints, at its Preview (R8, R10 to R12). Never their contents. */
+export const LotsEvent = defineEvent({
+  name: 'auction:lots',
+  schema: z.strictObject({ round: z.number().int(), lots: z.array(HintsSchema) }),
+  broadcast: false,
+});
+
 export const auctionModule = defineModule({
   id: 'auction',
   version: '0.1.0',
@@ -185,9 +213,9 @@ export const auctionModule = defineModule({
   },
   serverOnlyContent: ['origin', 'lot_draw'],
   entityTypes: { figure: FigureProps, plinth_crate: PlinthCrateProps, stage_crate: StageCrateProps },
-  components: { FigureTag },
+  components: { FigureTag, CrateTag },
   intents: { TalkIntent },
-  events: { TableEvent, PhaseEvent, ClosingEvent },
+  events: { TableEvent, PhaseEvent, ClosingEvent, LotsEvent },
 });
 
 /** What other modules and scripts get from ctx.use('auction'). */
@@ -197,6 +225,8 @@ export interface AuctionApi {
   table(): { signed: EntityId[]; startsAt: number | null };
   /** The running match, or null. */
   match(): MatchView | null;
+  /** This round's lots with their contents: server side only (tests, the regulars of M3). */
+  lots(): Lot[];
 }
 
 /** One seat of a match as the API shows it. */
