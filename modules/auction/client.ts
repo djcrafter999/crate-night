@@ -108,7 +108,7 @@ export const auction = defineClient(auctionModule, (ctx) => {
         el.dataset.phase = p.phase;
         const left = secondsTo(p.endsAt);
         const rows: Line[] = [
-          p.round === 0 ? 'Crate Night' : `Round ${p.round} of 5${p.lot > 0 ? `, lot ${p.lot}` : ''}`,
+          p.round === 0 ? 'Crate Night' : `Round ${p.round} of ${ctx.config.rounds}${p.lot > 0 ? `, lot ${p.lot}` : ''}`,
           { text: `${PHASE_NAMES[p.phase]}${left === null ? '' : ` (${left} s)`}`, css: `font-weight:bold;color:${GOLD}` },
         ];
         const lot = p.lot > 0 ? round?.lots.find((l) => l.lot === p.lot) : undefined;
