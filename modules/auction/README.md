@@ -2,7 +2,7 @@
 
 Crate Night's game-local module: signing and matches, lots and hints, the
 clock auction, payment and reveal, selling and the no-transfer guards.
-Rules are R1 to R27 in `docs/design.md`; content in `docs/content.md`.
+Rules are R1 to R29 and R33 in `docs/design.md`; content in `docs/content.md`.
 
 ```ts
 import { auction } from '#auction';
@@ -26,6 +26,7 @@ Every time is in ms and counted in ticks by the server. Tests shorten them.
 | `callMs`, `stepMs` | 3000, 500 | R15, R16 |
 | `revealMs` | 5000 | R22 |
 | `sellBreakMs`, `lastCallMs`, `closingMs` | 40000, 40000, 15000 | R6 |
+| `inspectMs` | 2000 | R13 |
 | `clockSteps` | +2 under 60, +5 under 150, +10 | R16 |
 
 ## Content types
@@ -43,3 +44,13 @@ Every time is in ms and counted in ticks by the server. Tests shorten them.
 - `figure` `{ name, sprite, animation?, lines? }`: a standing person.
 - `plinth_crate` `{ lot }`: where lot 1 to 4 stands during a Preview.
 - `stage_crate` `{}`: the lot stand.
+
+## Intents and events
+
+- `auction:talk` `{ entity }`: click a figure for a line.
+- `auction:inspect` `{ entity }`: lean in to a plinth crate in a Preview
+  (R13). Refusals: `not_in_preview`, `not_seated`, `not_a_crate`,
+  `too_far`, `already_inspected`, `already_inspecting`. Everyone in the
+  hall gets `auction:inspecting` `{ name, crate, round, lot }`; after
+  `inspectMs` standing still, the inspector alone gets `auction:inspect`
+  `{ round, lot, items }`. The hint card's Inspect button, or E, sends it.

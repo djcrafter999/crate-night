@@ -21,6 +21,7 @@ export const AuctionConfigSchema = z.strictObject({
   sellBreakMs: ms(40_000, 'Sell break after each round but the last (R6).'),
   lastCallMs: ms(40_000, 'Last Call after the last round (R6).'),
   closingMs: ms(15_000, 'Closing, before seats go back to the floor (R6).'),
+  inspectMs: ms(2_000, 'Standing still next to a crate before the inspect tells its item count (R13).'),
   clockSteps: z
     .array(z.strictObject({ below: z.number().int().min(1).optional(), step: z.number().int().min(1) }))
     .default([
@@ -116,6 +117,26 @@ export const FigureTag = defineComponent({
 export const TalkIntent = defineIntent({
   name: 'auction:talk',
   schema: z.strictObject({ entity: z.number().int().positive() }),
+});
+
+/** Lean in to a crate on the dock during a Preview (R13): the seat must stand on one of the 8 tiles around it. */
+export const InspectIntent = defineIntent({
+  name: 'auction:inspect',
+  schema: z.strictObject({ entity: z.number().int().positive() }),
+});
+
+/** Somebody is leaning in to a crate (R13): sent to everyone in the hall, never with what they learn. */
+export const InspectingEvent = defineEvent({
+  name: 'auction:inspecting',
+  schema: z.strictObject({ name: z.string(), crate: z.number().int(), round: z.number().int(), lot: z.number().int() }),
+  broadcast: false,
+});
+
+/** An inspect's answer (R13): the crate's total item count, sent to the inspecting player only. */
+export const InspectEvent = defineEvent({
+  name: 'auction:inspect',
+  schema: z.strictObject({ round: z.number().int(), lot: z.number().int(), items: z.number().int() }),
+  broadcast: false,
 });
 
 /** The signing table as everyone in the hall sees it (R1, R2): sent on every change. */
@@ -274,8 +295,8 @@ export const auctionModule = defineModule({
   serverOnlyContent: ['origin', 'lot_draw'],
   entityTypes: { figure: FigureProps, plinth_crate: PlinthCrateProps, stage_crate: StageCrateProps },
   components: { FigureTag, CrateTag },
-  intents: { TalkIntent },
-  events: { TableEvent, PhaseEvent, ClosingEvent, LotsEvent, ClockEvent, RevealEvent, StandingsEvent },
+  intents: { TalkIntent, InspectIntent },
+  events: { InspectingEvent, InspectEvent, TableEvent, PhaseEvent, ClosingEvent, LotsEvent, ClockEvent, RevealEvent, StandingsEvent },
 });
 
 /** What other modules and scripts get from ctx.use('auction'). */

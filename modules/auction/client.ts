@@ -4,6 +4,9 @@ import {
   ClockEvent,
   CrateTag,
   FigureTag,
+  InspectEvent,
+  InspectingEvent,
+  InspectIntent,
   LotsEvent,
   type Phase,
   PhaseEvent,
@@ -191,14 +194,64 @@ export const auction = defineClient(auctionModule, (ctx) => {
     },
   });
 
-  // The hint card (R10 to R12): clicking a crate shows its public hints.
+  // The hint card (R10 to R12): clicking a crate shows its public hints, and in a Preview the Inspect button (R13).
   let card: number | null = null;
+  /** Item counts this player learned by inspecting, by "round/lot". */
+  const counts = new Map<string, number>();
+  /** The inspect under way: the crate and when it started (client ms), or null. */
+  let leaning: { crate: number; key: string; since: number; at: { x: number; y: number } } | null = null;
+  let refusal = '';
+  ctx.on(InspectEvent, (r) => {
+    counts.set(`${r.round}/${r.lot}`, r.items);
+    leaning = null;
+  });
+  ctx.on(InspectingEvent, (e) => {
+    if (ctx.entity(e.crate) !== undefined) ctx.floatText(e.crate, `${e.name} leans in`, '#ddd', 1500);
+  });
+  const REFUSALS: Record<string, string> = {
+    too_far: 'Stand right next to the crate to lean in.',
+    already_inspected: 'You have used your inspect this Preview.',
+    already_inspecting: 'Hold still...',
+    not_in_preview: 'Inspect only during a Preview.',
+    not_seated: 'Only seated bidders may inspect.',
+  };
+  /** Leans in to the crate on the hint card (the button, or E). */
+  const inspectCard = (): void => {
+    const id = card;
+    const h = id === null ? undefined : ctx.entity(id)?.get(CrateTag);
+    const me = ctx.self();
+    const pos = me === null ? undefined : ctx.where(me);
+    if (id === null || h === undefined || pos === undefined) return;
+    refusal = '';
+    leaning = { crate: id, key: `${h.round}/${h.lot}`, since: performance.now(), at: { x: Math.round(pos.x), y: Math.round(pos.y) } };
+    void ctx.send(InspectIntent, { entity: id }).then((r) => {
+      if (!r.ok) {
+        leaning = null;
+        refusal = REFUSALS[r.code ?? ''] ?? 'You cannot inspect that.';
+      }
+    });
+  };
+  ctx.bind('KeyE', 'Inspect the crate on the hint card', () => inspectCard());
   const hintCard = ctx.panel({
     id: 'auction:hint',
     title: 'Hint card',
     position: 'bottom-right',
     mount(el) {
       el.style.cssText = 'min-width:220px';
+      const text = document.createElement('div');
+      const row = document.createElement('div');
+      row.style.cssText = 'display:flex;align-items:center;gap:8px;margin-top:6px';
+      const button = document.createElement('button');
+      button.textContent = 'Inspect';
+      button.dataset.action = 'inspect';
+      const ring = document.createElement('div');
+      ring.style.cssText = 'width:22px;height:22px;border-radius:50%';
+      const note = document.createElement('div');
+      note.style.cssText = 'font-size:11px;color:#bbc';
+      row.append(button, ring, note);
+      el.append(text, row);
+      button.addEventListener('click', () => inspectCard());
+      button.title = 'Inspect (E)';
       const last = { key: '' };
       ctx.onFrame(() => {
         const h = card === null ? undefined : ctx.entity(card)?.get(CrateTag);
@@ -207,11 +260,11 @@ export const auction = defineClient(auctionModule, (ctx) => {
           hintCard.close();
         }
         lines(
-          el,
+          text,
           h === undefined
             ? []
             : [
-                { text: `Lot ${h.lot} of round ${h.round}`, css: `font-weight:bold;color:${GOLD}` },
+                { text: `${h.round > ctx.config.rounds ? 'The Last Lot' : `Lot ${h.lot} of round ${h.round}`}`, css: `font-weight:bold;color:${GOLD}` },
                 `${h.size === 'large' ? 'Large' : 'Small'} crate, ${h.stencil === 'no stencil' ? 'no stencil' : `${h.stencil} stencil`}`,
                 `Weight: ${h.weight} kg exactly`,
                 `Smells of ${smell(h.smell)}`,
@@ -219,16 +272,41 @@ export const auction = defineClient(auctionModule, (ctx) => {
               ],
           last,
         );
+        const key = h === undefined ? '' : `${h.round}/${h.lot}`;
+        const known = counts.get(key);
+        const previewing = phase?.phase === 'preview';
+        row.hidden = h === undefined || h.where !== 'plinth';
+        button.hidden = known !== undefined || !previewing;
+        // Moving cancels an inspect on the server; the ring follows.
+        const me = ctx.self();
+        const pos = me === null ? undefined : ctx.where(me);
+        if (leaning !== null && pos !== undefined && (Math.round(pos.x) !== leaning.at.x || Math.round(pos.y) !== leaning.at.y)) leaning = null;
+        if (leaning !== null && !previewing) leaning = null;
+        const share = leaning !== null && leaning.key === key ? Math.min(1, (performance.now() - leaning.since) / ctx.config.inspectMs) : 0;
+        ring.hidden = share === 0;
+        ring.style.background = `conic-gradient(${GOLD} ${share * 360}deg, #334 0deg)`;
+        button.disabled = leaning !== null;
+        note.textContent =
+          known !== undefined
+            ? `You counted ${known} item${known === 1 ? '' : 's'} inside.`
+            : leaning !== null
+              ? 'Leaning in... hold still.'
+              : refusal;
+        note.dataset.items = known === undefined ? '' : String(known);
       });
       return undefined;
     },
   });
   ctx.onEntityClick((id) => {
     if (ctx.entity(id)?.get(CrateTag) === undefined) return false;
+    if (card !== id) refusal = '';
     card = id;
     hintCard.open();
     return true;
   }, 5);
+  ctx.on(PhaseEvent, (p) => {
+    if (p.phase === 'gathering') counts.clear();
+  });
 
   // The signing table (R1, R2): who is signed and the countdown. Hidden while a match runs.
   ctx.panel({

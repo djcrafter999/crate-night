@@ -400,7 +400,7 @@ nights). Settings are in `docs/engine-notes.md`.
   each lot's result; the last 4 results stay visible.
 - **Standings** (HUD, left): every seat's name, title, coin and lots
   won; out-of-lot seats greyed.
-- **Hint card** (popup on clicking a crate in Preview) with the Inspect
+- **Hint card** (popup on clicking a crate in Preview) with the Inspect (key E)
   button and its 2 s progress ring.
 - **Bid panel** (Last Lot only): a number field, plus and minus 5
   buttons, the seat's coin, a 15 s timer.
