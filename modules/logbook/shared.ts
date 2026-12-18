@@ -1,0 +1,72 @@
+import { z } from '@flagstone-engine/schema';
+import { defineComponent, defineModule } from '@flagstone-engine/sim';
+
+/** The module's config, given next to it in flagstone.config.ts: [logbook, { ... }]. */
+export const LogbookConfigSchema = z.strictObject({});
+export type LogbookConfig = z.output<typeof LogbookConfigSchema>;
+
+/** What one character has done across matches (design.md, R37 to R39, R41). Saved with the character. */
+export const RecordSchema = z.strictObject({
+  matches: z.number().int().min(0),
+  wins: z.number().int().min(0),
+  /** The highest final coin of any match (R38), 0 before the first. */
+  bestNight: z.number().int().min(0),
+  /** The best profit on a single lot won (R38), or null before the first lot won. */
+  bestLot: z.number().int().nullable(),
+  /** Times each set was sold to the collector, by set content ID (R34, R38). */
+  sets: z.record(z.string(), z.number().int().min(1)),
+  /** Crate notes logged, by number 1 to 12 (R37), in order found. */
+  notes: z.array(z.number().int().min(1)),
+  /** Whether the character has read the Marigold's ledger (R41). */
+  ledgerRead: z.boolean(),
+  /** The title the player shows in standings (R39), or null. */
+  title: z.string().nullable(),
+});
+export type LogbookRecord = z.output<typeof RecordSchema>;
+
+export const EMPTY_RECORD: LogbookRecord = { matches: 0, wins: 0, bestNight: 0, bestLot: null, sets: {}, notes: [], ledgerRead: false, title: null };
+
+/** The character's logbook record: saved, and sent to its owner only. */
+export const Record = defineComponent({
+  id: 'logbook:record',
+  schema: RecordSchema,
+  version: 1,
+  persist: true,
+  sync: 'owner',
+});
+
+/** One match's result for one seat, as the auction module hands it over at Closing (R38). */
+export const MatchResultSchema = z.strictObject({
+  won: z.boolean(),
+  coin: z.number().int(),
+  /** The seat's best profit on a lot it won this match, or null if it won none. */
+  bestLot: z.number().int().nullable(),
+  /** Sets sold this match, by content ID. */
+  sets: z.array(z.string()),
+});
+export type MatchResult = z.output<typeof MatchResultSchema>;
+
+export const logbookModule = defineModule({
+  id: 'logbook',
+  version: '0.1.0',
+  configSchema: LogbookConfigSchema,
+  components: { Record },
+});
+
+/** What other modules and scripts get from ctx.use('logbook'). */
+export interface LogbookApi {
+  readonly config: LogbookConfig;
+  /** A character's record (`char:<id>`, as PlayerControlled has it): the saved one if they are in the world, else with what is waiting for them. */
+  record(character: string): LogbookRecord;
+  /**
+   * R38: adds one match to a character's record. A character not in the
+   * world (gone after a disconnect) gets it when they next log in.
+   */
+  addMatch(character: string, result: MatchResult): void;
+}
+
+declare module '@flagstone-engine/sim' {
+  interface ModuleApis {
+    logbook: LogbookApi;
+  }
+}

@@ -23,6 +23,8 @@ export interface Seat {
   /** Booth 1 to 8 (R14). */
   readonly booth: number;
   lotsWon: number;
+  /** R38: the seat's best profit on a lot it won, or undefined before its first. */
+  bestLot?: number;
   /** R34, R38: the sets this seat sold to the collector, by content ID. */
   setsSold: string[];
   /** A house regular's seat (R32): its content and its figure, which stands on the pad (`pad`) or the back tile. */

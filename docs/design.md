@@ -372,6 +372,8 @@ is an item whose use script asks the module for a hidden roll (R36).
 
 Saved per character: matches, wins, best night, best lot profit, sets
 sold, notes found, ledger read, chosen title (R37 to R39, R41). The
+auction module hands it each human seat's result at Closing; a player
+who is gone by then gets it at their next login. The
 best-nights board is kept in the module's key-value store (R40). The `/logbook` command and
 the notice board on the quay open the Logbook panel.
 

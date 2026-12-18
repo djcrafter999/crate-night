@@ -152,6 +152,11 @@ export const auction = defineServer(auctionModule, (ctx): AuctionApi => {
         regulars,
         {
           closed: (m, winners) => {
+            // R38: each human seat that did not leave adds the match to its logbook (a match ended early never closes).
+            if (ctx.has('logbook'))
+              for (const s of m.seats)
+                if (s.character !== null && s.left !== true)
+                  ctx.use('logbook').addMatch(s.character, { won: winners.includes(s), coin: m.coin(s), bestLot: s.bestLot ?? null, sets: [...s.setsSold] });
             const list = names(winners.map((w) => w.name));
             chat.system(`Closing time! ${list} ${winners.length > 1 ? 'share' : 'takes'} the night with ${m.coin(winners[0]!)} coin.`, m.audience());
           },
