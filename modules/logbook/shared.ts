@@ -65,6 +65,7 @@ export const logbookModule = defineModule({
   id: 'logbook',
   version: '0.1.0',
   configSchema: LogbookConfigSchema,
+  optionalDependsOn: ['audio'],
   contentTypes: { note: NoteSchema },
   serverOnlyContent: ['note'],
   components: { Record },

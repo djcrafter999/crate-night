@@ -369,6 +369,8 @@ export const auction = defineServer(auctionModule, (ctx): AuctionApi => {
       if (!inventory.take(player, STRONGBOX, 1)) return { ok: false, code: 'no_strongbox' };
       const coin = strongbox.roll(world.rng);
       if (coin > 0) inventory.addCurrency(player, coin);
+      // The lock and the spring, to the opener only (content.md, Sounds).
+      fx.play('crate-night:snd_strongbox', null, [player]);
       chat.system(coin === 0 ? 'The lock springs open on an empty box.' : `The lock springs open: ${coin} coin inside!`, [player]);
       return { ok: true, coin };
     },

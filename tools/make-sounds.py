@@ -1,4 +1,4 @@
-# Writes the placeholder M2 sounds into content/sounds/ (a .wav and its .json each).
+# Writes the placeholder M2 and M4 sounds into content/sounds/ (a .wav and its .json each).
 # Run: python3 tools/make-sounds.py
 # Synthesised here (sine tones, filtered noise, envelopes) with a fixed seed: replace in M5 with sourced sounds.
 import json, math, os, random, struct, wave
@@ -58,4 +58,9 @@ write('snd_coin', render(0.6, lambda t: sum(math.exp(-(t - c)/0.04) * math.sin(2
 # Muffled rattle inside a crate.
 rattles = [rng.uniform(0, 0.5) for _ in range(9)]
 write('snd_inspect', lowpass(render(0.7, lambda t: sum(math.exp(-(t - r)/0.02) for r in rattles if t >= r) * noise()), 0.08), {'volume': 0.8, 'positional': False})
+# M4. Paper unfolding: a few soft rustles of filtered noise.
+rustles = [rng.uniform(0, 0.45) for _ in range(5)]
+write('snd_note', lowpass(render(0.6, lambda t: sum(math.exp(-(t - r)/0.05) * min(1, (t - r)/0.01) for r in rustles if t >= r) * noise()), 0.35), {'volume': 0.6, 'positional': False})
+# M4. A lock clicks, then a spring lid twangs open.
+write('snd_strongbox', render(0.8, lambda t: (math.exp(-t/0.01) * noise() if t < 0.05 else 0) + (math.exp(-(t - 0.15)/0.18) * math.sin(2*math.pi*(520 - 160*(t - 0.15))*(t - 0.15)) * (1 + 0.4*math.sin(2*math.pi*23*(t - 0.15))) if t >= 0.15 else 0)), {'volume': 0.7, 'positional': False})
 print('wrote', len([f for f in os.listdir(OUT) if f.endswith('.wav')]), 'sounds to', os.path.normpath(OUT))

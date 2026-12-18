@@ -160,7 +160,8 @@ export function clockPart(
       const poor = inLot.filter((s) => m.coin(s) < m.cost(next));
       if (takeOut(m, poor)) return true;
       price = next;
-      fx?.play('crate-night:snd_tick', null, m.present());
+      // A higher, quicker tick in a Fast Clock round (content.md, Sounds; R35).
+      fx?.play(m.twistEffect() === 'fast_clock' ? 'crate-night:snd_tick_fast' : 'crate-night:snd_tick', null, m.present());
       nextAt = world.tick + stepTicks(m);
       send(m);
       return false;

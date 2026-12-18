@@ -1,3 +1,4 @@
+import type {} from '@flagstone-engine/audio/shared';
 import { defineServer } from '@flagstone-engine/server';
 import type { EntityId } from '@flagstone-engine/schema';
 import { type MapInstance, PlayerControlled } from '@flagstone-engine/sim';
@@ -82,6 +83,8 @@ export const logbook = defineServer(logbookModule, (ctx): LogbookApi => {
           number === null || note === undefined ? { number: null, act: null, text: 'A blank page. Whoever wrote the others has nothing more to say.' } : { number, act: note.act, text: note.text },
           [at.entity],
         );
+        // Paper unfolding, to the finder only (content.md, Sounds).
+        if (ctx.has('audio')) ctx.use('audio').play('crate-night:snd_note', null, [at.entity]);
       }
       return number;
     },
