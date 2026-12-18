@@ -35,6 +35,25 @@ export const Record = defineComponent({
   sync: 'owner',
 });
 
+/** R39: the five titles, in the order the Logbook lists them. */
+export const TITLES = ['Regular', 'Sharp Eye', 'Collector', 'Archivist', "Auctioneer's Favourite"] as const;
+export type Title = (typeof TITLES)[number];
+
+/**
+ * R39: the titles a record has earned. Collector needs every set in the
+ * game (`allSets`, content IDs) sold at least once.
+ */
+export function earnedTitles(r: LogbookRecord, allSets: readonly string[]): Title[] {
+  const has: Record<Title, boolean> = {
+    Regular: r.matches >= 5,
+    'Sharp Eye': r.bestLot !== null && r.bestLot >= 200,
+    Collector: allSets.length > 0 && allSets.every((s) => (r.sets[s] ?? 0) > 0),
+    Archivist: new Set(r.notes).size >= 12,
+    "Auctioneer's Favourite": r.wins >= 10,
+  };
+  return TITLES.filter((t) => has[t]);
+}
+
 /** One match's result for one seat, as the auction module hands it over at Closing (R38). */
 export const MatchResultSchema = z.strictObject({
   won: z.boolean(),
@@ -73,6 +92,8 @@ const NoteTextSchema = z.strictObject({ number: z.number().int(), act: z.number(
 const LogbookViewSchema = z.strictObject({
   name: z.string(),
   record: RecordSchema,
+  /** R39: the titles earned, in TITLES order. */
+  titles: z.array(z.string()),
   notes: z.array(NoteTextSchema),
   sets: z.array(z.strictObject({ name: z.string(), times: z.number().int() })),
 });
@@ -83,7 +104,7 @@ export const logbookModule = defineModule({
   id: 'logbook',
   version: '0.1.0',
   configSchema: LogbookConfigSchema,
-  optionalDependsOn: ['audio'],
+  optionalDependsOn: ['audio', 'chat'],
   contentTypes: { note: NoteSchema },
   serverOnlyContent: ['note'],
   components: { Record },
@@ -109,8 +130,12 @@ export interface LogbookApi {
   foundNote(character: string): number | null;
   /** Opens the Logbook panel for a player in the world (R38): `/logbook-open` and the notice board. */
   show(player: EntityId): void;
-  /** How the panel names a set sold (by its content ID): the module that owns the sets gives this once at start. */
-  nameSets(lookup: (id: string) => string): void;
+  /** The game's sets, by content ID and name, for the panel and the Collector title: the module that owns them gives them once at start. */
+  describeSets(sets: readonly { id: string; name: string }[]): void;
+  /** R39: the titles a character has earned. */
+  titles(character: string): Title[];
+  /** R39: the title a character shows in standings, or null. */
+  shownTitle(character: string): string | null;
 }
 
 declare module '@flagstone-engine/sim' {

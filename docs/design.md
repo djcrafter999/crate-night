@@ -294,7 +294,9 @@ beside it says the same rules as five tips, in order. The card's lines
 - **R39. Titles.** Regular (5 matches), Sharp Eye (a single lot with
   +200 profit or more), Collector (each of the 4 sets sold at least
   once), Archivist (all 12 notes), Auctioneer's Favourite (10 wins). A
-  player picks one earned title to show in standings.
+  player picks one earned title to show in standings
+  (`/logbook-title <name>`; no name shows none); a title earned at
+  Closing is named to its player in chat, and the Logbook lists them.
 - **R40. Best nights.** The notice board on the quay shows the 10
   highest final coin totals ever, with the character name and the
   match number. Matches with regulars count.

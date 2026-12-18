@@ -74,6 +74,11 @@ export function revealPart(
   };
   const seatsOf = (m: Match): EntityId[] => m.present();
 
+  /** R39: a human seat's chosen title, if any. */
+  const titleOf = (s: Match['seats'][number]): { title?: string } => {
+    const title = s.character === null || !ctx.has('logbook') ? null : ctx.use('logbook').shownTitle(s.character);
+    return title === null ? {} : { title };
+  };
   const standings = (m: Match, force = false, only?: readonly EntityId[]): void => {
     const inLot = m.phase === 'clock' ? m.inLot : null;
     // R30: a seat is away from the moment its player's connection drops, not only once the engine lets the character go.
@@ -86,6 +91,7 @@ export function revealPart(
       lots: s.lotsWon,
       inLot: inLot === null ? null : inLot.includes(s.entity),
       ...(s.left === true ? { away: 'left' as const } : away(s) ? { away: 'away' as const } : {}),
+      ...titleOf(s),
     }));
     const key = JSON.stringify(seats);
     if (only !== undefined) {
