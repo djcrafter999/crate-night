@@ -1,0 +1,28 @@
+{
+  "lines": [
+    {
+      "cue": "seated",
+      "text": "Lucky Sal: Feeling lucky! Feeling very, very lucky!"
+    },
+    {
+      "cue": "seated",
+      "text": "Lucky Sal: Deal me in! What are we playing? Crates? Love crates."
+    },
+    {
+      "cue": "won",
+      "text": "Lucky Sal: Ha! Told you! Lucky!"
+    },
+    {
+      "cue": "won",
+      "text": "Lucky Sal: Come to Sal, little box. Come to Sal."
+    },
+    {
+      "cue": "stepped_back",
+      "text": "Lucky Sal: Eh, the next one's the big one. I can feel it."
+    },
+    {
+      "cue": "stepped_back",
+      "text": "Lucky Sal: Fold! I mean, step. Whatever you call it."
+    }
+  ]
+}

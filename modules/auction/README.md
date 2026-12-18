@@ -41,7 +41,8 @@ Every time is in ms and counted in ticks by the server. Tests shorten them.
 | `origin` | A port's stencil and manifest | **no** (`serverOnlyContent`) |
 | `lot_draw` | Origin and size weights, `maxPerRound` | **no** (`serverOnlyContent`) |
 | `quiet_crate` | The Last Lot's crate: size, fixed weight hint, manifest (R28) | **no** (`serverOnlyContent`) |
-| `lines` | A figure's lines, each with an optional cue | yes |
+| `lines` | A figure's lines, each with an optional cue; `inOrder` says them from the first | yes |
+| `regular` | A house regular: name, figure sprite, strategy (`steady`, `nose`, `gambler`, `miser`), lines, seating order (R3, R32) | yes |
 | `banter` | The auctioneer's lines for one cue | yes |
 
 ## Placed entity types

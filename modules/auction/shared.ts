@@ -107,6 +107,21 @@ export const BanterSchema = z.strictObject({
 });
 export type Banter = z.output<typeof BanterSchema>;
 
+/** The house regulars' strategies (content.md, Regulars; R32). */
+export const STRATEGIES = ['steady', 'nose', 'gambler', 'miser'] as const;
+export type StrategyId = (typeof STRATEGIES)[number];
+
+/** `content/regular/<name>.json`: a house regular who fills short tables (R3, R32). */
+export const RegularSchema = z.strictObject({
+  name: z.string().min(1),
+  sprite: ref('sprites'),
+  animation: z.string().default('idle'),
+  strategy: z.enum(STRATEGIES).describe('How its ceiling comes from the guide (content.md, Regulars).'),
+  lines: ref('lines', 'Seated, won and stepped_back lines.'),
+  order: z.number().int().min(1).describe('Seating order when regulars fill a table (1 first).'),
+});
+export type Regular = z.output<typeof RegularSchema>;
+
 /** Placed `figure`: a standing person with a name and a line set. */
 export const FigureProps = z.strictObject({
   name: z.string().min(1),
@@ -331,6 +346,7 @@ export const auctionModule = defineModule({
     quiet_crate: QuietCrateSchema,
     lines: LinesSchema,
     banter: BanterSchema,
+    regular: RegularSchema,
   },
   serverOnlyContent: ['origin', 'lot_draw', 'quiet_crate'],
   entityTypes: { figure: FigureProps, plinth_crate: PlinthCrateProps, last_lot_stand: LastLotStandProps, stage_crate: StageCrateProps },

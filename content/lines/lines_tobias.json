@@ -1,0 +1,28 @@
+{
+  "lines": [
+    {
+      "cue": "seated",
+      "text": "Brother Tobias: Ten coin. My final offer. Also my first."
+    },
+    {
+      "cue": "seated",
+      "text": "Brother Tobias: Bless this table, and keep the prices low."
+    },
+    {
+      "cue": "won",
+      "text": "Brother Tobias: A bargain. The Lord provides."
+    },
+    {
+      "cue": "won",
+      "text": "Brother Tobias: I shall treasure it. At that price, how could I not?"
+    },
+    {
+      "cue": "stepped_back",
+      "text": "Brother Tobias: Vanity. All of it, vanity."
+    },
+    {
+      "cue": "stepped_back",
+      "text": "Brother Tobias: Thrift is a virtue. So is leaving."
+    }
+  ]
+}

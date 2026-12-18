@@ -1,0 +1,8 @@
+{
+  "name": "Old Pell",
+  "sprite": "crate-night:spr_figures",
+  "animation": "pell",
+  "strategy": "steady",
+  "lines": "crate-night:lines_pell",
+  "order": 1
+}

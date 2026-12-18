@@ -348,6 +348,10 @@ Lot.
 | `crate-night:strat_miser` | Brother Tobias | Miser | guide x 0.5, always enters |
 
 Seating order when regulars fill a table: Pell, Rook, Sal, Tobias.
+Each is a `crate-night:regular` file (`content/regular/reg_<name>.json`)
+with its figure sprite, strategy (`steady`, `nose`, `gambler`, `miser`),
+line set and seating order; ceilings are rounded down to whole coin. The
+Quiet Crate's guide is its own manifest's expected value (about 177).
 
 ### Notes (`crate-night:note`, hidden, M4)
 
