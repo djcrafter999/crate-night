@@ -244,9 +244,13 @@ beside it says the same rules as five tips, in order. The card's lines
 - **R32. Regulars.** A regular is a house bidder with 300 coin. It
   decides its ceiling for each lot from the public hints alone, using
   its strategy in `docs/content.md` (Regulars); it never sees contents
-  or other seats' inspects. At each Sell break and Last Call it sells
-  everything to the pawnbroker. It can win the night ("the house
-  wins"), and never gets a logbook record.
+  or other seats' inspects. It enters a lot if its ceiling reaches the
+  opening price (the Miser always), steps back once the next price
+  would pass its ceiling, and in the Last Lot bids its ceiling, capped
+  by its coin. At each Sell break and Last Call it sells everything to
+  the pawnbroker at full value. It can win the night ("the house wins":
+  Vole says a `banter_house_wins` line at Closing), and never gets a
+  logbook record.
 - **R33. Hall chat.** Lines typed in a hall copy reach only the players
   in that copy; the auctioneer's lines are system lines to that match's
   seats only. Global and whisper chat work as usual.
@@ -344,9 +348,12 @@ phase (R26). From M4 the collector's table is the module's own panel
 
 ### Regulars (`auction`)
 
-Four house bidders with fixed strategies (R32). They are placed figure
-entities (no npc module): the module shows a regular "on the pad" or
-"stepped back" by moving its figure between its booth's two tiles.
+Four house bidders with fixed strategies (R32). A regular's seat is a
+"purse" entity in the hall copy (a name, a bag and coin, no body) and
+its figure is drawn apart (no npc module): the module shows it "on the
+pad" or "stepped back" by spawning the figure on its booth's pad or
+back tile (the engine cannot move an entity; see engine-notes.md).
+Regulars never leave their booths and are left out of booth moves.
 
 ### Twists and strongbox (`auction`, M4)
 

@@ -22,6 +22,7 @@ Every time is in ms and counted in ticks by the server. Tests shorten them.
 | `maxSeats` | 8 | R1 |
 | `stake` | 300 | R5 |
 | `maxHalls` | 12 | R4 |
+| `regularsAfterMs` | 60000 | R3 |
 | `countdownMs`, `fullCountdownMs` | 20000, 5000 | R2 |
 | `gatheringMs` | 20000 | R6 |
 | `rounds`, `lotsPerRound` | 5, 4 | R6, R8 |
@@ -89,3 +90,15 @@ Every time is in ms and counted in ticks by the server. Tests shorten them.
 `table(name = 'A')`, `match(key?)` (default: the match started last),
 `matches()`, `result(key?)`, `guide(origin, size)`, `lots(key?)` (with
 contents: server side only).
+
+## Regulars
+
+`regulars.ts` holds the strategies (a lot's guide from its hints, each
+strategy's ceiling, whether it enters); `regulars-part.ts` plays the
+regular seats of a match from the lot's hints alone: in at the Call,
+out once the next price would pass the ceiling, a sealed bid in the
+Last Lot, everything sold at each Sell break and Last Call. A regular's
+seat entity is a purse (name, bag, coin); its figure is spawned on its
+pad or back tile. Short tables (2 or 3 signed for `regularsAfterMs`)
+take regulars in seating order up to `minSeats`; `auction:table` lists
+them as `regulars`.

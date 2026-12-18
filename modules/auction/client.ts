@@ -83,7 +83,7 @@ export const auction = defineClient(auctionModule, (ctx) => {
   }, 5);
 
   // State from the server's events.
-  const tables = new Map<string, { table: string; signed: string[]; pads: number; startsAt: number | null; full: boolean }>();
+  const tables = new Map<string, { table: string; signed: string[]; pads: number; startsAt: number | null; full: boolean; regulars: string[] }>();
   const inHall = () => ctx.map()?.id === HALL;
   let phase: { phase: Phase; round: number; lot: number; endsAt: number | null } | null = null;
   let clock: { round: number; lot: number; price: number; in: string[]; out: string[]; result: string | null; winner: string | null } | null = null;
@@ -505,6 +505,7 @@ export const auction = defineClient(auctionModule, (ctx) => {
           rows.push(
             { text: `Table ${t.table}: ${t.signed.length} / ${t.pads}`, css: `font-weight:bold;color:${GOLD}` },
             t.signed.length === 0 ? `Stand on a ${t.table === 'A' ? 'blue' : 'orange'} pad to sign.` : t.signed.join(', '),
+            ...(t.regulars.length > 0 ? [{ text: `With the house: ${t.regulars.join(', ')}`, css: 'color:#cbb' }] : []),
             t.full ? 'The hall is full: next table in a moment.' : left === null ? 'Starts when 4 have signed.' : `Match starts in ${left} s`,
           );
         }

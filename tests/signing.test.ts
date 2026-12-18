@@ -13,7 +13,8 @@ scenario('R1: three players on the pads never start a match', async (t) => {
   await world.advance({ ticks: 1 });
   expect(auction.table().signed).toHaveLength(3);
   expect(auction.table().startsAt).toBeNull();
-  await world.advance({ seconds: 60 });
+  // (Not quite the 60 s after which regulars fill the table: R3, tests/regular-seats.test.ts.)
+  await world.advance({ seconds: 55 });
   expect(auction.match()).toBeNull();
   // Stepping off unsigns.
   await players[0]?.step('south');

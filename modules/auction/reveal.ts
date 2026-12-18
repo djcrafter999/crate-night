@@ -71,7 +71,7 @@ export function revealPart(
     chat.system(line, seatsOf(m));
     return line;
   };
-  const seatsOf = (m: Match): EntityId[] => m.seats.map((s) => s.entity).filter((e) => m.instance.entities.exists(e));
+  const seatsOf = (m: Match): EntityId[] => m.present();
 
   const standings = (m: Match, force = false, only?: readonly EntityId[]): void => {
     const inLot = m.phase === 'clock' ? m.inLot : null;
@@ -198,7 +198,9 @@ export function revealPart(
     },
     closed(m, winners) {
       const w = winners[0];
-      if (w !== undefined) say(m, winners.length > 1 ? 'closing_shared' : 'closing', { winner: names(winners.map((x) => x.name)), coin: m.coin(w) });
+      // R32: when a regular wins (or shares) the night, the house wins.
+      const cue = winners.some((x) => x.regular !== undefined) ? 'house_wins' : winners.length > 1 ? 'closing_shared' : 'closing';
+      if (w !== undefined) say(m, cue, { winner: names(winners.map((x) => x.name)), coin: m.coin(w) });
       standings(m, true);
     },
   };
