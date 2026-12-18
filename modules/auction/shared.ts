@@ -73,6 +73,8 @@ export const QuietCrateSchema = z.strictObject({
   size: ref('crate_size', 'The crate size it is shown as (and its opening bid).'),
   weightHint: z.number().int().min(1).describe('The weight hint, whatever is inside: "packed to weight with straw" (R28).'),
   rolls: z.number().int().min(1).default(1).describe('Rolls of its manifest.'),
+  /** Items it always holds besides its rolls (from M4, one crate note: R37). */
+  always: z.array(z.strictObject({ item: ref('items'), count: z.number().int().min(1) })).default([]).describe('Items it always holds besides its rolls.'),
   manifest: OriginSchema.shape.manifest,
 });
 export type QuietCrate = z.output<typeof QuietCrateSchema>;

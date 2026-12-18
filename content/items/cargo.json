@@ -39,5 +39,6 @@
   {"id": "customs_seal", "name": "Customs seal", "sprite": "crate-night:items", "animation": "bolt", "weight": 1, "value": 0, "tags": ["cargo", "smell_none"]},
   {"id": "marigold_figurehead", "name": "The Marigold's figurehead", "sprite": "crate-night:items", "animation": "shield", "weight": 20, "value": 160, "tags": ["cargo", "smell_tar"]},
   {"id": "marigold_ledger", "name": "The Marigold's ledger", "sprite": "crate-night:items", "animation": "heal", "weight": 3, "value": 400, "tags": ["cargo", "smell_tar"]},
-  {"id": "locked_strongbox", "name": "Locked strongbox", "sprite": "crate-night:items", "animation": "shield", "weight": 8, "value": 0, "tags": ["cargo", "smell_none"], "onUse": "crate-night:use_strongbox", "consume": false, "description": "Locked tight. Open it at a Sell break or Last Call: double-click."}
+  {"id": "locked_strongbox", "name": "Locked strongbox", "sprite": "crate-night:items", "animation": "shield", "weight": 8, "value": 0, "tags": ["cargo", "smell_none"], "onUse": "crate-night:use_strongbox", "consume": false, "description": "Locked tight. Open it at a Sell break or Last Call: double-click."},
+  {"id": "crate_note", "name": "Crate note", "sprite": "crate-night:items", "animation": "heal", "weight": 0, "value": 0, "tags": ["note", "smell_none"], "description": "A letter from Captain Ada Quill. It is in your logbook; the page itself stays in the Customs House."}
 ]

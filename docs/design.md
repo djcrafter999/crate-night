@@ -282,7 +282,8 @@ beside it says the same rules as five tips, in order. The card's lines
 - **R37. Crate notes.** When a seat wins a crate note, it becomes the
   lowest-numbered of the 12 notes that character has not logged; it is
   logged at once and its text opens for them. A character with all 12
-  gets a blank page instead. Notes are worth 0, cannot be sold and are
+  gets a blank page instead (a regular's win logs nothing). A note
+  counts as one item in an inspect. Notes are worth 0, cannot be sold and are
   removed at Closing.
 - **R38. Logbook.** At Closing of a match that was not ended early,
   each human seat that did not `/leave` adds: one match played, one

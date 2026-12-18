@@ -1,5 +1,5 @@
 import { z } from '@flagstone-engine/schema';
-import { defineComponent, defineModule } from '@flagstone-engine/sim';
+import { defineComponent, defineEvent, defineModule } from '@flagstone-engine/sim';
 
 /** The module's config, given next to it in flagstone.config.ts: [logbook, { ... }]. */
 export const LogbookConfigSchema = z.strictObject({});
@@ -46,11 +46,29 @@ export const MatchResultSchema = z.strictObject({
 });
 export type MatchResult = z.output<typeof MatchResultSchema>;
 
+/** `content/note/<name>.json` (hidden): one of Ada Quill's twelve crate notes (R37; docs/story.md). */
+export const NoteSchema = z.strictObject({
+  number: z.number().int().min(1).max(12).describe('1 to 12: the order a character finds them in.'),
+  act: z.number().int().min(1).max(3).describe('The act of the story (docs/story.md).'),
+  text: z.string().min(1).describe('The letter, as the note reader shows it.'),
+});
+export type Note = z.output<typeof NoteSchema>;
+
+/** The note reader (R37): a crate note just found, to its finder only. A null number is the blank page of a character who has all 12. */
+export const NoteFound = defineEvent({
+  name: 'logbook:note',
+  schema: z.strictObject({ number: z.number().int().nullable(), act: z.number().int().nullable(), text: z.string() }),
+  broadcast: false,
+});
+
 export const logbookModule = defineModule({
   id: 'logbook',
   version: '0.1.0',
   configSchema: LogbookConfigSchema,
+  contentTypes: { note: NoteSchema },
+  serverOnlyContent: ['note'],
   components: { Record },
+  events: { NoteFound },
 });
 
 /** What other modules and scripts get from ctx.use('logbook'). */
@@ -63,6 +81,12 @@ export interface LogbookApi {
    * world (gone after a disconnect) gets it when they next log in.
    */
   addMatch(character: string, result: MatchResult): void;
+  /**
+   * R37: a crate note won. It becomes the lowest-numbered note the
+   * character has not logged and is logged at once; its text opens in
+   * their note reader. With all 12 logged, a blank page (null).
+   */
+  foundNote(character: string): number | null;
 }
 
 declare module '@flagstone-engine/sim' {
