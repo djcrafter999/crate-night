@@ -400,7 +400,13 @@ and the notice board on the quay open the Logbook panel.
   bonuses). A fair-playing table should finish with most seats between
   250 and 600 coin and the winner around 500 to 800. A player who never
   bids finishes with 300 and should lose to anyone who reads the hints
-  well. The M6 balance issues check these numbers with bot tables.
+  well. The M6 balance issues check these numbers with bot tables:
+  `node tools/balance.ts --matches 200 --mix never,inspect,sets,ev`
+  plays that many matches on simulated time, one bot strategy per seat
+  (`regular` leaves a seat for the regulars), and prints winners by
+  strategy, the median winner's coin, the coin spread and lots passed
+  in. The Balance workflow runs it on main when content or logic
+  changes.
 - **Logbook pacing:** a regular player should find all 12 notes in
   about 15 to 25 matches (notes come only from Unmarked crates and the
   Quiet Crate).
