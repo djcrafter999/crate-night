@@ -119,10 +119,10 @@ scenario('R9: no client receives a lot\'s item ids before that lot\'s Reveal', a
     const m = auction.match();
     if (m === null) break;
     const lots = auction.lots();
-    if (m.phase === 'reveal') for (const [item] of lots[m.lot - 1]?.contents ?? []) revealed.add(item);
+    if (m.phase === 'reveal' || m.phase === 'last_reveal') for (const [item] of lots[m.lot - 1]?.contents ?? []) revealed.add(item);
     const hidden = new Set<string>();
     for (const lot of lots) {
-      const isOut = m.phase === 'reveal' ? lot.hints.lot <= m.lot : m.phase === 'sell_break' || m.phase === 'last_call' || lot.hints.lot < m.lot;
+      const isOut = m.phase === 'reveal' || m.phase === 'last_reveal' ? lot.hints.lot <= m.lot : m.phase === 'sell_break' || m.phase === 'last_call' || lot.hints.lot < m.lot;
       if (!isOut) for (const [item] of lot.contents) if (!revealed.has(item)) hidden.add(item);
     }
     for (const [i, b] of players.entries()) {

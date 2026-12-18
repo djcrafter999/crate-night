@@ -25,7 +25,8 @@ Every time is in ms and counted in ticks by the server. Tests shorten them.
 | `previewMs` | 25000 | R6 |
 | `callMs`, `stepMs` | 3000, 500 | R15, R16 |
 | `revealMs` | 5000 | R22 |
-| `sellBreakMs`, `lastPreviewMs`, `lastCallMs`, `closingMs` | 40000, 20000, 40000, 15000 | R6 |
+| `sellBreakMs`, `lastCallMs`, `closingMs` | 40000, 40000, 15000 | R6 |
+| `lastPreviewMs`, `sealedBidMs`, `lastRevealMs` | 20000, 15000, 8000 | R6, R28, R29 |
 | `inspectMs` | 2000 | R13 |
 | `clockSteps` | +2 under 60, +5 under 150, +10 | R16 |
 
@@ -56,3 +57,8 @@ Every time is in ms and counted in ticks by the server. Tests shorten them.
   hall gets `auction:inspecting` `{ name, crate, round, lot }`; after
   `inspectMs` standing still, the inspector alone gets `auction:inspect`
   `{ round, lot, items }`. The hint card's Inspect button, or E, sends it.
+- `auction:bid` `{ amount }`: set or change the seat's sealed bid in the
+  Last Lot (R29). Refusals: `not_bidding`, `not_seated`, `below_opening`,
+  `over_coin`. The bidder alone gets `auction:your_bid` `{ amount }`; the
+  Last Lot's `auction:reveal` carries `bids`, every bid, highest first.
+  The bid panel has a number field, -5 and +5 and Bid (keys -, = and B).

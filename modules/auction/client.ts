@@ -1,4 +1,5 @@
 import { defineClient } from '@flagstone-engine/client';
+import { Name } from '@flagstone-engine/sim';
 import {
   auctionModule,
   ClockEvent,
@@ -6,6 +7,7 @@ import {
   FigureTag,
   InspectEvent,
   InspectingEvent,
+  BidIntent,
   InspectIntent,
   LotsEvent,
   type Phase,
@@ -14,6 +16,7 @@ import {
   StandingsEvent,
   TableEvent,
   TalkIntent,
+  YourBidEvent,
 } from './shared.ts';
 
 const TICK_MS = 50;
@@ -48,6 +51,8 @@ const PHASE_NAMES: Record<Phase, string> = {
   reveal: 'Reveal',
   sell_break: 'Sell break: the pawnbroker is open',
   last_preview: 'The Last Lot: look at the Quiet Crate',
+  sealed_bid: 'Sealed bids: set yours in the bid panel',
+  last_reveal: 'The Quiet Crate is opened',
   last_call: 'Last Call: sell what you can',
   closing: 'Closing time',
 };
@@ -72,7 +77,7 @@ export const auction = defineClient(auctionModule, (ctx) => {
   let phase: { phase: Phase; round: number; lot: number; endsAt: number | null } | null = null;
   let clock: { round: number; lot: number; price: number; in: string[]; out: string[]; result: string | null; winner: string | null } | null = null;
   let round: { round: number; lots: { lot: number; size: string; stencil: string; weight: number; smell: string }[] } | null = null;
-  type Reveal = { round: number; lot: number; stencil: string; size: string; contents: { name: string; count: number }[]; value: number; price: number; profit: number; winner: string | null };
+  type Reveal = { round: number; lot: number; stencil: string; size: string; contents: { name: string; count: number }[]; value: number; price: number; profit: number; winner: string | null; bids?: { name: string; amount: number }[] };
   const results: Reveal[] = [];
   let standings: { name: string; booth: number; coin: number; lots: number; inLot: boolean | null }[] = [];
   ctx.on(TableEvent, (t) => {
@@ -116,8 +121,18 @@ export const auction = defineClient(auctionModule, (ctx) => {
           { text: `${PHASE_NAMES[p.phase]}${left === null ? '' : ` (${left} s)`}`, css: `font-weight:bold;color:${GOLD}` },
         ];
         const lot = p.lot > 0 ? round?.lots.find((l) => l.lot === p.lot) : undefined;
-        if (lot !== undefined && (p.phase === 'call' || p.phase === 'clock' || p.phase === 'reveal'))
+        if (lot !== undefined && (p.phase === 'call' || p.phase === 'clock' || p.phase === 'reveal' || p.phase === 'sealed_bid' || p.phase === 'last_reveal'))
           rows.push(`${lot.size} crate, ${lot.stencil}, ${lot.weight} kg, smells of ${smell(lot.smell)}`);
+        // R29: the Last Lot's Reveal: who won and every sealed bid.
+        const lastResult = results.at(-1);
+        if (p.phase === 'last_reveal' && lastResult !== undefined && lastResult.round === p.round) {
+          rows.push(
+            lastResult.winner === null
+              ? 'Passed in: nobody bid.'
+              : { text: `Sold to ${lastResult.winner} for ${lastResult.price}!`, css: `color:${GOLD};font-size:18px;font-weight:bold` },
+          );
+          for (const b of lastResult.bids ?? []) rows.push({ text: `${b.name}: ${b.amount}`, css: b.name === lastResult.winner ? `color:${GOLD}` : '' });
+        }
         const c = clock;
         if (c !== null && (p.phase === 'clock' || p.phase === 'reveal')) {
           rows.push({ text: `${c.price}`, css: 'font-size:30px;font-weight:bold;line-height:1.1' });
@@ -183,8 +198,8 @@ export const auction = defineClient(auctionModule, (ctx) => {
           rows.push({
             text:
               x.winner === null
-                ? `R${x.round} lot ${x.lot}: passed in (worth ${x.value})`
-                : `R${x.round} lot ${x.lot}: ${x.winner} paid ${x.price}, worth ${x.value} (${signed(x.profit)})`,
+                ? `${x.round > ctx.config.rounds ? 'Last Lot' : `R${x.round} lot ${x.lot}`}: passed in (worth ${x.value})`
+                : `${x.round > ctx.config.rounds ? 'Last Lot' : `R${x.round} lot ${x.lot}`}: ${x.winner} paid ${x.price}, worth ${x.value} (${signed(x.profit)})`,
             css: x.winner === null ? 'color:#aab' : x.profit >= 0 ? 'color:#9f9' : 'color:#f99',
           });
           rows.push({ text: `   ${x.contents.map((c) => `${c.count > 1 ? `${c.count} x ` : ''}${c.name}`).join(', ')}`, css: 'color:#bbc;font-size:11px' });
@@ -307,6 +322,109 @@ export const auction = defineClient(auctionModule, (ctx) => {
   }, 5);
   ctx.on(PhaseEvent, (p) => {
     if (p.phase === 'gathering') counts.clear();
+  });
+
+  // The bid panel (R29): during the Last Lot's sealed bidding, a number field, minus and plus 5, the seat's coin and the timer.
+  let myBid: number | null = null;
+  let bidRefusal = '';
+  ctx.on(YourBidEvent, (b) => {
+    myBid = b.amount;
+    bidRefusal = '';
+  });
+  ctx.on(PhaseEvent, (p) => {
+    if (p.phase === 'sealed_bid') {
+      myBid = null;
+      bidRefusal = '';
+    }
+  });
+  const myName = (): string | undefined => {
+    const me = ctx.self();
+    return me === null ? undefined : ctx.entity(me)?.get(Name)?.name;
+  };
+  const myCoin = (): number | undefined => standings.find((s) => s.name === myName())?.coin;
+  const BID_REFUSALS: Record<string, string> = {
+    below_opening: 'The opening bid is 20.',
+    over_coin: 'You do not have that much coin.',
+    not_bidding: 'Bidding is closed.',
+    not_seated: 'Only seated bidders may bid.',
+  };
+  let field: HTMLInputElement | null = null;
+  const sendBid = (): void => {
+    const amount = Math.floor(Number(field?.value ?? ''));
+    if (!Number.isFinite(amount)) return;
+    void ctx.send(BidIntent, { amount }).then((r) => {
+      if (!r.ok) bidRefusal = BID_REFUSALS[r.code ?? ''] ?? 'That bid is refused.';
+    });
+  };
+  const nudge = (by: number): void => {
+    if (field === null) return;
+    const coin = myCoin() ?? 0;
+    const now = Math.floor(Number(field.value || '0'));
+    field.value = String(Math.max(20, Math.min(coin, (Number.isFinite(now) ? now : 20) + by)));
+  };
+  const bidPanel = ctx.panel({
+    id: 'auction:bid',
+    title: 'Sealed bid',
+    position: 'bottom-right',
+    mount(el) {
+      el.style.cssText = 'min-width:240px';
+      const head = document.createElement('div');
+      const row = document.createElement('div');
+      row.style.cssText = 'display:flex;gap:6px;align-items:center;margin:6px 0';
+      const minus = document.createElement('button');
+      minus.textContent = '-5';
+      const input = document.createElement('input');
+      input.type = 'number';
+      input.min = '20';
+      input.step = '1';
+      input.value = '20';
+      input.style.cssText = 'width:80px;font-size:18px;text-align:right';
+      field = input;
+      const plus = document.createElement('button');
+      plus.textContent = '+5';
+      const place = document.createElement('button');
+      place.textContent = 'Bid';
+      place.dataset.action = 'bid';
+      row.append(minus, input, plus, place);
+      const foot = document.createElement('div');
+      foot.style.cssText = 'font-size:11px;color:#bbc';
+      el.append(head, row, foot);
+      minus.addEventListener('click', () => nudge(-5));
+      plus.addEventListener('click', () => nudge(5));
+      place.addEventListener('click', sendBid);
+      input.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          sendBid();
+        }
+      });
+      const last = { key: '' };
+      ctx.onFrame(() => {
+        const left = secondsTo(phase?.endsAt ?? null);
+        input.max = String(myCoin() ?? 0);
+        lines(
+          head,
+          [
+            { text: 'The Quiet Crate: sealed bid', css: `font-weight:bold;color:${GOLD}` },
+            `Your coin: ${myCoin() ?? '?'}   Time left: ${left ?? 0} s`,
+            { text: myBid === null ? 'You have not bid.' : `Your bid: ${myBid}`, css: myBid === null ? 'color:#bbc' : 'color:#9f9;font-weight:bold' },
+          ],
+          last,
+        );
+        foot.textContent = bidRefusal !== '' ? bidRefusal : 'Nobody sees your bid until the Reveal. Keys: - and = to change, B to bid.';
+      });
+      return undefined;
+    },
+  });
+  ctx.bind('Equal', 'Raise the sealed bid by 5', () => phase?.phase === 'sealed_bid' && nudge(5));
+  ctx.bind('Minus', 'Lower the sealed bid by 5', () => phase?.phase === 'sealed_bid' && nudge(-5));
+  ctx.bind('KeyB', 'Place the sealed bid', () => phase?.phase === 'sealed_bid' && sendBid());
+  ctx.on(PhaseEvent, (p) => {
+    const seated = standings.some((s) => s.name === myName());
+    if (p.phase === 'sealed_bid' && seated) {
+      bidPanel.open();
+      if (field !== null) field.value = '20';
+    } else bidPanel.close();
   });
 
   // The signing table (R1, R2): who is signed and the countdown. Hidden while a match runs.

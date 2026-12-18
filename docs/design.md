@@ -403,7 +403,8 @@ nights). Settings are in `docs/engine-notes.md`.
 - **Hint card** (popup on clicking a crate in Preview) with the Inspect (key E)
   button and its 2 s progress ring.
 - **Bid panel** (Last Lot only): a number field, plus and minus 5
-  buttons, the seat's coin, a 15 s timer.
+  buttons (keys - and =), a Bid button (key B), the seat's coin and own
+  bid, a 15 s timer.
 - **Note reader** (popup when a note is found) and the **Logbook**
   panel (`/logbook`, or the notice board).
 - **Collector's panel** (M4): the four sets, which items the player

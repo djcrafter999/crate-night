@@ -1,4 +1,4 @@
-import { cpSync, existsSync, mkdirSync, mkdtempSync, symlinkSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -22,3 +22,13 @@ export function gameCopy(files: Readonly<Record<string, unknown>>): string {
   }
   return root;
 }
+
+/** A copy of the game with the auction module's config replaced (e.g. shorter times or fewer rounds), and files as gameCopy. */
+export function gameWith(auctionConfig: string, files: Readonly<Record<string, unknown>> = {}): string {
+  const config = readFileSync(join(game, 'flagstone.config.ts'), 'utf8');
+  if (!config.includes('[auction, {}]')) throw new Error('flagstone.config.ts no longer has [auction, {}]');
+  return gameCopy({ 'flagstone.config.ts': config.replace('[auction, {}]', `[auction, ${auctionConfig}]`), ...files });
+}
+
+/** A short match: one round of one lot, then the Last Lot. */
+export const SHORT_MATCH = '{ rounds: 1, lotsPerRound: 1, gatheringMs: 1000, previewMs: 1000, callMs: 500, revealMs: 500 }';

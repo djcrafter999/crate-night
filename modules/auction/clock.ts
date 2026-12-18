@@ -81,8 +81,8 @@ export function clockPart(
   return {
     state: () => (nextAt === null && inLot.length === 0 ? null : { price, in: inLot.map((s) => s.entity) }),
     entered(m, phase) {
-      if (phase === 'call') {
-        // The lot's crate goes onto the lot stand for its Call, Clock and Reveal.
+      if (phase === 'call' || phase === 'sealed_bid') {
+        // The lot's crate goes onto the lot stand for its Call, Clock and Reveal (and the Last Lot's bidding and Reveal).
         removeCrate();
         const lot = m.currentLot();
         const size = lot === undefined ? undefined : sizes.get(lot.hints.sizeId);
@@ -91,7 +91,7 @@ export function clockPart(
           hall.entities.set(crate, Unsaved, {});
           hall.entities.set(crate, Position, { x: stand.x, y: stand.y, floor: stand.floor, facing: 'south' });
           hall.entities.set(crate, Sprite, { spriteId: size.sprite, animation: 'idle' });
-          hall.entities.set(crate, Name, { name: `Lot ${lot.hints.lot}: ${lot.hints.stencil}` });
+          hall.entities.set(crate, Name, { name: lot.hints.round > config.rounds ? 'The Quiet Crate' : `Lot ${lot.hints.lot}: ${lot.hints.stencil}` });
           hall.entities.set(crate, CrateTag, { ...lot.hints, where: 'stage' });
         }
         price = lot?.hints.opening ?? 0;
@@ -99,7 +99,7 @@ export function clockPart(
         out = [];
         nextAt = null;
       }
-      if (phase === 'reveal' && crate !== null && hall.entities.exists(crate)) {
+      if ((phase === 'reveal' || phase === 'last_reveal') && crate !== null && hall.entities.exists(crate)) {
         const sprite = hall.entities.get(crate, Sprite);
         if (sprite !== undefined) hall.entities.set(crate, Sprite, { ...sprite, animation: 'crack' });
       }

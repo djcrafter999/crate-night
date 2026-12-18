@@ -21,7 +21,7 @@ export function paymentPart(ctx: Ctx, hall: MapInstance, boothOf: (seat: Seat) =
     entered(m, phase) {
       const winner = m.result?.winner;
       const lot = m.currentLot();
-      if (phase !== 'reveal' || winner == null || m.result === null || lot === undefined) return;
+      if ((phase !== 'reveal' && phase !== 'last_reveal') || winner == null || m.result === null || lot === undefined) return;
       inventory.addCurrency(winner.entity, -m.result.price);
       winner.lotsWon += 1;
       const booth = boothOf(winner);

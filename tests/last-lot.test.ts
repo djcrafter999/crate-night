@@ -2,16 +2,10 @@ import { readFileSync } from 'node:fs';
 import { scenario } from '@flagstone-engine/testkit';
 import { expect } from 'vitest';
 import { SMELLS } from '../modules/auction/lots.ts';
-import { game, gameCopy } from './support/game-copy.ts';
+import { game, gameWith, SHORT_MATCH } from './support/game-copy.ts';
 import { type Bot, bots, startMatch, untilPhase } from './support/hall.ts';
 
-/** A short match: one round of one lot, then the Last Lot. */
-const SHORT = `{ rounds: 1, lotsPerRound: 1, gatheringMs: 1000, previewMs: 1000, callMs: 500, revealMs: 500 }`;
-const shortGame = (files: Record<string, unknown> = {}) => {
-  const config = 'flagstone.config.ts';
-  return gameCopy({ [config]: readConfig().replace('[auction, {}]', `[auction, ${SHORT}]`), ...files });
-};
-const readConfig = () => readFileSync(`${game}/flagstone.config.ts`, 'utf8');
+const shortGame = (files: Record<string, unknown> = {}) => gameWith(SHORT_MATCH, files);
 
 const quietCrate = (bot: Bot) => bot.entities().find((e) => e.name === 'The Quiet Crate');
 

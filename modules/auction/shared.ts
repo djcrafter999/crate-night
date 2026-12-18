@@ -22,6 +22,8 @@ export const AuctionConfigSchema = z.strictObject({
   lastCallMs: ms(40_000, 'Last Call after the last round (R6).'),
   closingMs: ms(15_000, 'Closing, before seats go back to the floor (R6).'),
   lastPreviewMs: ms(20_000, 'Preview of the Last Lot, after the last round (R6, R28).'),
+  sealedBidMs: ms(15_000, 'Sealed bidding of the Last Lot (R6, R29).'),
+  lastRevealMs: ms(8_000, 'Reveal of the Last Lot, with every bid (R6, R29).'),
   inspectMs: ms(2_000, 'Standing still next to a crate before the inspect tells its item count (R13).'),
   clockSteps: z
     .array(z.strictObject({ below: z.number().int().min(1).optional(), step: z.number().int().min(1) }))
@@ -152,6 +154,19 @@ export const InspectEvent = defineEvent({
   broadcast: false,
 });
 
+/** Set or change this seat's sealed bid for the Last Lot (R29): a whole number from the opening bid to its coin. */
+export const BidIntent = defineIntent({
+  name: 'auction:bid',
+  schema: z.strictObject({ amount: z.number().int() }),
+});
+
+/** The seat's own sealed bid as the server holds it (R29): sent to that seat only. */
+export const YourBidEvent = defineEvent({
+  name: 'auction:your_bid',
+  schema: z.strictObject({ amount: z.number().int() }),
+  broadcast: false,
+});
+
 /** The signing table as everyone in the hall sees it (R1, R2): sent on every change. */
 export const TableEvent = defineEvent({
   name: 'auction:table',
@@ -175,6 +190,8 @@ export const PHASES = [
   'reveal',
   'sell_break',
   'last_preview',
+  'sealed_bid',
+  'last_reveal',
   'last_call',
   'closing',
 ] as const;
@@ -272,6 +289,8 @@ export const RevealEvent = defineEvent({
     profit: z.number().int(),
     winner: z.string().nullable(),
     band: z.enum(BANDS),
+    /** The Last Lot only (R29): every seat's sealed bid, highest first (seats that did not bid are left out). */
+    bids: z.array(z.strictObject({ name: z.string(), amount: z.number().int() })).optional(),
   }),
   broadcast: false,
 });
@@ -310,8 +329,8 @@ export const auctionModule = defineModule({
   serverOnlyContent: ['origin', 'lot_draw', 'quiet_crate'],
   entityTypes: { figure: FigureProps, plinth_crate: PlinthCrateProps, last_lot_stand: LastLotStandProps, stage_crate: StageCrateProps },
   components: { FigureTag, CrateTag },
-  intents: { TalkIntent, InspectIntent },
-  events: { InspectingEvent, InspectEvent, TableEvent, PhaseEvent, ClosingEvent, LotsEvent, ClockEvent, RevealEvent, StandingsEvent },
+  intents: { TalkIntent, InspectIntent, BidIntent },
+  events: { InspectingEvent, InspectEvent, YourBidEvent, TableEvent, PhaseEvent, ClosingEvent, LotsEvent, ClockEvent, RevealEvent, StandingsEvent },
 });
 
 /** What other modules and scripts get from ctx.use('auction'). */
