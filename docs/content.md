@@ -269,7 +269,7 @@ The dialogue module is off. Figures speak from line sets, content type
 
 | Id | NPC | Purpose | Opens shop / starts quest | Milestone |
 |----|-----|---------|---------------------------|-----------|
-| `crate-night:lines_vole_tips` | Vole | 8 rules tips on click between lots | No | M1 |
+| `crate-night:lines_vole_tips` | Vole | 11 rules tips on click between lots (at least 8) | No | M1 |
 | `crate-night:lines_penhallow` | Penhallow | Greeting, big-sale line, "counter's closed" | Pawnbroker shop is opened by the counter tiles, not by talk | M1 |
 | `crate-night:lines_harrow` | Harrow | 4 Last Lot lines and the parting line (R41) | No | M2 |
 | `crate-night:lines_oyelaran` | Oyelaran | Closest-set hint, set-sold line, closed line | No | M4 |
