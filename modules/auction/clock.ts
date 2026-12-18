@@ -1,6 +1,7 @@
 import type { EntityId } from '@flagstone-engine/schema';
 import type { ServerContext } from '@flagstone-engine/server';
 import { type MapInstance, Name, Position, Sprite, Unsaved } from '@flagstone-engine/sim';
+import type { Effects } from './fx.ts';
 import type { Match, MatchParts, Seat } from './match.ts';
 import { type AuctionConfig, type auctionModule, ClockEvent, CrateTag } from './shared.ts';
 
@@ -22,7 +23,8 @@ export function clockPart(
   ctx: Ctx,
   hall: MapInstance,
   onPad: (m: Match, seat: Seat) => boolean,
-): MatchParts & { state(): { price: number; in: EntityId[] } | null } {
+  fx?: Effects,
+): MatchParts & { state(): { price: number; in: EntityId[] } | null; stageCrate(): EntityId | null } {
   const { world, config } = ctx;
   const sizes = ctx.content('crate_size');
   const stand = ctx.placed('stage_crate').find((p) => p.mapId === hall.mapId)?.entity;
@@ -32,7 +34,22 @@ export function clockPart(
   let nextAt: number | null = null;
   let crate: EntityId | null = null;
 
+  const GLOW = 'crate-night:p_pad_glow';
+  /** Seats glowing on their pads: the ones in the lot while the clock runs (content.md, Particles). */
+  const glowing = new Set<EntityId>();
+  const glow = (m: Match): void => {
+    const want = new Set(m.result === null ? inLot.map((s) => s.entity) : []);
+    for (const e of [...glowing]) if (!want.has(e)) {
+      glowing.delete(e);
+      if (hall.entities.exists(e)) fx?.detach(e, GLOW);
+    }
+    for (const e of want) if (!glowing.has(e)) {
+      glowing.add(e);
+      fx?.attach(e, GLOW);
+    }
+  };
   const send = (m: Match): void => {
+    glow(m);
     m.inLot = inLot.map((s) => s.entity);
     const to = m.audience();
     if (to.length === 0) return;
@@ -79,6 +96,7 @@ export function clockPart(
   };
 
   return {
+    stageCrate: () => crate,
     state: () => (nextAt === null && inLot.length === 0 ? null : { price, in: inLot.map((s) => s.entity) }),
     entered(m, phase) {
       if (phase === 'call' || phase === 'sealed_bid') {
@@ -134,6 +152,10 @@ export function clockPart(
       send(m);
       return false;
     },
-    ended: removeCrate,
+    ended(m) {
+      removeCrate();
+      inLot = [];
+      glow(m);
+    },
   };
 }

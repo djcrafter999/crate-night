@@ -7,6 +7,7 @@ import { boothsPart } from './booths.ts';
 import { clockPart } from './clock.ts';
 import { countersPart } from './counters.ts';
 import { figures } from './figures.ts';
+import { BURSTS, effects } from './fx.ts';
 import { inspectPart } from './inspect.ts';
 import { expectedValue } from './lots.ts';
 import { lotsPart } from './lots-part.ts';
@@ -39,11 +40,16 @@ export const auction = defineServer(auctionModule, (ctx): AuctionApi => {
   let match: Match | null = null;
   const lots = lotsPart(ctx, hall);
   const booths = boothsPart(hall);
-  const clock = clockPart(ctx, hall, booths.onPad);
+  const fx = effects(ctx);
+  const clock = clockPart(ctx, hall, booths.onPad, fx);
   const payment = paymentPart(ctx, hall, booths.boothOf);
   const sealed = sealedPart(ctx, hall, () => match);
-  const reveal = revealPart(ctx, chat, sealed.bids);
-  const inspect = inspectPart(ctx, hall, () => match);
+  const reveal = revealPart(ctx, chat, sealed.bids, (band) => {
+    const crate = clock.stageCrate();
+    if (crate !== null) fx.burst(BURSTS[band], crate);
+  });
+  // R13: everyone sees the ring of motes over a crate being inspected.
+  const inspect = inspectPart(ctx, hall, () => match, { started: (_m, _seat, crate) => fx.burst('crate-night:p_inspect', crate) });
   const startMatch = (players: EntityId[]): void => {
     match = new Match(ctx, hall, players, [lots, inspect, booths, clock, sealed, payment, reveal, counters, {
       closed: (m, winners) => {

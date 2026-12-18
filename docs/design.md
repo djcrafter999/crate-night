@@ -142,10 +142,11 @@ anything else.
 
 ### The clock auction
 
-- **R14. Booths.** When a Preview ends, every seat is moved to the back
-  tile of its own booth. A booth is walled on three sides with the rail
-  in front, so only its owner can be in it. When a Sell break or Last
-  Call starts, every seat is moved to the hall floor outside its booth.
+- **R14. Booths.** When a Preview ends (the Last Lot's too), every seat
+  is moved to the back tile of its own booth. A booth is walled on three
+  sides with the rail in front, so only its owner can be in it. When a
+  Sell break, the Last Lot's Preview or Last Call starts, every seat is
+  moved to the hall floor outside its booth.
 - **R15. The call.** Each lot opens with a 3 s Call. A seat standing on
   its booth's pad when the Call ends is in the lot; any other seat is
   out of it.
@@ -394,8 +395,9 @@ nights). Settings are in `docs/engine-notes.md`.
 
 - **Movement:** arrows or WASD step; click-to-move works on the floor
   but players bid with single steps (up onto the pad, down off it).
-- **Clock board** (HUD, top centre): current lot number, hints, the
-  price in large type, a step bar, and who is still in.
+- **Clock board** (HUD, top centre, wide and low so the lot stand stays
+  in view from the booths): current lot number, hints, the price in
+  large type, a step bar, and who is still in.
 - **Lot board** (panel, right): the round's 4 lots with hints, then
   each lot's result; the last 4 results stay visible.
 - **Standings** (HUD, left): every seat's name, title, coin and lots

@@ -1,0 +1,1 @@
+{ "rate": 6, "lifetimeMs": 900, "speed": 0.3, "gravity": -0.4, "size": [0.3, 0.1], "colors": ["#ffcf7a", "#ff9e3d"], "alpha": [0.6, 0], "blend": "add", "soft": true, "offset": { "x": 0, "y": 0.2 }, "area": { "w": 0.6, "h": 0.2 } }

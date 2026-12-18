@@ -20,7 +20,7 @@ export function boothsOf(hall: MapInstance): Booth[] {
 }
 
 /**
- * R14: when a Preview ends every seat is moved to the back tile of its own
+ * R14: when a Preview ends (the Last Lot's too) every seat is moved to the back tile of its own
  * booth; when a Sell break, the Last Lot or Last Call starts, to the floor outside it.
  */
 export function boothsPart(hall: MapInstance): MatchParts & { booths: Booth[]; boothOf(seat: Seat): Booth | undefined; onPad(m: Match, seat: Seat): boolean } {
@@ -41,7 +41,7 @@ export function boothsPart(hall: MapInstance): MatchParts & { booths: Booth[]; b
       return b !== undefined && p !== undefined && p.x === b.pad.x && p.y === b.pad.y && p.floor === b.pad.floor;
     },
     entered(m, phase) {
-      if (phase === 'call' && m.lot === 1) move(m, 'back');
+      if ((phase === 'call' && m.lot === 1) || phase === 'sealed_bid') move(m, 'back');
       if (phase === 'sell_break' || phase === 'last_preview' || phase === 'last_call') move(m, 'exit');
     },
   };
