@@ -32,6 +32,9 @@ export const PAD_Y = 8;
 /** The notice board: clicking it opens the rules card. */
 export const NOTICE_BOARD = { x: 20, y: 4 } as const;
 
+/** The lamp posts in front of the Customs House, on y 3. */
+const LAMP_XS = [2, 8, 14, 26, 32, 38];
+
 export default (b: MapBuilder): string => {
   const quay = b.newMap('quay', {
     width: 40,
@@ -44,7 +47,7 @@ export default (b: MapBuilder): string => {
   // The Customs House front (y 0-2) with its doors at (19-20, 1) and a lamp every 6 tiles in front.
   quay.rect(0, 0, 40, 3, BRICK);
   quay.set(19, 1, DOORS).set(20, 1, DOORS).set(19, 2, DOORS).set(20, 2, DOORS);
-  for (const x of [2, 8, 14, 26, 32, 38]) quay.set(x, 3, LAMP);
+  for (const x of LAMP_XS) quay.set(x, 3, LAMP);
 
   // The notice board (click: the rules card), with Minnow beside it.
   quay.set(NOTICE_BOARD.x, NOTICE_BOARD.y, BOARD);
@@ -81,5 +84,8 @@ export default (b: MapBuilder): string => {
   quay.rect(0, 20, 40, 4, WATER);
 
   quay.place({ id: 'start', type: 'spawn_point', x: 20, y: 12 });
+  // A flickering mote emitter on every lamp, and the quay's music (M5).
+  for (const x of LAMP_XS) quay.place({ id: `lamp_${x}`, type: 'emitter', x, y: 3, props: { particles: 'crate-night:p_lamp' } });
+  quay.props({ properties: { music: 'crate-night:mus_quay' } });
   return 'Built Gullet Quay: the Customs House front, two signing tables, the notice board, the quayside and the water.';
 };

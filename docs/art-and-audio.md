@@ -44,8 +44,12 @@ final swap is M5.
 - **Commissioned or hand-made:** the 9 figures and the two crates are
   the game's identity and few in number; draw them (or commission them)
   if no pack fits. Stencil labels are text drawn by the client, not art.
-- **When:** placeholders until M5; the M5 "Choose the art and sound
-  sources" issue makes the picks.
+- **When:** placeholders until M5. M5 (#47) chose art drawn in code:
+  the download sites are not reachable from where the game is built, and
+  the flagstone-studio plugin's pixel-art skill gives a repeatable way
+  to draw everything (`art-scripts/`). Sounds are synthesised the same
+  way (`tools/make-audio.py`). No pack is used; the repository stays
+  public.
 
 ## Asset list
 
@@ -101,7 +105,10 @@ final swap is M5.
 | `mus_quay` | Calm accordion-like loop, about 60 s | Quay map music | M5 |
 | `amb_harbour` | Gulls, lapping water, rope creak, ambient channel | Quay | M5 |
 
-Placeholder sounds come from the scaffold's placeholder generator
-until M5. Final sounds: CC0 sources (for example freesound.org CC0
-items, Kenney's CC0 audio packs) or CC-BY with credit; music CC0 or
-CC-BY loops, or commissioned. Every file is listed in `CREDITS.md`.
+Since M5 every sound, both music loops and the harbour ambience are
+synthesised by `tools/make-audio.py` (fixed seeds; effects as WAV, the
+loops as Ogg Vorbis whose end runs into their start). The hall and quay
+maps loop their music through the map property `music`; the auction
+module's browser part loops `amb_harbour` on the ambient channel while
+the player is on the quay. Every file is listed in `CREDITS.md`, and a
+test checks it.

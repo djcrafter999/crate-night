@@ -8,5 +8,8 @@
       "id": "ground",
       "pass": "ground"
     }
-  ]
+  ],
+  "properties": {
+    "music": "crate-night:mus_quay"
+  }
 }
