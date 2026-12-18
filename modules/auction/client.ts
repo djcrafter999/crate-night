@@ -65,7 +65,7 @@ const PHASE_NAMES: Record<Phase, string> = {
   last_call: 'Last Call: sell what you can',
   closing: 'Closing time',
 };
-const SMELL_TEXT: Record<string, string> = { none: 'nothing' };
+const SMELL_TEXT: Record<string, string> = { none: 'nothing', damp: 'damp' };
 const smell = (s: string) => SMELL_TEXT[s] ?? s;
 const signed = (n: number) => (n > 0 ? `+${n}` : String(n));
 
@@ -89,8 +89,8 @@ export const auction = defineClient(auctionModule, (ctx) => {
   const inHall = () => ctx.map()?.id === HALL;
   let phase: { phase: Phase; round: number; lot: number; endsAt: number | null; twist: string | null } | null = null;
   let clock: { round: number; lot: number; price: number; in: string[]; out: string[]; result: string | null; winner: string | null } | null = null;
-  let round: { round: number; lots: { lot: number; size: string; stencil: string; weight: number; smell: string }[] } | null = null;
-  type Reveal = { round: number; lot: number; stencil: string; size: string; contents: { name: string; count: number }[]; value: number; price: number; profit: number; winner: string | null; bids?: { name: string; amount: number }[] };
+  let round: { round: number; lots: { lot: number; size: string; stencil: string; weight: number; smell: string; peek?: string }[] } | null = null;
+  type Reveal = { round: number; lot: number; stencil: string; size: string; contents: { name: string; count: number }[]; value: number; price: number; profit: number; winner: string | null; duty?: number; bids?: { name: string; amount: number }[] };
   const results: Reveal[] = [];
   let standings: { name: string; booth: number; coin: number; lots: number; inLot: boolean | null; away?: 'left' | 'away' }[] = [];
   ctx.on(TableEvent, (t) => {
@@ -244,7 +244,7 @@ export const auction = defineClient(auctionModule, (ctx) => {
           for (const l of r.lots) {
             const done = results.some((x) => x.round === r.round && x.lot === l.lot);
             rows.push({
-              text: r.round > ctx.config.rounds ? `The Quiet Crate: ${l.size}, ${l.stencil}, ${l.weight} kg (packed with straw), ${smell(l.smell)}` : `${l.lot}. ${l.size} ${l.stencil}, ${l.weight} kg, ${smell(l.smell)}`,
+              text: r.round > ctx.config.rounds ? `The Quiet Crate: ${l.size}, ${l.stencil}, ${l.weight} kg (packed with straw), ${smell(l.smell)}` : `${l.lot}. ${l.size} ${l.stencil}, ${l.weight} kg, ${smell(l.smell)}${l.peek === undefined ? '' : `; peek: ${l.peek}`}`,
               css: done ? 'color:#777;text-decoration:line-through' : l.lot === phase.lot ? `color:${GOLD}` : '',
             });
           }
@@ -256,7 +256,7 @@ export const auction = defineClient(auctionModule, (ctx) => {
             text:
               x.winner === null
                 ? `${x.round > ctx.config.rounds ? 'Last Lot' : `R${x.round} lot ${x.lot}`}: passed in (worth ${x.value})`
-                : `${x.round > ctx.config.rounds ? 'Last Lot' : `R${x.round} lot ${x.lot}`}: ${x.winner} paid ${x.price}, worth ${x.value} (${signed(x.profit)})`,
+                : `${x.round > ctx.config.rounds ? 'Last Lot' : `R${x.round} lot ${x.lot}`}: ${x.winner} paid ${x.price}${x.duty === undefined ? '' : ` + ${x.duty} duty`}, worth ${x.value} (${signed(x.profit)})`,
             css: x.winner === null ? 'color:#aab' : x.profit >= 0 ? 'color:#9f9' : 'color:#f99',
           });
           rows.push({ text: `   ${x.contents.map((c) => `${c.count > 1 ? `${c.count} x ` : ''}${c.name}`).join(', ')}`, css: 'color:#bbc;font-size:11px' });
@@ -341,6 +341,7 @@ export const auction = defineClient(auctionModule, (ctx) => {
                 `${h.size === 'large' ? 'Large' : 'Small'} crate, ${h.stencil === 'no stencil' ? 'no stencil' : `${h.stencil} stencil`}`,
                 h.round > ctx.config.rounds ? `Weight: ${h.weight} kg (packed to weight with straw)` : `Weight: ${h.weight} kg exactly`,
                 `Smells of ${smell(h.smell)}`,
+                ...(h.peek === undefined ? [] : [{ text: `Through the loose lid: ${h.peek}`, css: 'color:#f9a' }]),
                 `Opening price: ${h.opening}`,
               ],
           last,

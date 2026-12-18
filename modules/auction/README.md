@@ -132,3 +132,13 @@ button) sends a seated player to the quay beside their table. The seat
 stays in the standings (`away: 'left'`) with the coin it had, out of
 every remaining lot and the Last Lot; the policy no longer lets that
 character into the copy.
+
+## Round twists (R35)
+
+Rounds 3 to 5 each draw a `twist` (never the same twice in a match);
+`auction:phase` carries its name and `match().twist` its ID. Fast Clock
+steps every 350 ms; Open Lid adds `peek` (an item's name drawn from the
+contents) to each lot's hints; Damp Hold makes every smell `damp`;
+Customs Duty makes the winner pay the price plus a tenth rounded up, and
+R18 (out of coin) counts the duty. A Customs Duty Reveal carries `duty`,
+and its profit counts it.

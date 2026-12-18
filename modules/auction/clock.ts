@@ -7,6 +7,9 @@ import { type AuctionConfig, type auctionModule, ClockEvent, CrateTag } from './
 
 type Ctx = ServerContext<typeof auctionModule>;
 
+/** R35: the clock's step interval in a Fast Clock round (content.md, Round twists). */
+export const FAST_STEP_MS = 350;
+
 /** R16: the step from a price, by the first `clockSteps` entry whose `below` is above it. */
 export function stepFrom(config: AuctionConfig, price: number): number {
   return config.clockSteps.find((s) => s.below === undefined || price < s.below)?.step ?? 1;
@@ -92,6 +95,8 @@ export function clockPart(
     send(m);
     return false;
   };
+  /** R16, R35: ticks between clock steps; a Fast Clock round steps every 350 ms. */
+  const stepTicks = (m: Match): number => world.ticksFor(m.twistEffect() === 'fast_clock' ? FAST_STEP_MS : config.stepMs);
   const removeCrate = (): void => {
     if (crate !== null && hall.entities.exists(crate)) hall.entities.destroy(crate);
     crate = null;
@@ -131,7 +136,8 @@ export function clockPart(
     },
     callEnded(m) {
       // R15: in the lot are the seats on their own pads when the Call ends, if they can pay the opening price.
-      inLot = m.seats.filter((s) => onPad(m, s) && m.coin(s) >= price);
+      // R35: under Customs Duty a seat must also be able to pay the duty.
+      inLot = m.seats.filter((s) => onPad(m, s) && m.coin(s) >= m.cost(price));
       out = m.seats.filter((s) => !inLot.includes(s));
       if (inLot.length === 0) {
         decide(m, null); // R20: passed in
@@ -141,7 +147,7 @@ export function clockPart(
         decide(m, inLot[0]!); // R19: a lone entrant wins at the opening price
         return false;
       }
-      nextAt = world.tick + world.ticksFor(config.stepMs);
+      nextAt = world.tick + stepTicks(m);
       send(m);
       return true;
     },
@@ -150,12 +156,12 @@ export function clockPart(
       if (takeOut(m, inLot.filter((s) => !onPad(m, s)))) return true;
       if (nextAt === null || world.tick < nextAt) return false;
       const next = price + stepFrom(config, price);
-      // R18: short of coin for the next price: out before it shows.
-      const poor = inLot.filter((s) => m.coin(s) < next);
+      // R18: short of coin for the next price (and its duty, R35): out before it shows.
+      const poor = inLot.filter((s) => m.coin(s) < m.cost(next));
       if (takeOut(m, poor)) return true;
       price = next;
       fx?.play('crate-night:snd_tick', null, m.present());
-      nextAt = world.tick + world.ticksFor(config.stepMs);
+      nextAt = world.tick + stepTicks(m);
       send(m);
       return false;
     },

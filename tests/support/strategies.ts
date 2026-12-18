@@ -181,12 +181,13 @@ export async function playMatch(world: TestWorld, seats: readonly { bot: Bot; st
     // Prices paid, from the Reveals every seat receives.
     for (const e of seats[0]!.bot.events()) {
       if (e.name !== 'auction:reveal') continue;
-      const r = e.data as { round: number; lot: number; winner: string | null; price: number };
+      const r = e.data as { round: number; lot: number; winner: string | null; price: number; duty?: number };
       const key = `reveal ${r.round}/${r.lot}`;
       if (r.winner === null || counted.has(key)) continue;
       counted.add(key);
       const l = ledgers.get(r.winner)!;
-      l.paid += r.price;
+      // R35: a Customs Duty round's winner pays the duty too.
+      l.paid += r.price + (r.duty ?? 0);
       l.won += 1;
     }
   }

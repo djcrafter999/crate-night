@@ -90,7 +90,9 @@ for (const seed of [1, 2, 3]) {
           strongest = Math.min(strongest, SMELLS.indexOf(smell as (typeof SMELLS)[number]));
         }
         expect(h.weight).toBe(kg);
-        expect(h.smell).toBe(SMELLS[strongest]);
+        // R35: a Damp Hold round hides the smell.
+        const damp = auction.match()!.twist === 'crate-night:twist_damp_hold';
+        expect(h.smell).toBe(damp ? 'damp' : SMELLS[strongest]);
         expect(h.stencil).toBe(stencils[lot.origin]);
         expect(h.opening).toBe(h.size === 'small' ? 10 : 20);
       }

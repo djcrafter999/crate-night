@@ -278,6 +278,8 @@ const HintsSchema = z.strictObject({
   weight: z.number().int(),
   smell: z.string(),
   opening: z.number().int(),
+  /** R35, Open Lid: one item drawn from the lot's contents, by name. */
+  peek: z.string().optional(),
 });
 
 /** A crate standing in the hall (on a plinth in the Preview, on the lot stand from its Call): its public hints. */
@@ -334,6 +336,8 @@ export const RevealEvent = defineEvent({
     profit: z.number().int(),
     winner: z.string().nullable(),
     band: z.enum(BANDS),
+    /** R35, Customs Duty: the duty the winner paid on top of the price (profit counts it). */
+    duty: z.number().int().optional(),
     /** The Last Lot only (R29): every seat's sealed bid, highest first (seats that did not bid are left out). */
     bids: z.array(z.strictObject({ name: z.string(), amount: z.number().int() })).optional(),
   }),

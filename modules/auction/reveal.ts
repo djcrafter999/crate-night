@@ -30,6 +30,7 @@ const NOSES: Record<string, string> = {
   perfume: "a duchess's handkerchief",
   tar: 'a shipyard on a hot day',
   none: 'an empty church',
+  damp: 'bilge water',
 };
 
 /** A port's stencil as Vole says it: "Lisle stencil", or "no stencil". */
@@ -139,7 +140,9 @@ export function revealPart(
             : undefined;
           const value = valueOf(inventory, lot.contents);
           const winner = m.result.winner;
-          const profit = winner === null ? null : value - m.result.price;
+          // R35: the Customs Duty is part of what the winner paid.
+          const duty = winner === null ? 0 : m.duty(m.result.price);
+          const profit = winner === null ? null : value - m.result.price - duty;
           const band = bandOf(profit);
           const contents = [...lot.contents].map(([item, count]) => ({
             item,
@@ -162,6 +165,7 @@ export function revealPart(
                 profit: profit ?? 0,
                 winner: winner?.name ?? null,
                 band,
+                ...(duty > 0 ? { duty } : {}),
                 ...(bids === undefined ? {} : { bids }),
               },
               to,
@@ -171,7 +175,7 @@ export function revealPart(
           chat.system(
             winner === null
               ? `${what} is passed in. It held ${value} coin of cargo.`
-              : `${what} is knocked down to ${winner.name} for ${m.result.price} coin. Value ${value}, profit ${profit! >= 0 ? '+' : ''}${profit}.`,
+              : `${what} is knocked down to ${winner.name} for ${m.result.price} coin${duty > 0 ? ` plus ${duty} duty` : ''}. Value ${value}, profit ${profit! >= 0 ? '+' : ''}${profit}.`,
             seatsOf(m),
           );
           if (bids !== undefined)

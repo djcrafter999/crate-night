@@ -18,8 +18,11 @@ export interface Hints {
   readonly stencil: string;
   /** Exact weight in kg (R10). */
   readonly weight: number;
-  readonly smell: Smell;
+  /** R11; "damp" for every lot in a Damp Hold round (R35). */
+  readonly smell: Smell | 'damp';
   readonly opening: number;
+  /** R35, Open Lid: the name of one item drawn from the contents. */
+  readonly peek?: string;
 }
 
 /** A lot as the server keeps it: the hints, and the contents only the server knows until the Reveal (R9). */
