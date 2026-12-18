@@ -84,20 +84,21 @@ anything else.
 
 ### Rules card
 
-The R key opens the rules card (the notice board on the quay opens the
-Logbook panel, which names the key); Minnow
+The R key opens the rules card; on the quay, a character with no matches
+sees "New here? Press R for the rules." on the signing tables' board (the
+notice board opens the Logbook panel, which names the key too); Minnow
 beside it says the same rules as five tips, in order. The card's lines
 (`content/lines/lines_rules_card.json`; a test keeps them equal):
 
-> Sign: stand on a signing pad. Four to eight players start a night, and every seat gets 300 coin.
+> Sign: walk onto a blue or orange signing pad by the tables. Four to eight players start a night, and every seat gets 300 coin.
 >
-> Read: every crate shows its exact weight, its strongest smell and its port. In the Preview, lean in once to count what is inside.
+> Read: click a crate for its card: exact weight, strongest smell, port. In the Preview, stand beside it and press E to count what is inside, once a round.
 >
-> Bid: when a lot is called, stand on your booth's pad. The price climbs; step back and you are out. The last one on wins it.
+> Bid: when a lot is called, step up (W) onto the gold pad in front of your booth. The price climbs; step back and you are out. The last one on wins it.
 >
-> Sell: between rounds and at Last Call, Penhallow's counter pays full value for your haul.
+> Sell: between rounds and at Last Call, Penhallow's counter on the east side pays full value for your haul. Press I to see your bag.
 >
-> Win: the Quiet Crate goes for one sealed bid each. Most coin at closing time wins the night.
+> Win: the Quiet Crate goes for one sealed bid each (B to bid). Most coin at closing time wins the night. R shows these rules, L your logbook.
 
 ### Seating and matches
 
