@@ -1,0 +1,77 @@
+{
+  "image": "placeholder-figures.png",
+  "frameWidth": 32,
+  "frameHeight": 32,
+  "animations": {
+    "idle": {
+      "frames": [
+        0,
+        1
+      ],
+      "ms": 700
+    },
+    "vole": {
+      "frames": [
+        0,
+        1
+      ],
+      "ms": 700
+    },
+    "penhallow": {
+      "frames": [
+        2,
+        3
+      ],
+      "ms": 700
+    },
+    "harrow": {
+      "frames": [
+        4,
+        5
+      ],
+      "ms": 700
+    },
+    "oyelaran": {
+      "frames": [
+        6,
+        7
+      ],
+      "ms": 700
+    },
+    "minnow": {
+      "frames": [
+        8,
+        9
+      ],
+      "ms": 700
+    },
+    "pell": {
+      "frames": [
+        10,
+        11
+      ],
+      "ms": 700
+    },
+    "rook": {
+      "frames": [
+        12,
+        13
+      ],
+      "ms": 700
+    },
+    "sal": {
+      "frames": [
+        14,
+        15
+      ],
+      "ms": 700
+    },
+    "tobias": {
+      "frames": [
+        16,
+        17
+      ],
+      "ms": 700
+    }
+  }
+}

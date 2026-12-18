@@ -1,0 +1,9 @@
+{
+  "lines": [
+    { "cue": "greeting", "text": "Penhallow: I pay what it's worth. Not a copper more. Not a copper less." },
+    { "cue": "greeting", "text": "Penhallow: Put it on the counter. I'll tell you what it is." },
+    { "cue": "big_sale", "text": "Penhallow: Now that is worth something." },
+    { "cue": "big_sale", "text": "Penhallow: Hm. Genuine. I'll pay for that." },
+    { "cue": "closed", "text": "Penhallow: Counter's closed. Come back at the break." }
+  ]
+}

@@ -15,9 +15,19 @@ def tile(bg, label, fg=(20,20,20,255), border=None):
     if border: d.rectangle((0,0,T-1,T-1), outline=border)
     d.text((T/2, T/2), label, fill=fg, font=font, anchor='mm')
     return im
+def brick():
+    im = Image.new('RGBA', (T, T), (70,62,72,255))
+    d = ImageDraw.Draw(im)
+    for row in range(4):
+        y = row * 8
+        d.line((0, y, T, y), fill=(45,40,48,255))
+        off = 0 if row % 2 == 0 else 8
+        for x in range(off, T, 16):
+            d.line((x, y, x, y + 7), fill=(45,40,48,255))
+    return im
 tiles = [
-    cell(3),                                            # 0 floor
-    cell(4),                                            # 1 brick wall
+    tile((168,160,142,255), '', border=(150,142,124,255)),  # 0 floor (plain, so maps read)
+    brick(),                                            # 1 brick wall
     tile((150,105,60,255), 'ST', border=(110,75,40,255)),   # 2 stage floor
     tile((90,60,35,255), 'RL', fg=(240,220,180,255), border=(60,40,20,255)),  # 3 rail
     tile((200,170,60,255), 'PAD', border=(130,100,20,255)), # 4 booth pad
