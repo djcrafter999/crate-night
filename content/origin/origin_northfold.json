@@ -1,0 +1,54 @@
+{
+  "name": "Northfold",
+  "stencil": "NORTHFOLD",
+  "manifest": [
+    {
+      "item": "crate-night:wool_bale",
+      "weight": 20,
+      "min": 1,
+      "max": 2
+    },
+    {
+      "item": "crate-night:tarred_rope",
+      "weight": 20,
+      "min": 1,
+      "max": 2
+    },
+    {
+      "item": "crate-night:pine_planks",
+      "weight": 20,
+      "min": 1,
+      "max": 3
+    },
+    {
+      "item": "crate-night:fox_fur",
+      "weight": 12,
+      "min": 1,
+      "max": 1
+    },
+    {
+      "item": "crate-night:ship_lantern",
+      "weight": 8,
+      "min": 1,
+      "max": 1
+    },
+    {
+      "item": "crate-night:anchor_chain",
+      "weight": 8,
+      "min": 1,
+      "max": 1
+    },
+    {
+      "item": "crate-night:stuffed_parrot",
+      "weight": 7,
+      "min": 1,
+      "max": 1
+    },
+    {
+      "item": "crate-night:ivory_comb",
+      "weight": 5,
+      "min": 1,
+      "max": 1
+    }
+  ]
+}

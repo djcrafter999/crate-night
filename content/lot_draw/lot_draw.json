@@ -1,0 +1,26 @@
+{
+  "origins": [
+    {
+      "origin": "crate-night:origin_northfold",
+      "weight": 20
+    },
+    {
+      "origin": "crate-night:origin_saffra",
+      "weight": 18
+    },
+    {
+      "origin": "crate-night:origin_kettlemouth",
+      "weight": 20
+    }
+  ],
+  "sizes": [
+    {
+      "size": "crate-night:size_small",
+      "weight": 60
+    },
+    {
+      "size": "crate-night:size_large",
+      "weight": 40
+    }
+  ]
+}

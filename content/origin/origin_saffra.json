@@ -1,0 +1,48 @@
+{
+  "name": "Saffra",
+  "stencil": "SAFFRA",
+  "manifest": [
+    {
+      "item": "crate-night:pepper_sack",
+      "weight": 24,
+      "min": 1,
+      "max": 2
+    },
+    {
+      "item": "crate-night:cinnamon_bundle",
+      "weight": 18,
+      "min": 1,
+      "max": 2
+    },
+    {
+      "item": "crate-night:mouldy_dates",
+      "weight": 18,
+      "min": 1,
+      "max": 2
+    },
+    {
+      "item": "crate-night:star_anise_jar",
+      "weight": 14,
+      "min": 1,
+      "max": 1
+    },
+    {
+      "item": "crate-night:coffee_pot",
+      "weight": 12,
+      "min": 1,
+      "max": 1
+    },
+    {
+      "item": "crate-night:saffron_tin",
+      "weight": 8,
+      "min": 1,
+      "max": 1
+    },
+    {
+      "item": "crate-night:silk_carpet",
+      "weight": 6,
+      "min": 1,
+      "max": 1
+    }
+  ]
+}
