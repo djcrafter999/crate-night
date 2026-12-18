@@ -49,7 +49,7 @@ export const logbook = defineClient(logbookModule, (ctx) => {
     title: 'Logbook',
     position: 'center',
     mount(el) {
-      el.style.cssText = 'min-width:320px;max-width:420px;line-height:1.4';
+      el.style.cssText = 'width:560px;line-height:1.4';
       ctx.onFrame(() => {
         if (view === null || view === drawn) return;
         drawn = view;
@@ -85,9 +85,10 @@ function logbookRows(v: LogbookView, read: (n: { number: number; act: number; te
     return d;
   };
   const head = (text: string): HTMLElement => row(text, `font-weight:bold;color:${GOLD};margin-top:10px`);
-  const out: HTMLElement[] = [row(`${v.name}'s logbook`, 'font-size:16px;font-weight:bold;margin-bottom:6px')];
-  if (r.matches === 0) out.push(row('New here? Press R for the rules card, or ask Minnow by the board.', `color:${GOLD};margin-bottom:6px`));
-  if (r.title !== null) out.push(row(r.title, 'font-style:italic;color:#cbb;margin-top:-4px;margin-bottom:6px'));
+  const header: HTMLElement[] = [row(`${v.name}'s logbook`, 'font-size:16px;font-weight:bold;margin-bottom:6px')];
+  if (r.title !== null) header.push(row(r.title, 'font-style:italic;color:#cbb;margin-top:-4px;margin-bottom:6px'));
+  if (r.matches === 0) header.push(row('New here? Press R for the rules card, or ask Minnow by the board.', `color:${GOLD};margin-bottom:6px`));
+  const out: HTMLElement[] = [];
   out.push(
     row(`Matches played: ${r.matches}`),
     row(`Wins: ${r.wins}`),
@@ -114,6 +115,16 @@ function logbookRows(v: LogbookView, read: (n: { number: number; act: number; te
   }
   if (v.notes.length > 0) out.push(list);
   if (r.ledgerRead) out.push(row("The Marigold's ledger: read.", 'margin-top:8px;font-style:italic'));
-  out.push(row('L opens this logbook; R opens the rules card.', 'margin-top:12px;font-size:11px;color:#999'));
-  return out;
+  const board: HTMLElement[] = [head('Best nights on the quay')];
+  if (v.best.length === 0) board.push(row('No night closed yet. The first one goes up here.', 'color:#aaa'));
+  v.best.forEach((b, i) => board.push(row(`${i + 1}. ${b.name}: ${b.coin} coin (match ${b.match})`, b.name === v.name ? `color:${GOLD}` : '')));
+  // Two columns: the character's logbook on the left, the quay's board on the right.
+  const columns = document.createElement('div');
+  columns.style.cssText = 'display:grid;grid-template-columns:1fr 1fr;gap:20px';
+  const left = document.createElement('div');
+  left.append(...out);
+  const right = document.createElement('div');
+  right.append(...board);
+  columns.append(left, right);
+  return [...header, columns, row('L opens this logbook; R opens the rules card.', 'margin-top:10px;font-size:11px;color:#999')];
 }

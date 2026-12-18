@@ -3,7 +3,7 @@ import type {} from '@flagstone-engine/chat/shared';
 import { defineServer } from '@flagstone-engine/server';
 import type { EntityId } from '@flagstone-engine/schema';
 import { type MapInstance, OK, PlayerControlled } from '@flagstone-engine/sim';
-import { EMPTY_RECORD, earnedTitles, TITLES, type LogbookApi, LogbookEvent, type LogbookRecord, logbookModule, type MatchResult, NoteFound, OpenIntent, Record, RecordSchema } from './shared.ts';
+import { type BestNight, EMPTY_RECORD, earnedTitles, TITLES, withNights, type LogbookApi, LogbookEvent, type LogbookRecord, logbookModule, type MatchResult, NoteFound, OpenIntent, Record, RecordSchema } from './shared.ts';
 
 /** A change waiting for a character who is not in the world: a match (R38) or a note found (R37). */
 type Pending = { match: MatchResult } | { note: number };
@@ -67,6 +67,8 @@ export const logbook = defineServer(logbookModule, (ctx): LogbookApi => {
     ctx.store.delete(pendingKey(character));
   });
 
+  /** R40: the best-nights board and the count of closed matches, in the module's store (they survive a restart). */
+  const bestNights = (): BestNight[] => (ctx.store.get('best') as BestNight[] | undefined) ?? [];
   /** The game's sets: the auction module, which owns them, gives them (describeSets). */
   let allSets: readonly { id: string; name: string }[] = [];
   const setName = (id: string): string => allSets.find((x) => x.id === id)?.name ?? id;
@@ -83,6 +85,7 @@ export const logbook = defineServer(logbookModule, (ctx): LogbookApi => {
         name: ctx.players().find((p) => p.entity === player)?.name ?? '',
         record: r,
         titles: titles(pc.characterId),
+        best: bestNights(),
         notes: r.notes.flatMap((n) => notes.filter((x) => x.number === n).map((x) => ({ number: x.number, act: x.act, text: x.text }))),
         sets: Object.entries(r.sets)
           .map(([id, times]) => ({ name: setName(id), times }))
@@ -164,6 +167,13 @@ export const logbook = defineServer(logbookModule, (ctx): LogbookApi => {
       allSets = [...sets];
     },
     titles,
+    bestNights,
+    closeNight(seats) {
+      const match = ((ctx.store.get('matches') as number | undefined) ?? 0) + 1;
+      ctx.store.set('matches', match);
+      ctx.store.set('best', withNights(bestNights(), seats.map((s) => ({ name: s.name, coin: s.coin, match }))));
+      return match;
+    },
     shownTitle(character) {
       return record(character).title;
     },
