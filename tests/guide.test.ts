@@ -13,7 +13,7 @@ const PLANNED: Record<string, [number, number]> = {
   kettlemouth: [48, 96],
   lisle: [69, 137],
   gullrock: [40, 79],
-  // Planned with the M4 strongbox counted at its average payout; the M2 manifest without it rolls about 86 and 172.
+  // Planned with the M4 strongbox counted at its average payout.
   unmarked: [85, 170],
 };
 
@@ -31,7 +31,11 @@ scenario('the price guide and 2,000 rolled lots per origin and size match the pl
       const guide = auction.guide(`crate-night:origin_${port}`, sizeId)!;
       const rng = new Rng(2026);
       let total = 0;
-      for (let i = 0; i < 2000; i++) total += valueOf(inventory, rollContents(rng, origin, rolls));
+      // R36: a locked strongbox counts at its average payout, 66 (the pawnbroker pays nothing for it).
+      for (let i = 0; i < 2000; i++) {
+        const contents = rollContents(rng, origin, rolls);
+        total += valueOf(inventory, contents) + 66 * (contents.get('crate-night:locked_strongbox') ?? 0);
+      }
       const mean = total / 2000;
       rows.push(`${port} ${size}: planned ${planned}, guide ${guide.toFixed(1)}, rolled ${mean.toFixed(1)}`);
       expect(Math.abs(guide - planned) / planned, `${port} ${size} guide`).toBeLessThan(0.1);

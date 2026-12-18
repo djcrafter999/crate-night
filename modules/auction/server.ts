@@ -13,6 +13,7 @@ import { figures } from './figures.ts';
 import { BURSTS, CROWD, effects } from './fx.ts';
 import { inspectPart } from './inspect.ts';
 import { expectedValue } from './lots.ts';
+import { STRONGBOX, strongboxOf } from './strongbox.ts';
 import { lotsPart } from './lots-part.ts';
 import { Match } from './match.ts';
 import { paymentPart } from './payment.ts';
@@ -60,9 +61,12 @@ export const auction = defineServer(auctionModule, (ctx): AuctionApi => {
 
   // The price guide (content.md, Origin manifests): each origin and size's expected value, computed once at boot.
   const inventory = ctx.use('inventory');
+  // R36: the locked strongbox is worth nothing to the pawnbroker; the guide counts it at its average payout.
+  const strongbox = strongboxOf(ctx.content('strongbox_table'));
+  const worth = new Map(strongbox === undefined ? [] : [[STRONGBOX, strongbox.average]]);
   const guide = new Map<string, number>();
   for (const [originId, origin] of ctx.content('origin'))
-    for (const [sizeId, size] of ctx.content('crate_size')) guide.set(`${originId}/${sizeId}`, expectedValue(inventory, origin, size.rolls));
+    for (const [sizeId, size] of ctx.content('crate_size')) guide.set(`${originId}/${sizeId}`, expectedValue(inventory, origin, size.rolls, worth));
 
   /** Running matches by the key of their hall copy, oldest first. */
   const running = new Map<string, Running>();
@@ -86,7 +90,7 @@ export const auction = defineServer(auctionModule, (ctx): AuctionApi => {
   });
 
   // R32: the regulars read a lot's guide from its public hints; R3: they fill short tables in this order.
-  const regularGuide = guideFrom(inventory, ctx.content('origin'), ctx.content('crate_size'), [...ctx.content('quiet_crate').values()][0], config.rounds);
+  const regularGuide = guideFrom(inventory, ctx.content('origin'), ctx.content('crate_size'), [...ctx.content('quiet_crate').values()][0], config.rounds, worth);
   const regularDefs = [...ctx.content('regular').entries()].sort((a, b) => a[1].order - b[1].order).map(([id, def]) => ({ id, def }));
 
   const startMatch = (table: (typeof TABLES)[number], players: EntityId[], regularIds: readonly string[] = []): void => {
@@ -332,6 +336,19 @@ export const auction = defineServer(auctionModule, (ctx): AuctionApi => {
       return r == null ? null : { winner: r.winner?.entity ?? null, price: r.price };
     },
     guide: (origin, size) => guide.get(`${origin}/${size}`),
+    openStrongbox: (player) => {
+      const r = matchOf(player);
+      const seat = r?.match.seatOf(player);
+      if (r === undefined || seat === undefined || strongbox === undefined || !r.counters.selling()) {
+        chat.system('The strongbox will not open here. Try it at a Sell break or at Last Call.', [player]);
+        return { ok: false, code: 'not_selling' };
+      }
+      if (!inventory.take(player, STRONGBOX, 1)) return { ok: false, code: 'no_strongbox' };
+      const coin = strongbox.roll(world.rng);
+      if (coin > 0) inventory.addCurrency(player, coin);
+      chat.system(coin === 0 ? 'The lock springs open on an empty box.' : `The lock springs open: ${coin} coin inside!`, [player]);
+      return { ok: true, coin };
+    },
     lots: (key) => (pick(key)?.match.lots ?? []).map((l) => ({ ...l, contents: new Map(l.contents) })),
   };
 });

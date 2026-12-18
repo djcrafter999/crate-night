@@ -39,7 +39,8 @@ scenario("each strategy's ceiling for a sample lot follows content.md", async (t
   const origins = load('origin', (v) => OriginSchema.parse(v));
   const sizes = load('crate_size', (v) => CrateSizeSchema.parse(v));
   const quiet = [...load('quiet_crate', (v) => QuietCrateSchema.parse(v)).values()][0];
-  const guideOf = guideFrom(inventory, origins, sizes, quiet, 5);
+  // R36: the strongbox counts at its average payout, as in the module's guide.
+  const guideOf = guideFrom(inventory, origins, sizes, quiet, 5, new Map([['crate-night:locked_strongbox', 66]]));
 
   // The guide comes from the public hints alone and equals the module's guide.
   const saffra = lot({});

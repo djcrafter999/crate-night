@@ -109,9 +109,9 @@ export function hintsOf(
  * times the mean value of one roll (each row's chance times its item's value
  * times its mean count). The regulars' price guide; server side only.
  */
-export function expectedValue(inventory: InventoryApi, origin: Origin, rolls: number): number {
+export function expectedValue(inventory: InventoryApi, origin: Origin, rolls: number, worth: ReadonlyMap<string, number> = new Map()): number {
   const total = origin.manifest.reduce((n, r) => n + r.weight, 0);
-  const perRoll = origin.manifest.reduce((v, r) => v + (r.weight / total) * (inventory.item(r.item)?.value ?? 0) * ((r.min + r.max) / 2), 0);
+  const perRoll = origin.manifest.reduce((v, r) => v + (r.weight / total) * (worth.get(r.item) ?? inventory.item(r.item)?.value ?? 0) * ((r.min + r.max) / 2), 0);
   return perRoll * rolls;
 }
 

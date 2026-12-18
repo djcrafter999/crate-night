@@ -2,7 +2,7 @@
 
 Crate Night's game-local module: signing and matches, lots and hints, the
 clock auction, payment and reveal, selling and the no-transfer guards.
-Rules are R1 to R35 in `docs/design.md`; content in `docs/content.md`.
+Rules are R1 to R36 in `docs/design.md`; content in `docs/content.md`.
 Players sign at the two tables on Gullet Quay; every match plays in its
 own copy of the hall (the `perMatch` instance policy, R4).
 
@@ -46,6 +46,7 @@ Every time is in ms and counted in ticks by the server. Tests shorten them.
 | `lines` | A figure's lines, each with an optional cue; `inOrder` says them from the first | yes |
 | `regular` | A house regular: name, figure sprite, strategy (`steady`, `nose`, `gambler`, `miser`), lines, seating order (R3, R32) | yes |
 | `banter` | The auctioneer's lines for one cue | yes |
+| `strongbox_table` | The locked strongbox's payouts by weight (R36) | **no** (`serverOnlyContent`) |
 | `twist` | A round twist: name, effect (`fast_clock`, `open_lid`, `damp_hold`, `customs_duty`), Vole's line (R35) | yes |
 | `set` | A collector's set: name, one of each of its items, bonus (R34); its items carry the set's id as a tag | yes |
 
@@ -142,3 +143,13 @@ contents) to each lot's hints; Damp Hold makes every smell `damp`;
 Customs Duty makes the winner pay the price plus a tenth rounded up, and
 R18 (out of coin) counts the duty. A Customs Duty Reveal carries `duty`,
 and its profit counts it.
+
+## The locked strongbox (R36)
+
+`crate-night:locked_strongbox` has `onUse: crate-night:use_strongbox`
+(`scripts/strongbox.ts`) and `consume: false`: the script calls
+`openStrongbox(player)`, which refuses outside a Sell break or Last Call
+of the player's match (the box stays, with a system line saying so) and
+otherwise takes the box and pays a roll of `strongbox_table`. The price
+guide counts a strongbox at the table's average payout (66); the
+pawnbroker pays nothing for it.

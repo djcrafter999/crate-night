@@ -1,0 +1,8 @@
+{
+  "entries": [
+    { "coin": 0, "weight": 40 },
+    { "coin": 40, "weight": 30 },
+    { "coin": 120, "weight": 20 },
+    { "coin": 300, "weight": 10 }
+  ]
+}

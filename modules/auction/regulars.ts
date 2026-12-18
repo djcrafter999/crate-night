@@ -14,14 +14,15 @@ export function guideFrom(
   sizes: ReadonlyMap<string, { rolls: number }>,
   quiet: QuietCrate | undefined,
   rounds: number,
+  worth: ReadonlyMap<string, number> = new Map(),
 ) {
   const byStencil = new Map<string, Origin>();
   for (const o of origins.values()) byStencil.set(o.stencil ?? 'no stencil', o);
   return (hints: Hints): number => {
-    if (hints.round > rounds && quiet !== undefined) return expectedValue(inventory, { name: quiet.name, stencil: null, manifest: quiet.manifest }, quiet.rolls);
+    if (hints.round > rounds && quiet !== undefined) return expectedValue(inventory, { name: quiet.name, stencil: null, manifest: quiet.manifest }, quiet.rolls, worth);
     const origin = byStencil.get(hints.stencil);
     const size = sizes.get(hints.sizeId);
-    return origin === undefined || size === undefined ? 0 : expectedValue(inventory, origin, size.rolls);
+    return origin === undefined || size === undefined ? 0 : expectedValue(inventory, origin, size.rolls, worth);
   };
 }
 

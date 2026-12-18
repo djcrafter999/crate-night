@@ -38,5 +38,6 @@
   {"id": "rum_cask", "name": "Cask of rum", "sprite": "crate-night:items", "animation": "helmet", "weight": 9, "value": 65, "tags": ["cargo", "smell_tar"]},
   {"id": "customs_seal", "name": "Customs seal", "sprite": "crate-night:items", "animation": "bolt", "weight": 1, "value": 0, "tags": ["cargo", "smell_none"]},
   {"id": "marigold_figurehead", "name": "The Marigold's figurehead", "sprite": "crate-night:items", "animation": "shield", "weight": 20, "value": 160, "tags": ["cargo", "smell_tar"]},
-  {"id": "marigold_ledger", "name": "The Marigold's ledger", "sprite": "crate-night:items", "animation": "heal", "weight": 3, "value": 400, "tags": ["cargo", "smell_tar"]}
+  {"id": "marigold_ledger", "name": "The Marigold's ledger", "sprite": "crate-night:items", "animation": "heal", "weight": 3, "value": 400, "tags": ["cargo", "smell_tar"]},
+  {"id": "locked_strongbox", "name": "Locked strongbox", "sprite": "crate-night:items", "animation": "shield", "weight": 8, "value": 0, "tags": ["cargo", "smell_none"], "onUse": "crate-night:use_strongbox", "consume": false, "description": "Locked tight. Open it at a Sell break or Last Call: double-click."}
 ]
