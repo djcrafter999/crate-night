@@ -7,10 +7,10 @@ import { bots, startMatch, untilPhase } from './support/hall.ts';
 
 const read = <T>(path: string): T => JSON.parse(readFileSync(`${game}/${path}`, 'utf8')) as T;
 
-test('every banter set due by M3 has at least its listed number of lines (content.md)', () => {
+test('every banter set due by M4 has at least its listed number of lines (content.md)', () => {
   const doc = readFileSync(`${game}/docs/content.md`, 'utf8');
   const rows = [...doc.matchAll(/^\| `crate-night:(banter_\w+)` \| [^|]+ \| (\d+)[^|]* \| (M\d) \|$/gm)].map((r) => ({ id: r[1]!, lines: Number(r[2]), milestone: r[3]! }));
-  const due = rows.filter((r) => ['M1', 'M2', 'M3'].includes(r.milestone));
+  const due = rows.filter((r) => ['M1', 'M2', 'M3', 'M4'].includes(r.milestone));
   expect(due.map((r) => r.id).sort()).toEqual(readdirSync(`${game}/content/banter`).map((f) => f.replace('.json', '')).sort());
   for (const r of due) {
     const set = read<{ cue: string; lines: string[] }>(`content/banter/${r.id}.json`);
@@ -29,6 +29,7 @@ test('banter fills every placeholder it uses', () => {
   const known: Record<string, string[]> = {
     call: ['lot', 'size', 'stencil', 'weight', 'smell', 'nose', 'opening'],
     preview: ['round'],
+    twist: ['round', 'twist', 'line'],
     jackpot: ['winner', 'price', 'value', 'profit', 'loss'],
     closing: ['winner', 'coin'],
     closing_shared: ['winner', 'coin'],

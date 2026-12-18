@@ -117,6 +117,18 @@ export const SetSchema = z.strictObject({
 });
 export type GameSet = z.output<typeof SetSchema>;
 
+/** What a round twist does (R35). */
+export const TWIST_EFFECTS = ['fast_clock', 'open_lid', 'damp_hold', 'customs_duty'] as const;
+export type TwistEffect = (typeof TWIST_EFFECTS)[number];
+
+/** `content/twist/<name>.json`: a round twist (R35), drawn for rounds 3 to 5. */
+export const TwistSchema = z.strictObject({
+  name: z.string().min(1).describe('Shown on the clock board and named by Vole.'),
+  effect: z.enum(TWIST_EFFECTS).describe('What it does to the round (R35).'),
+  line: z.string().min(1).describe("Vole's line when he announces it."),
+});
+export type Twist = z.output<typeof TwistSchema>;
+
 /** The house regulars' strategies (content.md, Regulars; R32). */
 export const STRATEGIES = ['steady', 'nose', 'gambler', 'miser'] as const;
 export type StrategyId = (typeof STRATEGIES)[number];
@@ -241,6 +253,8 @@ export const PhaseEvent = defineEvent({
     at: z.number().int(),
     /** Server tick it ends at, or null when it ends by bidding (the Clock). */
     endsAt: z.number().int().nullable(),
+    /** The round's twist (R35), by name, or null. */
+    twist: z.string().nullable(),
   }),
   broadcast: false,
 });
@@ -386,6 +400,7 @@ export const auctionModule = defineModule({
     banter: BanterSchema,
     regular: RegularSchema,
     set: SetSchema,
+    twist: TwistSchema,
   },
   serverOnlyContent: ['origin', 'lot_draw', 'quiet_crate'],
   entityTypes: { figure: FigureProps, plinth_crate: PlinthCrateProps, last_lot_stand: LastLotStandProps, stage_crate: StageCrateProps },
@@ -436,6 +451,8 @@ export interface MatchView {
   readonly lot: number;
   /** Tick the phase ends at (null while the clock runs). */
   readonly endsAt: number | null;
+  /** The round's twist (R35), by content ID, or null. */
+  readonly twist: string | null;
 }
 
 declare module '@flagstone-engine/sim' {

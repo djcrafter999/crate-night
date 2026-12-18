@@ -87,7 +87,7 @@ export const auction = defineClient(auctionModule, (ctx) => {
   // State from the server's events.
   const tables = new Map<string, { table: string; signed: string[]; pads: number; startsAt: number | null; full: boolean; regulars: string[] }>();
   const inHall = () => ctx.map()?.id === HALL;
-  let phase: { phase: Phase; round: number; lot: number; endsAt: number | null } | null = null;
+  let phase: { phase: Phase; round: number; lot: number; endsAt: number | null; twist: string | null } | null = null;
   let clock: { round: number; lot: number; price: number; in: string[]; out: string[]; result: string | null; winner: string | null } | null = null;
   let round: { round: number; lots: { lot: number; size: string; stencil: string; weight: number; smell: string }[] } | null = null;
   type Reveal = { round: number; lot: number; stencil: string; size: string; contents: { name: string; count: number }[]; value: number; price: number; profit: number; winner: string | null; bids?: { name: string; amount: number }[] };
@@ -152,6 +152,8 @@ export const auction = defineClient(auctionModule, (ctx) => {
         const left = secondsTo(p.endsAt);
         const title = p.round === 0 ? 'Crate Night' : p.round > ctx.config.rounds ? 'The Last Lot' : `Round ${p.round} of ${ctx.config.rounds}${p.lot > 0 ? `, lot ${p.lot}` : ''}`;
         const rows: Line[] = [{ text: `${title}: ${PHASE_NAMES[p.phase]}${left === null ? '' : ` (${left} s)`}`, css: `font-weight:bold;color:${GOLD}` }];
+        // R35: the round's twist, under the title for the whole round.
+        if (p.twist !== null && p.round > 0 && p.round <= ctx.config.rounds) rows.push({ text: `Twist: ${p.twist}`, css: 'color:#f9a;font-weight:bold' });
         const right: Line[] = [];
         const lot = p.lot > 0 ? round?.lots.find((l) => l.lot === p.lot) : undefined;
         if (lot !== undefined && (p.phase === 'call' || p.phase === 'clock' || p.phase === 'reveal' || p.phase === 'sealed_bid' || p.phase === 'last_reveal'))
