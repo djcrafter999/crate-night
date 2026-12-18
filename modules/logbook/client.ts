@@ -1,9 +1,14 @@
 import { defineClient } from '@flagstone-engine/client';
-import { logbookModule, NoteFound } from './shared.ts';
+import { type LogbookView, LogbookEvent, logbookModule, NoteFound, OpenIntent } from './shared.ts';
 
 const ACTS: Record<number, string> = { 1: 'Act 1: Unclaimed', 2: 'Act 2: False Stencils', 3: 'Act 3: Closing Time' };
 
-/** The logbook's browser part: the note reader (R37). The Logbook panel arrives in M5. */
+/** The notice board on the quay (map-scripts/quay.ts): it opens the Logbook panel. */
+const QUAY = 'crate-night:quay';
+const NOTICE_BOARD = { x: 20, y: 4 };
+const GOLD = '#e8c170';
+
+/** The logbook's browser part: the note reader (R37) and the Logbook panel (R38). */
 export const logbook = defineClient(logbookModule, (ctx) => {
   let note: { number: number | null; act: number | null; text: string } | null = null;
   const reader = ctx.panel({
@@ -35,5 +40,76 @@ export const logbook = defineClient(logbookModule, (ctx) => {
     note = n;
     reader.open();
   });
+
+  // The Logbook panel: the record, sets sold and the notes found, each re-readable in the note reader.
+  let view: LogbookView | null = null;
+  let drawn: LogbookView | null = null;
+  const panel = ctx.panel({
+    id: 'logbook:panel',
+    title: 'Logbook',
+    position: 'center',
+    mount(el) {
+      el.style.cssText = 'min-width:320px;max-width:420px;line-height:1.4';
+      ctx.onFrame(() => {
+        if (view === null || view === drawn) return;
+        drawn = view;
+        el.replaceChildren(...logbookRows(view, (n) => {
+          note = n;
+          reader.open();
+        }));
+      });
+      return undefined;
+    },
+  });
+  ctx.on(LogbookEvent, (v) => {
+    view = v;
+    panel.open();
+  });
+  const open = (): void => void ctx.send(OpenIntent, {});
+  ctx.onTileClick((tile, button) => {
+    if (button !== 'primary' || ctx.map()?.id !== QUAY || tile.x !== NOTICE_BOARD.x || tile.y !== NOTICE_BOARD.y) return false;
+    open();
+    return true;
+  });
+  ctx.bind('KeyL', 'Your logbook', () => (panel.isOpen ? panel.close() : open()));
   return {};
 });
+
+/** The panel's rows for one view. */
+function logbookRows(v: LogbookView, read: (n: { number: number; act: number; text: string }) => void): HTMLElement[] {
+  const r = v.record;
+  const row = (text: string, css = ''): HTMLElement => {
+    const d = document.createElement('div');
+    d.style.cssText = css;
+    d.textContent = text;
+    return d;
+  };
+  const head = (text: string): HTMLElement => row(text, `font-weight:bold;color:${GOLD};margin-top:10px`);
+  const out: HTMLElement[] = [row(`${v.name}'s logbook`, 'font-size:16px;font-weight:bold;margin-bottom:6px')];
+  if (r.matches === 0) out.push(row('New here? Press R for the rules card, or ask Minnow by the board.', `color:${GOLD};margin-bottom:6px`));
+  if (r.title !== null) out.push(row(r.title, 'font-style:italic;color:#cbb;margin-top:-4px;margin-bottom:6px'));
+  out.push(
+    row(`Matches played: ${r.matches}`),
+    row(`Wins: ${r.wins}`),
+    row(`Best night: ${r.matches === 0 ? 'none yet' : `${r.bestNight} coin`}`),
+    row(`Best single lot: ${r.bestLot === null ? 'none yet' : `${r.bestLot >= 0 ? '+' : ''}${r.bestLot} coin`}`),
+    head('Sets sold'),
+  );
+  if (v.sets.length === 0) out.push(row('None yet. Oyelaran buys complete sets in the Sell breaks.', 'color:#aaa'));
+  for (const s of v.sets) out.push(row(`${s.name}${s.times > 1 ? ` x${s.times}` : ''}`));
+  out.push(head(`Crate notes: ${v.notes.length} of 12`));
+  if (v.notes.length === 0) out.push(row('None yet. Some Quiet Crates hold a folded page.', 'color:#aaa'));
+  const list = document.createElement('div');
+  list.style.cssText = 'display:flex;flex-wrap:wrap;gap:4px;margin-top:4px';
+  for (const n of [...v.notes].sort((a, b) => a.number - b.number)) {
+    const b = document.createElement('button');
+    b.textContent = `Note ${n.number}`;
+    b.title = 'Read it again';
+    b.addEventListener('click', () => read(n));
+    list.append(b);
+  }
+  if (v.notes.length > 0) out.push(list);
+  if (r.ledgerRead) out.push(row("The Marigold's ledger: read.", 'margin-top:8px;font-style:italic'));
+  out.push(row('L opens this logbook; R opens the rules card.', 'margin-top:12px;font-size:11px;color:#999'));
+  return out;
+}

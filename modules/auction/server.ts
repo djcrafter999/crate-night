@@ -197,6 +197,11 @@ export const auction = defineServer(auctionModule, (ctx): AuctionApi => {
     }
   };
 
+  // The Logbook panel names the sets a character has sold (R38).
+  if (ctx.has('logbook')) {
+    const sets = ctx.content('set');
+    ctx.use('logbook').nameSets((id) => sets.get(id)?.name ?? id);
+  }
   ctx.intent(InspectIntent, (instance, player, { entity }) => {
     const r = runningIn(instance);
     return r === undefined ? reject('not_in_preview') : r.inspect.lean(r.match, player, entity);
