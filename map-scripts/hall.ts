@@ -108,5 +108,7 @@ export default (b: MapBuilder): string => {
   hall.set(21, 31, DOOR).set(22, 31, DOOR);
 
   hall.place({ id: 'start', type: 'spawn_point', x: 21, y: 24 });
+  // The hall's music loops while players are in it (audio module; M5).
+  hall.props({ properties: { music: 'crate-night:mus_hall' } });
   return 'Built the Customs Hall: stage, rail, 8 booths, dock floor with 4 plinths, pawn counter, collector, the door.';
 };

@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { scenario } from '@flagstone-engine/testkit';
 import { expect, test } from 'vitest';
 import type { EntityId } from '@flagstone-engine/schema';
@@ -18,6 +18,26 @@ test('every M2 and M4 sound in content.md has its JSON and its file', () => {
     const def = JSON.parse(readFileSync(`${game}/content/sounds/${id}.json`, 'utf8')) as { file: string };
     expect(existsSync(`${game}/content/sounds/${def.file}`), def.file).toBe(true);
   }
+});
+
+
+test('M5: every sound, the music and the ambience exist, and CREDITS.md lists every file', () => {
+  const credits = readFileSync(`${game}/CREDITS.md`, 'utf8');
+  const defs = readdirSync(`${game}/content/sounds`).filter((f) => f.endsWith('.json'));
+  expect(defs.map((f) => f.replace('.json', ''))).toEqual(expect.arrayContaining(['mus_hall', 'mus_quay', 'amb_harbour']));
+  for (const f of defs) {
+    const def = JSON.parse(readFileSync(`${game}/content/sounds/${f}`, 'utf8')) as { file: string; channel?: string };
+    expect(existsSync(`${game}/content/sounds/${def.file}`), def.file).toBe(true);
+    expect(credits, def.file).toContain(`sounds/${def.file}`);
+    if (f.startsWith('mus_')) expect(def.channel, f).toBe('music');
+    if (f.startsWith('amb_')) expect(def.channel, f).toBe('ambient');
+  }
+  // Every file in the folder belongs to a sound.
+  const files = readdirSync(`${game}/content/sounds`).filter((f) => !f.endsWith('.json'));
+  expect(files.sort()).toEqual(defs.map((f) => (JSON.parse(readFileSync(`${game}/content/sounds/${f}`, 'utf8')) as { file: string }).file).sort());
+  // The hall and the quay loop their music.
+  for (const [map, music] of [['hall', 'mus_hall'], ['quay', 'mus_quay']])
+    expect(JSON.parse(readFileSync(`${game}/content/maps/${map}/map.json`, 'utf8')).properties?.music, map).toBe(`crate-night:${music}`);
 });
 
 scenario('a knock-down plays the gavel to the match\'s seats only; the Call rings the bell; steps tick and stepping off creaks', async (t) => {

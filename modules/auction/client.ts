@@ -1,4 +1,5 @@
 import { defineClient } from '@flagstone-engine/client';
+import type {} from '@flagstone-engine/audio/client';
 import type {} from '@flagstone-engine/chat/client';
 import { Name } from '@flagstone-engine/sim';
 import {
@@ -73,6 +74,16 @@ export const auction = defineClient(auctionModule, (ctx) => {
 
   // R33: the hall's own chat tab (/h from any tab); auctioneer lines arrive as system lines.
   if (ctx.has('chat')) ctx.use('chat').channel({ channel: 'auction:hall', label: 'Hall', slash: 'h', color: '#f3d9a4' });
+  // The harbour at night (gulls, water, a creaking rope) on the ambient channel, on the quay only (M5).
+  if (ctx.has('audio')) {
+    let onQuay: boolean | null = null;
+    ctx.onFrame(() => {
+      const now = ctx.map()?.id === QUAY;
+      if (now === onQuay) return;
+      onQuay = now;
+      ctx.use('audio').loop('crate-night:harbour', now ? 'crate-night:amb_harbour' : null);
+    });
+  }
 
   // Clicking a figure asks it for a line (a tip from Vole, a word from Penhallow).
   ctx.onEntityClick((id) => {

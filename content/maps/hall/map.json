@@ -13,5 +13,8 @@
       "pass": "ground"
     }
   ],
+  "properties": {
+    "music": "crate-night:mus_hall"
+  },
   "instancePolicy": "perMatch"
 }
