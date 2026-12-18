@@ -15,7 +15,7 @@ const OPEN_TAG = 'door';
 export function doorPart(hall: MapInstance, out: { map: MapId; x: number; y: number; floor: number }): MatchParts {
   const layer = hall.map.meta.layers[0]?.id ?? 'ground';
   const cells = cellsTagged(hall, CLOSED_TAG).map((c) => ({ ...c, closed: hall.tileAt(c.x, c.y, c.floor, layer) }));
-  /** The open door is the tile after the closed one in the hall tileset (tools/make-hall-tiles.py). */
+  /** The open door is the tile after the closed one in the hall tileset (art-scripts/hall.mjs). */
   const open = (closed: number): number => closed + 1;
   let isOpen = false;
 

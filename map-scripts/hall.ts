@@ -11,7 +11,7 @@ import type { MapBuilder } from '@flagstone-engine/schema';
  * again (R4; the map builder has no option for it).
  */
 
-/** Global tile IDs of `crate-night:ts_hall` (index + 1; tools/make-hall-tiles.py). */
+/** Global tile IDs of `crate-night:ts_hall` (index + 1; art-scripts/hall.mjs). */
 const FLOOR = 1;
 const WALL = 2;
 const STAGE = 3;
