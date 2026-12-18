@@ -5,7 +5,7 @@ import type { ServerContext } from '@flagstone-engine/server';
 import { type MapInstance, Name, PlayerControlled } from '@flagstone-engine/sim';
 import type { Lot } from './lots.ts';
 import type { Regular } from './shared.ts';
-import { type auctionModule, ClosingEvent, type MatchView, type Phase, PhaseEvent } from './shared.ts';
+import { type auctionModule, ClosingEvent, type MatchView, type Phase, PhaseEvent, type TwistEffect } from './shared.ts';
 
 type Ctx = ServerContext<typeof auctionModule>;
 
@@ -205,6 +205,19 @@ export class Match {
     this.twistsDrawn.push(this.twist);
   }
 
+  /** What the round's twist does (R35), or null. */
+  twistEffect(): TwistEffect | null {
+    return this.twist === null ? null : (this.ctx.content('twist').get(this.twist)?.effect ?? null);
+  }
+  /** R35, R18: what a lot knocked down at this price costs its winner: the price, plus a tenth rounded up under Customs Duty. */
+  cost(price: number): number {
+    return price + this.duty(price);
+  }
+  /** R35: the Customs Duty on a price (0 in any other round). */
+  duty(price: number): number {
+    return this.twistEffect() === 'customs_duty' ? dutyOn(price) : 0;
+  }
+
   /** Runs every tick of the hall. */
   update(): void {
     if (this.over || !this.begun) return;
@@ -319,6 +332,11 @@ export class Match {
 }
 
 /** R7: the most coin wins; a tie goes to more lots won; still tied, every one of them wins. */
+/** R35: the Customs Duty on a price: a tenth, rounded up. */
+export function dutyOn(price: number): number {
+  return Math.ceil(price / 10);
+}
+
 export function decideWinners<T extends { coin: number; lotsWon: number }>(seats: readonly T[]): T[] {
   if (seats.length === 0) return [];
   const best = Math.max(...seats.map((s) => s.coin));

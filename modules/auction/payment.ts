@@ -19,7 +19,8 @@ export function paymentPart(ctx: Ctx, hall: MapInstance, boothOf: (seat: Seat) =
       const winner = m.result?.winner;
       const lot = m.currentLot();
       if ((phase !== 'reveal' && phase !== 'last_reveal') || winner == null || m.result === null || lot === undefined) return;
-      inventory.addCurrency(winner.entity, -m.result.price);
+      // R35: plus the Customs Duty in that twist.
+      inventory.addCurrency(winner.entity, -m.cost(m.result.price));
       winner.lotsWon += 1;
       const booth = boothOf(winner);
       for (const [item, n] of lot.contents) {

@@ -3,7 +3,7 @@ import type { ServerContext } from '@flagstone-engine/server';
 import { type MapInstance, Name, Position, Sprite, Unsaved } from '@flagstone-engine/sim';
 import { drawRound, hintsOf, type Lot, rollContents, rollQuiet } from './lots.ts';
 import type { MatchParts } from './match.ts';
-import { type auctionModule, CrateTag, LotsEvent } from './shared.ts';
+import { type auctionModule, CrateTag, LotsEvent, type TwistEffect } from './shared.ts';
 
 type Ctx = ServerContext<typeof auctionModule>;
 
@@ -30,6 +30,16 @@ export function lotsPart(ctx: Ctx, hall: MapInstance): MatchParts & { crateOf(lo
     crates.clear();
   };
 
+  /** R35: a Damp Hold round hides every smell; an Open Lid round names one item drawn from each lot's contents. */
+  const twisted = (lot: Lot, effect: TwistEffect | null): Lot => {
+    if (effect === 'damp_hold') return { ...lot, hints: { ...lot.hints, smell: 'damp' } };
+    if (effect === 'open_lid') {
+      const items = [...lot.contents.keys()];
+      const item = items[ctx.world.rng.int(0, items.length - 1)];
+      if (item !== undefined) return { ...lot, hints: { ...lot.hints, peek: inventory.item(item)?.name ?? item } };
+    }
+    return lot;
+  };
   const roll = (round: number): Lot[] => {
     const draw = draws.get('crate-night:lot_draw') ?? [...draws.values()][0];
     if (draw === undefined) throw new Error('No lot_draw content (content/lot_draw/lot_draw.json).');
@@ -74,7 +84,7 @@ export function lotsPart(ctx: Ctx, hall: MapInstance): MatchParts & { crateOf(lo
       }
       if (phase === 'preview') {
         clear();
-        m.lots = roll(m.round);
+        m.lots = roll(m.round).map((lot) => twisted(lot, m.twistEffect()));
         for (const lot of m.lots) place(lot, plinths[lot.hints.lot - 1]?.entity, `Lot ${lot.hints.lot}: ${lot.hints.stencil}`);
         const to = m.audience();
         if (to.length > 0) ctx.notify(LotsEvent, { round: m.round, lots: m.lots.map((l) => l.hints) }, to);
