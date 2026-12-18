@@ -410,7 +410,7 @@ nights). Settings are in `docs/engine-notes.md`.
 - **Collector's panel** (M4): the four sets, which items the player
   holds, and a Sell Set button.
 - **Engine panels:** the bag (I) for checking cargo; the shop window
-  for the pawnbroker; chat; the Sound window (O).
+  for the pawnbroker; chat, with the Hall tab (`/h`); the Sound window (O).
 - **Commands:** `/leave`, `/logbook`, `/title <name>`, `/rules`.
 
 ## Out of scope

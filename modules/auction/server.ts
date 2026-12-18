@@ -2,7 +2,7 @@ import type {} from '@flagstone-engine/chat/shared';
 import type {} from '@flagstone-engine/inventory/shared';
 import type { EntityId, MapId } from '@flagstone-engine/schema';
 import { defineServer } from '@flagstone-engine/server';
-import { defineSystem } from '@flagstone-engine/sim';
+import { defineSystem, PlayerControlled } from '@flagstone-engine/sim';
 import { boothsPart } from './booths.ts';
 import { clockPart } from './clock.ts';
 import { countersPart } from './counters.ts';
@@ -67,6 +67,12 @@ export const auction = defineServer(auctionModule, (ctx): AuctionApi => {
   });
   // Harrow, in the gallery, has only his Last Lot lines to give (his parting line waits for the ending, M5).
   figs.voice('fig_harrow', (figure, player, set) => figs.nextLine(figure, player, set, 'lastlot') ?? { reject: 'nothing_to_say' });
+  // R33: the hall channel reaches the players in the sender's hall copy, and only from inside one.
+  chat.channel({
+    id: 'auction:hall',
+    label: 'Hall',
+    audience: (instance) => (instance.mapId === HALL ? instance.entities.with(PlayerControlled) : { reject: 'not_in_hall' }),
+  });
   const table = signingTable(ctx, hall, { busy: () => match !== null, start: startMatch });
 
   ctx.system(
