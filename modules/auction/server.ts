@@ -14,6 +14,7 @@ import { Match } from './match.ts';
 import { paymentPart } from './payment.ts';
 import { names, revealPart } from './reveal.ts';
 import { type AuctionApi, auctionModule } from './shared.ts';
+import { sealedPart } from './sealed.ts';
 import { signingTable } from './table.ts';
 
 const HALL = 'crate-night:hall' as MapId;
@@ -40,10 +41,11 @@ export const auction = defineServer(auctionModule, (ctx): AuctionApi => {
   const booths = boothsPart(hall);
   const clock = clockPart(ctx, hall, booths.onPad);
   const payment = paymentPart(ctx, hall, booths.boothOf);
-  const reveal = revealPart(ctx, chat);
+  const sealed = sealedPart(ctx, hall, () => match);
+  const reveal = revealPart(ctx, chat, sealed.bids);
   const inspect = inspectPart(ctx, hall, () => match);
   const startMatch = (players: EntityId[]): void => {
-    match = new Match(ctx, hall, players, [lots, inspect, booths, clock, payment, reveal, counters, {
+    match = new Match(ctx, hall, players, [lots, inspect, booths, clock, sealed, payment, reveal, counters, {
       closed: (m, winners) => {
         const list = names(winners.map((w) => w.name));
         chat.system(`Closing time! ${list} ${winners.length > 1 ? 'share' : 'takes'} the night with ${m.coin(winners[0]!)} coin.`, m.audience());

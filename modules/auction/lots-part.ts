@@ -77,7 +77,7 @@ export function lotsPart(ctx: Ctx, hall: MapInstance): MatchParts & { crateOf(lo
         if (to.length > 0) ctx.notify(LotsEvent, { round: m.round, lots: m.lots.map((l) => l.hints) }, to);
       }
       if (phase === 'last_call') clear();
-      if (phase === 'call') {
+      if (phase === 'call' || phase === 'sealed_bid') {
         const id = crates.get(m.lot);
         if (id !== undefined && hall.entities.exists(id)) hall.entities.destroy(id);
         crates.delete(m.lot);

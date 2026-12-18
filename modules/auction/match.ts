@@ -27,6 +27,8 @@ export interface MatchParts {
   callEnded?(m: Match): boolean;
   /** One tick of the Clock: true once the lot is knocked down. */
   clockTick?(m: Match): boolean;
+  /** The sealed bid's time is up: set `m.result` (R29). */
+  sealedEnded?(m: Match): void;
   /** Whether this match ends with the Last Lot (R28): its part has a Quiet Crate. */
   hasLastLot?(): boolean;
   /** Closing: the match's results are final. */
@@ -157,6 +159,17 @@ export class Match {
         }
         break;
       case 'last_preview':
+        // R29: the Quiet Crate is the one lot of the Last Lot.
+        this.lot = 1;
+        this.result = null;
+        this.enter('sealed_bid', config.sealedBidMs);
+        break;
+      case 'sealed_bid':
+        for (const p of this.parts) p.sealedEnded?.(this);
+        this.enter('last_reveal', config.lastRevealMs);
+        break;
+      case 'last_reveal':
+        this.lot = 0;
         this.enter('last_call', config.lastCallMs);
         break;
       case 'last_call':

@@ -39,7 +39,7 @@ scenario('R6: with no bidding the phases follow the full order with its timings,
     for (let lot = 1; lot <= 4; lot++) expected.push(['call', round, lot, 3], ['reveal', round, lot, 5]);
     if (round < 5) expected.push(['sell_break', round, 0, 40]);
   }
-  expected.push(['last_preview', 6, 0, 20], ['last_call', 6, 0, 40], ['closing', 6, 0, 15]);
+  expected.push(['last_preview', 6, 0, 20], ['sealed_bid', 6, 1, 15], ['last_reveal', 6, 1, 8], ['last_call', 6, 0, 40], ['closing', 6, 0, 15]);
   expect(phases.map((p) => [p.phase, p.round, p.lot])).toEqual(expected.map(([p, r, l]) => [p, r, l]));
   for (const [i, p] of phases.entries()) {
     const seconds = expected[i]![3];

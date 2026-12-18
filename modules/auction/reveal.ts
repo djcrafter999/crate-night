@@ -36,7 +36,11 @@ export function fill(line: string, values: Readonly<Record<string, string | numb
  * The auctioneer (R22 to R24): Vole's banter on the match's cues, the
  * Reveal of every lot to every seat, and the standings whenever they change.
  */
-export function revealPart(ctx: Ctx, chat: ChatApi): MatchParts & { say(m: Match, cue: string, values?: Record<string, string | number>): string | undefined } {
+export function revealPart(
+  ctx: Ctx,
+  chat: ChatApi,
+  sealedBids: () => ReadonlyMap<EntityId, number> = () => new Map(),
+): MatchParts & { say(m: Match, cue: string, values?: Record<string, string | number>): string | undefined } {
   const inventory = ctx.use('inventory');
   const banter = ctx.content('banter');
   const byCue = new Map<string, string[]>();
@@ -93,8 +97,16 @@ export function revealPart(ctx: Ctx, chat: ChatApi): MatchParts & { say(m: Match
               opening: lot.hints.opening,
             });
           break;
-        case 'reveal': {
+        case 'reveal':
+        case 'last_reveal': {
           if (lot === undefined || m.result === null) break;
+          const last = phase === 'last_reveal';
+          // R29: the Last Lot's Reveal shows every seat's bid, highest first.
+          const bids = last
+            ? [...sealedBids()]
+                .map(([e, amount]) => ({ name: m.seatOf(e)?.name ?? `#${e}`, amount }))
+                .sort((a, b) => b.amount - a.amount || a.name.localeCompare(b.name))
+            : undefined;
           const value = valueOf(inventory, lot.contents);
           const winner = m.result.winner;
           const profit = winner === null ? null : value - m.result.price;
@@ -120,16 +132,20 @@ export function revealPart(ctx: Ctx, chat: ChatApi): MatchParts & { say(m: Match
                 profit: profit ?? 0,
                 winner: winner?.name ?? null,
                 band,
+                ...(bids === undefined ? {} : { bids }),
               },
               to,
             );
           // R22: a system line names the winner and the price.
+          const what = last ? 'The Quiet Crate' : `Lot ${m.lot}`;
           chat.system(
             winner === null
-              ? `Lot ${m.lot} is passed in. It held ${value} coin of cargo.`
-              : `Lot ${m.lot} is knocked down to ${winner.name} for ${m.result.price} coin. Value ${value}, profit ${profit! >= 0 ? '+' : ''}${profit}.`,
+              ? `${what} is passed in. It held ${value} coin of cargo.`
+              : `${what} is knocked down to ${winner.name} for ${m.result.price} coin. Value ${value}, profit ${profit! >= 0 ? '+' : ''}${profit}.`,
             seatsOf(m),
           );
+          if (bids !== undefined)
+            chat.system(bids.length === 0 ? 'Sealed bids: none.' : `Sealed bids: ${bids.map((b) => `${b.name} ${b.amount}`).join(', ')}.`, seatsOf(m));
           // R23: Vole's line from the band.
           say(m, band, {
             winner: winner?.name ?? '',
