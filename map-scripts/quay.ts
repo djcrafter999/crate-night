@@ -29,6 +29,8 @@ const EDGE = 14;
 export const TABLE_A_X = 8;
 export const TABLE_B_X = 24;
 export const PAD_Y = 8;
+/** The notice board: clicking it opens the rules card. */
+export const NOTICE_BOARD = { x: 20, y: 4 } as const;
 
 export default (b: MapBuilder): string => {
   const quay = b.newMap('quay', {
@@ -44,8 +46,15 @@ export default (b: MapBuilder): string => {
   quay.set(19, 1, DOORS).set(20, 1, DOORS).set(19, 2, DOORS).set(20, 2, DOORS);
   for (const x of [2, 8, 14, 26, 32, 38]) quay.set(x, 3, LAMP);
 
-  // The notice board, with Minnow beside it (M3, #28).
-  quay.set(20, 4, BOARD);
+  // The notice board (click: the rules card), with Minnow beside it.
+  quay.set(NOTICE_BOARD.x, NOTICE_BOARD.y, BOARD);
+  quay.place({
+    id: 'fig_minnow',
+    type: 'figure',
+    x: 18,
+    y: 5,
+    props: { name: 'Minnow', sprite: 'crate-night:spr_figures', animation: 'minnow', lines: 'crate-night:lines_minnow' },
+  });
 
   // Two signing tables of eight pads, the table itself behind them.
   for (const [x0, pad] of [

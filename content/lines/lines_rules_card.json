@@ -1,0 +1,10 @@
+{
+  "inOrder": true,
+  "lines": [
+    { "cue": "sign", "text": "Sign: stand on a signing pad. Four to eight players start a night, and every seat gets 300 coin." },
+    { "cue": "read", "text": "Read: every crate shows its exact weight, its strongest smell and its port. In the Preview, lean in once to count what is inside." },
+    { "cue": "bid", "text": "Bid: when a lot is called, stand on your booth's pad. The price climbs; step back and you are out. The last one on wins it." },
+    { "cue": "sell", "text": "Sell: between rounds and at Last Call, Penhallow's counter pays full value for your haul." },
+    { "cue": "win", "text": "Win: the Quiet Crate goes for one sealed bid each. Most coin at closing time wins the night." }
+  ]
+}

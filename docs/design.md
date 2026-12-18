@@ -81,6 +81,22 @@ when" in `docs/backlog.md`. Times are in server time (20 ticks a
 second); "seeded RNG" is the world's seeded random source, never
 anything else.
 
+### Rules card
+
+The notice board on the quay opens the rules card (also the R key); Minnow
+beside it says the same rules as five tips, in order. The card's lines
+(`content/lines/lines_rules_card.json`; a test keeps them equal):
+
+> Sign: stand on a signing pad. Four to eight players start a night, and every seat gets 300 coin.
+>
+> Read: every crate shows its exact weight, its strongest smell and its port. In the Preview, lean in once to count what is inside.
+>
+> Bid: when a lot is called, stand on your booth's pad. The price climbs; step back and you are out. The last one on wins it.
+>
+> Sell: between rounds and at Last Call, Penhallow's counter pays full value for your haul.
+>
+> Win: the Quiet Crate goes for one sealed bid each. Most coin at closing time wins the night.
+
 ### Seating and matches
 
 - **R1. Signing.** A player signs for the next match by standing on a
@@ -413,7 +429,10 @@ nights). Settings are in `docs/engine-notes.md`.
   holds, and a Sell Set button.
 - **Engine panels:** the bag (I) for checking cargo; the shop window
   for the pawnbroker; chat, with the Hall tab (`/h`); the Sound window (O).
-- **Commands:** `/leave`, `/logbook`, `/title <name>`, `/rules`.
+- **Commands:** `/leave`, `/logbook`, `/title <name>`, `/rules`. Engine
+  1.2.0 only lets a module add commands with its prefix, so until #98 is
+  fixed they are `/auction-leave` and so on, and each has a button or
+  key as well: the rules card opens from the notice board or R.
 
 ## Out of scope
 
