@@ -37,7 +37,9 @@ const validate = (dir: string): { status: number | null; report: Report } => {
 
 test('validate accepts an example of each auction content type', () => {
   const r = validate(gameCopy(examples));
-  expect(r.report.problems).toEqual([]);
+  expect(r.report.errors).toBe(0);
+  // The hall's booths, stage and keepers' nooks are reached only by the module's transfers (TW1053 warnings).
+  expect(r.report.problems.filter((p) => p.code !== 'TW1053')).toEqual([]);
   expect(r.status).toBe(0);
 }, 60_000);
 

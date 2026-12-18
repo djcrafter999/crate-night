@@ -1,25 +1,76 @@
 import type { MapBuilder } from '@flagstone-engine/schema';
 
 /**
- * Builds the Customs Hall (`crate-night:hall`, docs/content.md, Hall layout).
+ * Builds the Customs Hall (`crate-night:hall`) from docs/content.md, Hall
+ * layout. x runs east from the west wall, y south from the north wall.
  *
  * The files in content/maps/hall/ are this script's output. To change the
  * map, edit this script, delete content/maps/hall/ and run:
  *   npx flagstone map script map-scripts/hall.ts
  */
 
-/** Global tile IDs of the placeholder tileset. */
-const FLOOR = 4;
-const WALL = 5;
+/** Global tile IDs of `crate-night:ts_hall` (index + 1; tools/make-hall-tiles.py). */
+const FLOOR = 1;
+const WALL = 2;
+const STAGE = 3;
+const RAIL = 4;
+const PAD = 5;
+const BACK = 6;
+const PLINTH = 7;
+const COUNTER = 8;
+const TABLE = 9;
+const PAWN = 10;
+const COLLECTOR = 11;
+const SIGN = 12;
+const DOOR = 13;
+
+/** Booth n (1 to 8, west to east) has its pad at (x, 9), its back at (x, 10) and its exit at (x, 12). */
+export const BOOTH_X = [14, 16, 18, 20, 22, 24, 26, 28] as const;
+/** Plinths of lots 1 to 4 on the dock floor. */
+export const PLINTHS = [
+  [12, 18],
+  [18, 18],
+  [25, 18],
+  [31, 18],
+] as const;
 
 export default (b: MapBuilder): string => {
   const hall = b.newMap('hall', {
     width: 44,
     height: 32,
-    tilesets: ['crate-night:placeholder'],
+    tilesets: ['crate-night:ts_hall'],
     layers: [{ id: 'ground', pass: 'ground' }],
   });
   hall.fill(FLOOR).rect(0, 0, 44, 32, WALL, { outline: true });
+
+  // Stage (x 14-29, y 2-6), closed off by walls at x 13 and 30 and the rail in front.
+  hall.rect(14, 1, 16, 7, STAGE);
+  hall.rect(13, 1, 1, 7, WALL).rect(30, 1, 1, 7, WALL);
+  hall.place({ id: 'lot_stand', type: 'stage_crate', x: 21, y: 5 });
+
+  // The rail (y 8) and the eight booths behind it (y 9-10), back wall on y 11.
+  hall.rect(13, 8, 18, 1, RAIL);
+  hall.rect(13, 9, 17, 2, WALL).rect(13, 11, 17, 1, WALL);
+  for (const x of BOOTH_X) hall.set(x, 9, PAD).set(x, 10, BACK);
+
+  // Dock floor with the four plinths.
+  PLINTHS.forEach(([x, y], i) => {
+    hall.set(x, y, PLINTH);
+    hall.place({ id: `plinth_${i + 1}`, type: 'plinth_crate', x, y, props: { lot: i + 1 } });
+  });
+
+  // Pawn counter (x 40, y 16-20) with Penhallow's nook behind it, pawn tiles in front (x 39).
+  hall.rect(40, 15, 3, 1, WALL).rect(40, 21, 3, 1, WALL);
+  hall.rect(40, 16, 1, 5, COUNTER).rect(39, 16, 1, 5, PAWN);
+  // Collector's table (x 3, y 16-20) with Oyelaran's nook, collector tiles in front (x 4).
+  hall.rect(1, 15, 3, 1, WALL).rect(1, 21, 3, 1, WALL);
+  hall.rect(3, 16, 1, 5, TABLE).rect(4, 16, 1, 5, COLLECTOR);
+
+  // Signing table (M1 and M2): eight pads at x 18-25, y 27.
+  hall.rect(18, 27, 8, 1, SIGN);
+  // The door to the quay (closed until M3).
+  hall.set(21, 31, DOOR).set(22, 31, DOOR);
+
   hall.place({ id: 'start', type: 'spawn_point', x: 21, y: 24 });
-  return 'Built the Customs Hall shell.';
+  return 'Built the Customs Hall: stage, rail, 8 booths, dock floor with 4 plinths, pawn counter, collector, signing table.';
 };

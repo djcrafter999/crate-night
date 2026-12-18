@@ -1,0 +1,48 @@
+import { scenario } from '@flagstone-engine/testkit';
+import { expect } from 'vitest';
+import { BOOTH_X, PLINTHS } from '../map-scripts/hall.ts';
+import { tagsAt } from '../modules/auction/tiles.ts';
+import { game } from './support/game-copy.ts';
+
+scenario('the hall has its areas where content.md puts them', async (t) => {
+  const world = await t.startGame(game);
+  const hall = world.instance('crate-night:hall');
+  if (hall === undefined) throw new Error('no hall');
+  const tags = (x: number, y: number): readonly string[] => tagsAt(hall, x, y);
+  const blocked = (x: number, y: number): boolean => !hall.isFree(x, y, 0);
+  expect(hall.map.meta.width).toBe(44);
+  expect(hall.map.meta.height).toBe(32);
+  for (let x = 13; x <= 30; x++) expect(blocked(x, 8), `rail at ${x}`).toBe(true);
+  for (const x of BOOTH_X) {
+    expect(tags(x, 9)).toContain('pad');
+    expect(tags(x, 10)).toContain('booth_back');
+    expect(blocked(x - 1, 9) && blocked(x + 1, 9) && blocked(x, 11)).toBe(true);
+    expect(blocked(x, 12)).toBe(false);
+  }
+  for (const [x, y] of PLINTHS) expect(blocked(x, y)).toBe(true);
+  for (let y = 16; y <= 20; y++) {
+    expect(tags(39, y)).toContain('pawn');
+    expect(blocked(40, y)).toBe(true);
+    expect(tags(4, y)).toContain('collector');
+    expect(blocked(3, y)).toBe(true);
+  }
+  for (let x = 18; x <= 25; x++) expect(tags(x, 27)).toContain('sign');
+});
+
+scenario('a bot on the hall floor cannot walk into a booth or across the rail', async (t) => {
+  const world = await t.startGame(game);
+  const alice = await world.bot('alice');
+  for (const x of [BOOTH_X[0], BOOTH_X[3], BOOTH_X[7]]) {
+    expect((await alice.moveTo(x, 9)).ok, `pad of booth at x ${x}`).toBe(false);
+    expect((await alice.moveTo(x, 10)).ok, `back of booth at x ${x}`).toBe(false);
+  }
+  // The stage and the lot stand are behind the rail.
+  expect((await alice.moveTo(21, 6)).ok).toBe(false);
+  expect((await alice.moveTo(21, 5)).ok).toBe(false);
+  // Standing right below the rail's ends does not help either.
+  expect(await alice.moveTo(30, 9)).toEqual({ ok: true });
+  await alice.step('north');
+  await world.advance({ ms: 400 });
+  expect(alice.self().y).toBe(9);
+  expect((await alice.moveTo(29, 7)).ok).toBe(false);
+});

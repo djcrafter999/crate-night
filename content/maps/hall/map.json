@@ -2,7 +2,7 @@
   "width": 44,
   "height": 32,
   "floors": [0],
-  "tilesets": ["crate-night:placeholder"],
+  "tilesets": ["crate-night:ts_hall"],
   "layers": [
     {
       "id": "ground",
