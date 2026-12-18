@@ -1,0 +1,9 @@
+{
+  "cue": "passed",
+  "lines": [
+    "No takers? Passed in! And look what you missed: {value} worth of cargo.",
+    "Not a single brave soul. Lot passed in. It held {value} worth, for the record.",
+    "Passed in! Cowards, the lot of you. Let's see what you were too scared to buy.",
+    "Nobody? Very well. Into the Crown's warehouse it goes. Worth {value}, as it happens."
+  ]
+}

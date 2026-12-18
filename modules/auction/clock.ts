@@ -33,6 +33,7 @@ export function clockPart(
   let crate: EntityId | null = null;
 
   const send = (m: Match): void => {
+    m.inLot = inLot.map((s) => s.entity);
     const to = m.audience();
     if (to.length === 0) return;
     ctx.notify(
@@ -97,6 +98,10 @@ export function clockPart(
         inLot = [];
         out = [];
         nextAt = null;
+      }
+      if (phase === 'reveal' && crate !== null && hall.entities.exists(crate)) {
+        const sprite = hall.entities.get(crate, Sprite);
+        if (sprite !== undefined) hall.entities.set(crate, Sprite, { ...sprite, animation: 'crack' });
       }
       if (phase === 'sell_break' || phase === 'last_call') removeCrate();
     },

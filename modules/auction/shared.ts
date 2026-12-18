@@ -218,6 +218,47 @@ export const ClockEvent = defineEvent({
   broadcast: false,
 });
 
+export const BANDS = ['jackpot', 'good', 'wash', 'loss', 'disaster', 'passed'] as const;
+export type Band = (typeof BANDS)[number];
+
+/** A lot cracked open on the stage (R22, R23): its contents, value, price and profit, for every seat. */
+export const RevealEvent = defineEvent({
+  name: 'auction:reveal',
+  schema: z.strictObject({
+    round: z.number().int(),
+    lot: z.number().int(),
+    stencil: z.string(),
+    size: z.string(),
+    contents: z.array(z.strictObject({ item: z.string(), name: z.string(), count: z.number().int(), value: z.number().int() })),
+    value: z.number().int(),
+    /** The price paid (the opening price when passed in). */
+    price: z.number().int(),
+    /** Value minus price (0 when passed in). */
+    profit: z.number().int(),
+    winner: z.string().nullable(),
+    band: z.enum(BANDS),
+  }),
+  broadcast: false,
+});
+
+/** Every seat's coin and lots won (R24), sent whenever they change. */
+export const StandingsEvent = defineEvent({
+  name: 'auction:standings',
+  schema: z.strictObject({
+    seats: z.array(
+      z.strictObject({
+        name: z.string(),
+        booth: z.number().int(),
+        coin: z.number().int(),
+        lots: z.number().int(),
+        /** In the current lot (null outside Clock). */
+        inLot: z.boolean().nullable(),
+      }),
+    ),
+  }),
+  broadcast: false,
+});
+
 export const auctionModule = defineModule({
   id: 'auction',
   version: '0.1.0',
@@ -234,7 +275,7 @@ export const auctionModule = defineModule({
   entityTypes: { figure: FigureProps, plinth_crate: PlinthCrateProps, stage_crate: StageCrateProps },
   components: { FigureTag, CrateTag },
   intents: { TalkIntent },
-  events: { TableEvent, PhaseEvent, ClosingEvent, LotsEvent, ClockEvent },
+  events: { TableEvent, PhaseEvent, ClosingEvent, LotsEvent, ClockEvent, RevealEvent, StandingsEvent },
 });
 
 /** What other modules and scripts get from ctx.use('auction'). */

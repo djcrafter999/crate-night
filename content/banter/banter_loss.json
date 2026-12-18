@@ -1,0 +1,11 @@
+{
+  "cue": "loss",
+  "lines": [
+    "Oh dear. {winner} pays {price} for {value} worth of cargo. That will sting.",
+    "{winner} loses {loss} on that one. Chin up! There are more crates.",
+    "Ah, {winner}. The card said one thing and your heart said another.",
+    "Minus {loss} for {winner}. The Crown thanks you for your generosity.",
+    "{winner} has overpaid, ladies and gentlemen. A moment's silence. Done. Next lot!",
+    "Not your finest hour, {winner}. {price} for that lot? Oh dear, oh dear."
+  ]
+}

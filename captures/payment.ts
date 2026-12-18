@@ -5,7 +5,7 @@ export const payment = capture(async (c) => {
   const bots = await Promise.all(['ann', 'bram', 'cole'].map((n) => c.bot(n)));
   await Promise.all(bots.map((b, i) => b.moveTo(18 + i, 27)));
   await c.player.walkTo(22, 27);
-  const phase = async () => (await c.player.panel('auction:phase')) ?? '';
+  const phase = async () => (await c.player.panel('auction:clock')) ?? '';
   await c.waitFor(async () => (await phase()).includes('Call'), { timeoutMs: 80_000, message: 'the first Call' });
   await c.wait(300);
   await c.player.press('KeyW');

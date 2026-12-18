@@ -1,0 +1,153 @@
+import type { ChatApi } from '@flagstone-engine/chat/shared';
+import type { EntityId } from '@flagstone-engine/schema';
+import type { ServerContext } from '@flagstone-engine/server';
+import { valueOf } from './lots.ts';
+import type { Match, MatchParts } from './match.ts';
+import { type auctionModule, type Band, RevealEvent, StandingsEvent } from './shared.ts';
+
+type Ctx = ServerContext<typeof auctionModule>;
+
+/** R23: the band a profit falls in. */
+export function bandOf(profit: number | null): Band {
+  if (profit === null) return 'passed';
+  if (profit >= 100) return 'jackpot';
+  if (profit >= 10) return 'good';
+  if (profit >= -9) return 'wash';
+  if (profit >= -59) return 'loss';
+  return 'disaster';
+}
+
+/** Fills `{name}` placeholders; `{Name}` gives the value with a capital first letter. */
+export function fill(line: string, values: Readonly<Record<string, string | number>>): string {
+  return line.replace(/\{(\w+)\}/g, (all, key: string) => {
+    const v = values[key] ?? values[key.toLowerCase()];
+    if (v === undefined) return all;
+    const text = String(v);
+    return key[0] === key[0]?.toUpperCase() ? text.charAt(0).toUpperCase() + text.slice(1) : text;
+  });
+}
+
+/**
+ * The auctioneer (R22 to R24): Vole's banter on the match's cues, the
+ * Reveal of every lot to every seat, and the standings whenever they change.
+ */
+export function revealPart(ctx: Ctx, chat: ChatApi): MatchParts & { say(m: Match, cue: string, values?: Record<string, string | number>): string | undefined } {
+  const inventory = ctx.use('inventory');
+  const banter = ctx.content('banter');
+  const byCue = new Map<string, string[]>();
+  for (const b of banter.values()) byCue.set(b.cue, [...(byCue.get(b.cue) ?? []), ...b.lines]);
+  let lastStandings = '';
+
+  /** One line of a cue, drawn with the seeded RNG, as a system line to the match's seats. */
+  const say = (m: Match, cue: string, values: Record<string, string | number> = {}): string | undefined => {
+    const lines = byCue.get(cue);
+    if (lines === undefined || lines.length === 0) return undefined;
+    const line = `Vole: ${fill(lines[ctx.world.rng.int(0, lines.length - 1)]!, values)}`;
+    chat.system(line, seatsOf(m));
+    return line;
+  };
+  const seatsOf = (m: Match): EntityId[] => m.seats.map((s) => s.entity).filter((e) => m.instance.entities.exists(e));
+
+  const standings = (m: Match, force = false): void => {
+    const inLot = m.phase === 'clock' ? m.inLot : null;
+    const seats = m.seats.map((s) => ({
+      name: s.name,
+      booth: s.booth,
+      coin: m.coin(s),
+      lots: s.lotsWon,
+      inLot: inLot === null ? null : inLot.includes(s.entity),
+    }));
+    const key = JSON.stringify(seats);
+    if (!force && key === lastStandings) return;
+    lastStandings = key;
+    const to = m.audience();
+    if (to.length > 0) ctx.notify(StandingsEvent, { seats }, to);
+  };
+
+  return {
+    say,
+    tick: (m) => standings(m),
+    entered(m, phase) {
+      const lot = m.currentLot();
+      switch (phase) {
+        case 'gathering':
+          standings(m, true);
+          say(m, 'open');
+          break;
+        case 'preview':
+          say(m, 'preview', { round: m.round });
+          break;
+        case 'call':
+          if (lot !== undefined)
+            say(m, 'call', {
+              lot: m.lot,
+              size: lot.hints.size,
+              stencil: lot.hints.stencil === 'no stencil' ? 'no stencil' : `${lot.hints.stencil} stencil`,
+              weight: lot.hints.weight,
+              smell: lot.hints.smell === 'none' ? 'nothing' : lot.hints.smell,
+              opening: lot.hints.opening,
+            });
+          break;
+        case 'reveal': {
+          if (lot === undefined || m.result === null) break;
+          const value = valueOf(inventory, lot.contents);
+          const winner = m.result.winner;
+          const profit = winner === null ? null : value - m.result.price;
+          const band = bandOf(profit);
+          const contents = [...lot.contents].map(([item, count]) => ({
+            item,
+            name: inventory.item(item)?.name ?? item,
+            count,
+            value: (inventory.item(item)?.value ?? 0) * count,
+          }));
+          const to = m.audience();
+          if (to.length > 0)
+            ctx.notify(
+              RevealEvent,
+              {
+                round: m.round,
+                lot: m.lot,
+                stencil: lot.hints.stencil,
+                size: lot.hints.size,
+                contents,
+                value,
+                price: m.result.price,
+                profit: profit ?? 0,
+                winner: winner?.name ?? null,
+                band,
+              },
+              to,
+            );
+          // R22: a system line names the winner and the price.
+          chat.system(
+            winner === null
+              ? `Lot ${m.lot} is passed in. It held ${value} coin of cargo.`
+              : `Lot ${m.lot} is knocked down to ${winner.name} for ${m.result.price} coin. Value ${value}, profit ${profit! >= 0 ? '+' : ''}${profit}.`,
+            seatsOf(m),
+          );
+          // R23: Vole's line from the band.
+          say(m, band, {
+            winner: winner?.name ?? '',
+            price: m.result.price,
+            value,
+            profit: profit ?? 0,
+            loss: profit === null ? 0 : -profit,
+          });
+          standings(m, true);
+          break;
+        }
+        case 'sell_break':
+          say(m, 'sell_break');
+          break;
+        case 'last_call':
+          say(m, 'last_call');
+          break;
+      }
+    },
+    closed(m, winners) {
+      const w = winners[0];
+      if (w !== undefined) say(m, 'closing', { winner: winners.map((x) => x.name).join(' and '), coin: m.coin(w) });
+      standings(m, true);
+    },
+  };
+}

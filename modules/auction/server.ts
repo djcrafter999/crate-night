@@ -9,6 +9,7 @@ import { figures } from './figures.ts';
 import { lotsPart } from './lots-part.ts';
 import { Match } from './match.ts';
 import { paymentPart } from './payment.ts';
+import { revealPart } from './reveal.ts';
 import { type AuctionApi, auctionModule } from './shared.ts';
 import { signingTable } from './table.ts';
 
@@ -20,7 +21,7 @@ const GATHERING = { x: 21, y: 24 };
 export const auction = defineServer(auctionModule, (ctx): AuctionApi => {
   const { world } = ctx;
   const chat = ctx.use('chat');
-  figures(ctx, chat);
+  const figs = figures(ctx, chat);
 
   const hall = world.instance(HALL);
   if (hall === undefined) throw new Error(`The auction module needs the map ${HALL}.`);
@@ -30,8 +31,9 @@ export const auction = defineServer(auctionModule, (ctx): AuctionApi => {
   const booths = boothsPart(hall);
   const clock = clockPart(ctx, hall, booths.onPad);
   const payment = paymentPart(ctx, hall, booths.boothOf);
+  const reveal = revealPart(ctx, chat);
   const startMatch = (players: EntityId[]): void => {
-    match = new Match(ctx, hall, players, [lots, booths, clock, payment, {
+    match = new Match(ctx, hall, players, [lots, booths, clock, payment, reveal, {
       closed: (m, winners) => {
         const names = winners.map((w) => w.name).join(' and ');
         chat.system(`Closing time! ${names} ${winners.length > 1 ? 'share' : 'takes'} the night with ${m.coin(winners[0]!)} coin.`, m.audience());
@@ -43,6 +45,11 @@ export const auction = defineServer(auctionModule, (ctx): AuctionApi => {
       },
     }]);
   };
+  // Vole gives tips between lots, never while one is called or on the clock.
+  figs.voice('fig_vole', (figure, player, set) => {
+    if (match !== null && (match.phase === 'call' || match.phase === 'clock')) return { reject: 'vole_is_busy' };
+    return figs.nextLine(figure, player, set) ?? { reject: 'nothing_to_say' };
+  });
   const table = signingTable(ctx, hall, { busy: () => match !== null, start: startMatch });
 
   ctx.system(

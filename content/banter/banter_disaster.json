@@ -1,0 +1,11 @@
+{
+  "cue": "disaster",
+  "lines": [
+    "{price} coin for... that. {winner}, I am so sorry. Truly. Ha!",
+    "A disaster! {winner} pays {price} for {value} worth of cargo. The hall will remember this.",
+    "{winner} has bought the most expensive rubbish in Brackwater. Minus {loss}!",
+    "Somebody fetch {winner} a chair. Minus {loss}. Oh, that is grim.",
+    "Ladies and gentlemen, {winner} has paid {price} for {value} worth of cargo. Let that be a lesson to us all.",
+    "And the crate cracks open to reveal... regret. {winner}, minus {loss}."
+  ]
+}

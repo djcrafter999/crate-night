@@ -1,0 +1,11 @@
+{
+  "cue": "jackpot",
+  "lines": [
+    "Oh, my word! {winner} pays {price} for {value} coin of cargo! Somebody check their sleeves!",
+    "A fortune! {winner} has robbed the Crown in broad daylight: {profit} coin of profit!",
+    "{winner}, you magnificent creature. {price} for all that? I shall weep into my ledger.",
+    "Ring the bell! {winner} turns {price} into {value}! That is how it is done!",
+    "Jackpot for {winner}! The rest of you will be thinking about that crate all week.",
+    "Well, well. {winner} read that card like a love letter. Plus {profit}!"
+  ]
+}

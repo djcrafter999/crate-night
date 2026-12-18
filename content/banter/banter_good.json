@@ -1,0 +1,11 @@
+{
+  "cue": "good",
+  "lines": [
+    "A tidy little earner for {winner}: plus {profit}.",
+    "{winner} pays {price}, takes home {value}. Sensible! Dull, but sensible.",
+    "Nicely done, {winner}. A profit of {profit} never hurt anybody.",
+    "{winner} comes out ahead! Not a fortune, but the pawnbroker will be pleased.",
+    "Good buying, {winner}! {value} of cargo for {price}.",
+    "{winner} has done their sums. Plus {profit}, and a smug look to go with it."
+  ]
+}

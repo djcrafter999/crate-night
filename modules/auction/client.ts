@@ -1,10 +1,60 @@
 import { defineClient } from '@flagstone-engine/client';
-import { auctionModule, ClockEvent, CrateTag, FigureTag, type Phase, PhaseEvent, TableEvent, TalkIntent } from './shared.ts';
+import {
+  auctionModule,
+  ClockEvent,
+  CrateTag,
+  FigureTag,
+  LotsEvent,
+  type Phase,
+  PhaseEvent,
+  RevealEvent,
+  StandingsEvent,
+  TableEvent,
+  TalkIntent,
+} from './shared.ts';
 
 const TICK_MS = 50;
+const BOX = 'background:rgba(20,22,30,0.88);border:1px solid #556;border-radius:6px;padding:6px 10px';
+const GOLD = '#ffd479';
 
-/** The auction module's browser part: figures, the signing table, the clock board, lot board and standings. */
+type Line = string | { text: string; css?: string };
+/** Replaces an element's lines when they change. */
+function lines(el: HTMLElement, rows: readonly Line[], last: { key: string }): void {
+  const key = JSON.stringify(rows);
+  if (key === last.key) return;
+  last.key = key;
+  el.hidden = rows.length === 0;
+  el.replaceChildren(
+    ...rows.map((r) => {
+      const d = document.createElement('div');
+      if (typeof r === 'string') d.textContent = r;
+      else {
+        d.textContent = r.text;
+        if (r.css !== undefined) d.style.cssText = r.css;
+      }
+      return d;
+    }),
+  );
+}
+
+const PHASE_NAMES: Record<Phase, string> = {
+  gathering: 'Gathering',
+  preview: 'Preview: look at the crates',
+  call: 'The Call: step onto your pad!',
+  clock: 'The clock is running',
+  reveal: 'Reveal',
+  sell_break: 'Sell break: the pawnbroker is open',
+  last_call: 'Last Call: sell what you can',
+  closing: 'Closing time',
+};
+const SMELL_TEXT: Record<string, string> = { none: 'nothing' };
+const smell = (s: string) => SMELL_TEXT[s] ?? s;
+const signed = (n: number) => (n > 0 ? `+${n}` : String(n));
+
+/** The auction module's browser part: figures, the signing table, the clock board, lot board, standings and hint card. */
 export const auction = defineClient(auctionModule, (ctx) => {
+  const secondsTo = (tick: number | null) => (tick === null ? null : Math.max(0, Math.ceil((tick * TICK_MS - ctx.clock()) / 1000)));
+
   // Clicking a figure asks it for a line (a tip from Vole, a word from Penhallow).
   ctx.onEntityClick((id) => {
     const tag = ctx.entity(id)?.get(FigureTag);
@@ -13,15 +63,135 @@ export const auction = defineClient(auctionModule, (ctx) => {
     return true;
   }, 5);
 
+  // State from the server's events.
+  let table: { signed: string[]; pads: number; startsAt: number | null; busy: boolean } | null = null;
+  let phase: { phase: Phase; round: number; lot: number; endsAt: number | null } | null = null;
+  let clock: { round: number; lot: number; price: number; in: string[]; out: string[]; result: string | null; winner: string | null } | null = null;
+  let round: { round: number; lots: { lot: number; size: string; stencil: string; weight: number; smell: string }[] } | null = null;
+  type Reveal = { round: number; lot: number; stencil: string; size: string; contents: { name: string; count: number }[]; value: number; price: number; profit: number; winner: string | null };
+  const results: Reveal[] = [];
+  let standings: { name: string; booth: number; coin: number; lots: number; inLot: boolean | null }[] = [];
+  ctx.on(TableEvent, (t) => {
+    table = t;
+  });
+  ctx.on(PhaseEvent, (p) => {
+    phase = p;
+    if (p.phase === 'call' || p.phase === 'gathering') clock = null;
+    if (p.phase === 'gathering') results.length = 0;
+  });
+  ctx.on(ClockEvent, (c) => {
+    clock = c;
+  });
+  ctx.on(LotsEvent, (l) => {
+    round = l;
+  });
+  ctx.on(RevealEvent, (r) => {
+    results.push(r);
+  });
+  ctx.on(StandingsEvent, (s) => {
+    standings = s.seats;
+  });
+  const inMatch = () => phase !== null && phase.phase !== 'closing' && table?.busy === true;
+
+  // The clock board (top centre): the lot, its hints, the price in large type, and who is still in.
+  ctx.panel({
+    id: 'auction:clock',
+    title: 'Clock board',
+    hud: true,
+    position: 'top-left',
+    mount(el) {
+      el.style.cssText = `${BOX};position:fixed;top:8px;left:50%;transform:translateX(-50%);min-width:280px;text-align:center`;
+      const last = { key: '' };
+      ctx.onFrame(() => {
+        const p = phase;
+        if (p === null || table?.busy !== true) return lines(el, [], last);
+        el.dataset.phase = p.phase;
+        const left = secondsTo(p.endsAt);
+        const rows: Line[] = [
+          p.round === 0 ? 'Crate Night' : `Round ${p.round} of 5${p.lot > 0 ? `, lot ${p.lot}` : ''}`,
+          { text: `${PHASE_NAMES[p.phase]}${left === null ? '' : ` (${left} s)`}`, css: `font-weight:bold;color:${GOLD}` },
+        ];
+        const lot = p.lot > 0 ? round?.lots.find((l) => l.lot === p.lot) : undefined;
+        if (lot !== undefined && (p.phase === 'call' || p.phase === 'clock' || p.phase === 'reveal'))
+          rows.push(`${lot.size} crate, ${lot.stencil}, ${lot.weight} kg, smells of ${smell(lot.smell)}`);
+        const c = clock;
+        if (c !== null && (p.phase === 'clock' || p.phase === 'reveal')) {
+          rows.push({ text: `${c.price}`, css: 'font-size:30px;font-weight:bold;line-height:1.1' });
+          if (c.result === 'sold') rows.push({ text: `Sold to ${c.winner} for ${c.price}!`, css: `color:${GOLD}` });
+          else if (c.result === 'passed') rows.push('Passed in: nobody bid.');
+          else rows.push(`In: ${c.in.join(', ')}`);
+        }
+        lines(el, rows, last);
+      });
+      return undefined;
+    },
+  });
+
+  // Standings (left): every seat's coin and lots won; seats out of the lot greyed (R24).
+  ctx.panel({
+    id: 'auction:standings',
+    title: 'Standings',
+    hud: true,
+    position: 'top-left',
+    mount(el) {
+      el.style.cssText = `${BOX};min-width:170px`;
+      const last = { key: '' };
+      ctx.onFrame(() => {
+        if (!inMatch() && phase?.phase !== 'closing') return lines(el, [], last);
+        const rows: Line[] = [{ text: 'Standings', css: `font-weight:bold;color:${GOLD}` }];
+        for (const s of [...standings].sort((a, b) => b.coin - a.coin || b.lots - a.lots))
+          rows.push({
+            text: `${s.booth}. ${s.name}: ${s.coin} coin, ${s.lots} lot${s.lots === 1 ? '' : 's'}`,
+            css: s.inLot === false ? 'color:#777' : s.inLot === true ? 'color:#9f9' : '',
+          });
+        lines(el, rows, last);
+      });
+      return undefined;
+    },
+  });
+
+  // The lot board (right): this round's lots with their hints, then each lot's result; the last 4 results stay.
+  ctx.panel({
+    id: 'auction:lots',
+    title: 'Lot board',
+    hud: true,
+    position: 'top-right',
+    mount(el) {
+      el.style.cssText = `${BOX};min-width:240px;max-width:320px`;
+      const last = { key: '' };
+      ctx.onFrame(() => {
+        if (!inMatch() && phase?.phase !== 'closing') return lines(el, [], last);
+        const rows: Line[] = [];
+        const r = round;
+        if (r !== null && phase !== null && phase.round === r.round && phase.phase !== 'sell_break' && phase.phase !== 'last_call') {
+          rows.push({ text: `Round ${r.round} lots`, css: `font-weight:bold;color:${GOLD}` });
+          for (const l of r.lots) {
+            const done = results.some((x) => x.round === r.round && x.lot === l.lot);
+            rows.push({
+              text: `${l.lot}. ${l.size} ${l.stencil}, ${l.weight} kg, ${smell(l.smell)}`,
+              css: done ? 'color:#777;text-decoration:line-through' : l.lot === phase.lot ? `color:${GOLD}` : '',
+            });
+          }
+        }
+        const recent = results.slice(-4).reverse();
+        if (recent.length > 0) rows.push({ text: 'Last results', css: `font-weight:bold;color:${GOLD};margin-top:4px` });
+        for (const x of recent) {
+          rows.push({
+            text:
+              x.winner === null
+                ? `R${x.round} lot ${x.lot}: passed in (worth ${x.value})`
+                : `R${x.round} lot ${x.lot}: ${x.winner} paid ${x.price}, worth ${x.value} (${signed(x.profit)})`,
+            css: x.winner === null ? 'color:#aab' : x.profit >= 0 ? 'color:#9f9' : 'color:#f99',
+          });
+          rows.push({ text: `   ${x.contents.map((c) => `${c.count > 1 ? `${c.count} x ` : ''}${c.name}`).join(', ')}`, css: 'color:#bbc;font-size:11px' });
+        }
+        lines(el, rows, last);
+      });
+      return undefined;
+    },
+  });
+
   // The hint card (R10 to R12): clicking a crate shows its public hints.
-  const SMELL_TEXT: Record<string, string> = {
-    rot: 'rot',
-    fish: 'fish',
-    spice: 'spice',
-    perfume: 'perfume',
-    tar: 'tar',
-    none: 'nothing at all',
-  };
   let card: number | null = null;
   const hintCard = ctx.panel({
     id: 'auction:hint',
@@ -29,33 +199,25 @@ export const auction = defineClient(auctionModule, (ctx) => {
     position: 'bottom-right',
     mount(el) {
       el.style.cssText = 'min-width:220px';
-      let last = '';
+      const last = { key: '' };
       ctx.onFrame(() => {
         const h = card === null ? undefined : ctx.entity(card)?.get(CrateTag);
         if (h === undefined && card !== null) {
           card = null;
           hintCard.close();
         }
-        const lines =
+        lines(
+          el,
           h === undefined
             ? []
             : [
-                `Lot ${h.lot} of round ${h.round}`,
+                { text: `Lot ${h.lot} of round ${h.round}`, css: `font-weight:bold;color:${GOLD}` },
                 `${h.size === 'large' ? 'Large' : 'Small'} crate, ${h.stencil === 'no stencil' ? 'no stencil' : `${h.stencil} stencil`}`,
                 `Weight: ${h.weight} kg exactly`,
-                `Smells of ${SMELL_TEXT[h.smell] ?? h.smell}`,
+                `Smells of ${smell(h.smell)}`,
                 `Opening price: ${h.opening}`,
-              ];
-        const key = lines.join('\n');
-        if (key === last) return;
-        last = key;
-        el.replaceChildren(
-          ...lines.map((line, i) => {
-            const d = document.createElement('div');
-            d.textContent = line;
-            if (i === 0) d.style.cssText = 'font-weight:bold;color:#ffd479';
-            return d;
-          }),
+              ],
+          last,
         );
       });
       return undefined;
@@ -68,100 +230,27 @@ export const auction = defineClient(auctionModule, (ctx) => {
     return true;
   }, 5);
 
-  // The signing table (R1, R2): who is signed and the countdown.
-  let table: { signed: string[]; pads: number; startsAt: number | null; busy: boolean } | null = null;
-  ctx.on(TableEvent, (t) => {
-    table = t;
-  });
+  // The signing table (R1, R2): who is signed and the countdown. Hidden while a match runs.
   ctx.panel({
     id: 'auction:table',
     title: 'Signing table',
     hud: true,
     position: 'top-right',
     mount(el) {
-      el.style.cssText = 'background:rgba(20,22,30,0.85);border:1px solid #556;border-radius:6px;padding:6px 10px;min-width:200px';
-      let last = '';
+      el.style.cssText = `${BOX};min-width:200px`;
+      const last = { key: '' };
       ctx.onFrame(() => {
         const t = table;
-        let text: string[];
-        if (t === null) text = [];
-        else if (t.busy) text = ['Signing table', 'A match is on. Sign for the next one after Closing.'];
-        else {
-          const left = t.startsAt === null ? null : Math.max(0, Math.ceil((t.startsAt * TICK_MS - ctx.clock()) / 1000));
-          text = [
-            `Signing table: ${t.signed.length} / ${t.pads}`,
+        if (t === null || t.busy) return lines(el, [], last);
+        const left = secondsTo(t.startsAt);
+        lines(
+          el,
+          [
+            { text: `Signing table: ${t.signed.length} / ${t.pads}`, css: `font-weight:bold;color:${GOLD}` },
             t.signed.length === 0 ? 'Stand on a blue pad to sign.' : t.signed.join(', '),
-            left === null ? `Starts when 4 have signed.` : `Match starts in ${left} s`,
-          ];
-        }
-        const key = text.join('\n');
-        if (key === last) return;
-        last = key;
-        el.hidden = text.length === 0;
-        el.replaceChildren(
-          ...text.map((line, i) => {
-            const d = document.createElement('div');
-            d.textContent = line;
-            if (i === 0) d.style.cssText = 'font-weight:bold;color:#ffd479';
-            return d;
-          }),
-        );
-      });
-      return undefined;
-    },
-  });
-  // The phase banner (R6): which part of the night it is and how long it lasts.
-  const PHASE_NAMES: Record<Phase, string> = {
-    gathering: 'Gathering',
-    preview: 'Preview: look at the crates',
-    call: 'The Call: step onto your pad',
-    clock: 'The clock is running',
-    reveal: 'Reveal',
-    sell_break: 'Sell break: the pawnbroker is open',
-    last_call: 'Last Call: sell what you can',
-    closing: 'Closing time',
-  };
-  let phase: { phase: Phase; round: number; lot: number; endsAt: number | null } | null = null;
-  ctx.on(PhaseEvent, (p) => {
-    phase = p;
-    if (p.phase === 'call') clock = null;
-  });
-  let clock: { price: number; in: string[]; result: string | null; winner: string | null } | null = null;
-  ctx.on(ClockEvent, (c) => {
-    clock = c;
-  });
-  ctx.panel({
-    id: 'auction:phase',
-    title: 'Phase',
-    hud: true,
-    position: 'top-right',
-    mount(el) {
-      el.style.cssText = 'background:rgba(20,22,30,0.85);border:1px solid #556;border-radius:6px;padding:6px 10px;min-width:200px';
-      let last = '';
-      ctx.onFrame(() => {
-        const p = phase;
-        const left = p?.endsAt == null ? null : Math.max(0, Math.ceil((p.endsAt * TICK_MS - ctx.clock()) / 1000));
-        const where = p === null ? '' : p.round === 0 ? 'Before round 1' : `Round ${p.round}${p.lot > 0 ? `, lot ${p.lot}` : ''}`;
-        const text = p === null ? [] : [where, `${PHASE_NAMES[p.phase]}${left === null ? '' : ` (${left} s)`}`];
-        const c = clock;
-        if (p !== null && c !== null && (p.phase === 'clock' || p.phase === 'reveal')) {
-          text.push(`Price: ${c.price}`);
-          if (c.result === 'sold') text.push(`Sold to ${c.winner} for ${c.price}!`);
-          else if (c.result === 'passed') text.push('Passed in: nobody bid.');
-          else text.push(`Still in: ${c.in.join(', ')}`);
-        }
-        const key = text.join('\n');
-        if (key === last) return;
-        last = key;
-        el.hidden = text.length === 0;
-        el.dataset.phase = p?.phase ?? '';
-        el.replaceChildren(
-          ...text.map((line, i) => {
-            const d = document.createElement('div');
-            d.textContent = line;
-            if (i === 1) d.style.cssText = 'font-weight:bold;color:#ffd479';
-            return d;
-          }),
+            left === null ? 'Starts when 4 have signed.' : `Match starts in ${left} s`,
+          ],
+          last,
         );
       });
       return undefined;

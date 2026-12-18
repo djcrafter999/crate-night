@@ -1,0 +1,9 @@
+{
+  "cue": "closing",
+  "lines": [
+    "Closing time! {winner} takes the night with {coin} coin. Bravo!",
+    "And that is the night! {winner} walks out of here with {coin} coin. The rest of you walk out lighter.",
+    "Lights down, crates away. Tonight belongs to {winner}, with {coin} coin!",
+    "The hammer falls for the last time. {winner} wins Crate Night with {coin}! Same time next month?"
+  ]
+}
