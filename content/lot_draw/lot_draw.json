@@ -11,6 +11,19 @@
     {
       "origin": "crate-night:origin_kettlemouth",
       "weight": 20
+    },
+    {
+      "origin": "crate-night:origin_lisle",
+      "weight": 14
+    },
+    {
+      "origin": "crate-night:origin_gullrock",
+      "weight": 18
+    },
+    {
+      "origin": "crate-night:origin_unmarked",
+      "weight": 10,
+      "maxPerRound": 1
     }
   ],
   "sizes": [

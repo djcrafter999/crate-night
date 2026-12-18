@@ -1,0 +1,54 @@
+{
+  "name": "Gullrock",
+  "stencil": "GULLROCK",
+  "manifest": [
+    {
+      "item": "crate-night:salt_cod",
+      "weight": 26,
+      "min": 1,
+      "max": 3
+    },
+    {
+      "item": "crate-night:driftwood",
+      "weight": 18,
+      "min": 1,
+      "max": 2
+    },
+    {
+      "item": "crate-night:oyster_barrel",
+      "weight": 15,
+      "min": 1,
+      "max": 1
+    },
+    {
+      "item": "crate-night:old_boot",
+      "weight": 15,
+      "min": 1,
+      "max": 1
+    },
+    {
+      "item": "crate-night:ship_in_bottle",
+      "weight": 8,
+      "min": 1,
+      "max": 1
+    },
+    {
+      "item": "crate-night:spoiled_catch",
+      "weight": 8,
+      "min": 1,
+      "max": 1
+    },
+    {
+      "item": "crate-night:brass_sextant",
+      "weight": 6,
+      "min": 1,
+      "max": 1
+    },
+    {
+      "item": "crate-night:pearl_pouch",
+      "weight": 4,
+      "min": 1,
+      "max": 1
+    }
+  ]
+}

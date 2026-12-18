@@ -1,0 +1,66 @@
+{
+  "name": "Unmarked",
+  "stencil": null,
+  "manifest": [
+    {
+      "item": "crate-night:rum_cask",
+      "weight": 16,
+      "min": 1,
+      "max": 1
+    },
+    {
+      "item": "crate-night:ballast_bricks",
+      "weight": 16,
+      "min": 1,
+      "max": 2
+    },
+    {
+      "item": "crate-night:stuffed_parrot",
+      "weight": 12,
+      "min": 1,
+      "max": 1
+    },
+    {
+      "item": "crate-night:old_boot",
+      "weight": 10,
+      "min": 1,
+      "max": 1
+    },
+    {
+      "item": "crate-night:mouldy_dates",
+      "weight": 8,
+      "min": 1,
+      "max": 1
+    },
+    {
+      "item": "crate-night:pocket_watch",
+      "weight": 6,
+      "min": 1,
+      "max": 1
+    },
+    {
+      "item": "crate-night:silver_cutlery",
+      "weight": 6,
+      "min": 1,
+      "max": 1
+    },
+    {
+      "item": "crate-night:gold_bar",
+      "weight": 4,
+      "min": 1,
+      "max": 1
+    },
+    {
+      "item": "crate-night:pearl_pouch",
+      "weight": 4,
+      "min": 1,
+      "max": 1
+    },
+    {
+      "item": "crate-night:marigold_figurehead",
+      "weight": 2,
+      "min": 1,
+      "max": 1
+    }
+  ]
+}

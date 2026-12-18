@@ -2,7 +2,7 @@ import { scenario } from '@flagstone-engine/testkit';
 import { expect } from 'vitest';
 import { game } from './support/game-copy.ts';
 
-/** docs/content.md, Items (M1 rows): weight in kg, smell, value, stackable. */
+/** docs/content.md, Items (M1 and M2 rows): weight in kg, smell, value, stackable. */
 const TABLE: [string, number, string, number, boolean][] = [
   ['wool_bale', 8, 'none', 12, true],
   ['tarred_rope', 6, 'tar', 8, true],
@@ -25,12 +25,31 @@ const TABLE: [string, number, string, number, boolean][] = [
   ['bronze_bell', 14, 'none', 80, false],
   ['pocket_watch', 1, 'none', 55, false],
   ['gold_bar', 12, 'none', 220, false],
+  ['perfume_flask', 1, 'perfume', 40, true],
+  ['silk_bolt', 3, 'perfume', 35, false],
+  ['porcelain_plate', 1, 'none', 25, true],
+  ['crystal_decanter', 2, 'perfume', 50, false],
+  ['opera_glasses', 1, 'none', 45, false],
+  ['broken_glass', 4, 'perfume', 0, true],
+  ['silver_cutlery', 2, 'none', 40, false],
+  ['salt_cod', 4, 'fish', 6, true],
+  ['oyster_barrel', 8, 'fish', 18, false],
+  ['driftwood', 5, 'none', 1, true],
+  ['old_boot', 1, 'fish', 0, false],
+  ['ship_in_bottle', 2, 'none', 40, false],
+  ['brass_sextant', 3, 'none', 75, false],
+  ['pearl_pouch', 1, 'fish', 150, false],
+  ['spoiled_catch', 6, 'rot', 0, false],
+  ['rum_cask', 9, 'tar', 65, false],
+  ['customs_seal', 1, 'none', 0, false],
+  ['marigold_figurehead', 20, 'tar', 160, false],
+  ['marigold_ledger', 3, 'tar', 400, false],
 ];
 
-scenario('the 21 M1 items match the content table', async (t) => {
+scenario('the 40 M1 and M2 items match the content table', async (t) => {
   const world = await t.startGame(game);
   const inventory = world.server.modules.use('inventory');
-  expect(TABLE).toHaveLength(21);
+  expect(TABLE).toHaveLength(40);
   for (const [name, kg, smell, value, stackable] of TABLE) {
     const item = inventory.item(`crate-night:${name}`);
     expect(item, name).toBeDefined();
