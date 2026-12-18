@@ -10,7 +10,7 @@ const examples: Record<string, unknown> = {
   'content/items/example_items.json': [
     { id: 'ex_rope', name: 'Rope', weight: 6, value: 8, tags: ['cargo', 'smell_tar'] },
   ],
-  'content/crate_size/ex_small.json': { name: 'small', rolls: 2, tare: 4, opening: 10, sprite: 'crate-night:items' },
+  'content/crate_size/ex_small.json': { name: 'small', rolls: 2, tare: 4, opening: 10, sprite: 'crate-night:spr_items' },
   'content/origin/ex_port.json': {
     name: 'Example port',
     stencil: 'EXAMPLE',
@@ -44,7 +44,7 @@ test('validate accepts an example of each auction content type', () => {
 }, 60_000);
 
 test.each([
-  ['crate_size', 'content/crate_size/ex_small.json', { name: 'small', rolls: 2, tare: 4, sprite: 'crate-night:items' }],
+  ['crate_size', 'content/crate_size/ex_small.json', { name: 'small', rolls: 2, tare: 4, sprite: 'crate-night:spr_items' }],
   ['origin', 'content/origin/ex_port.json', { name: 'Example port', stencil: null }],
   ['lot_draw', 'content/lot_draw/ex_draw.json', { sizes: [{ size: 'crate-night:ex_small', weight: 1 }] }],
   ['lines', 'content/lines/ex_lines.json', {}],
