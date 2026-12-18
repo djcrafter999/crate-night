@@ -7,6 +7,7 @@ import { boothsPart } from './booths.ts';
 import { clockPart } from './clock.ts';
 import { countersPart } from './counters.ts';
 import { figures } from './figures.ts';
+import { expectedValue } from './lots.ts';
 import { lotsPart } from './lots-part.ts';
 import { Match } from './match.ts';
 import { paymentPart } from './payment.ts';
@@ -26,6 +27,12 @@ export const auction = defineServer(auctionModule, (ctx): AuctionApi => {
 
   const hall = world.instance(HALL);
   if (hall === undefined) throw new Error(`The auction module needs the map ${HALL}.`);
+
+  // The price guide (content.md, Origin manifests): each origin and size's expected value, computed once at boot.
+  const inventory = ctx.use('inventory');
+  const guide = new Map<string, number>();
+  for (const [originId, origin] of ctx.content('origin'))
+    for (const [sizeId, size] of ctx.content('crate_size')) guide.set(`${originId}/${sizeId}`, expectedValue(inventory, origin, size.rolls));
 
   let match: Match | null = null;
   const lots = lotsPart(ctx, hall);
@@ -82,6 +89,7 @@ export const auction = defineServer(auctionModule, (ctx): AuctionApi => {
       const r = match?.result;
       return r == null ? null : { winner: r.winner?.entity ?? null, price: r.price };
     },
+    guide: (origin, size) => guide.get(`${origin}/${size}`),
     lots: () => (match?.lots ?? []).map((l) => ({ ...l, contents: new Map(l.contents) })),
   };
 });

@@ -287,6 +287,8 @@ export interface AuctionApi {
   match(): MatchView | null;
   /** How the current lot ended (winner null: passed in), once it is decided. */
   result(): { winner: EntityId | null; price: number } | null;
+  /** The price guide: the expected value of a crate of this origin and size (content IDs), server side only. */
+  guide(origin: string, size: string): number | undefined;
   /** This round's lots with their contents: server side only (tests, the regulars of M3). */
   lots(): Lot[];
 }
