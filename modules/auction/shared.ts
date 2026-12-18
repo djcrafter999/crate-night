@@ -1,0 +1,130 @@
+import { ref, z } from '@flagstone-engine/schema';
+import { defineModule } from '@flagstone-engine/sim';
+
+const ms = (fallback: number, what: string) => z.number().int().min(50).default(fallback).describe(what);
+
+/** The module's config, given next to it in flagstone.config.ts: [auction, { ... }]. Times are in ms (R6). */
+export const AuctionConfigSchema = z.strictObject({
+  minSeats: z.number().int().min(1).max(8).default(4).describe('Signed players that start the countdown (R2).'),
+  maxSeats: z.number().int().min(1).max(8).default(8).describe('Signing pads and booths per table (R1).'),
+  stake: z.number().int().min(0).default(300).describe('Coin every seat has when a match starts (R5).'),
+  countdownMs: ms(20_000, 'Starting countdown once minSeats are signed (R2).'),
+  fullCountdownMs: ms(5_000, 'Countdown once every pad is taken, if sooner (R2).'),
+  gatheringMs: ms(20_000, 'Gathering before round 1 (R6).'),
+  rounds: z.number().int().min(1).default(5).describe('Rounds of clock auctions (R6).'),
+  lotsPerRound: z.number().int().min(1).max(4).default(4).describe('Lots in each round (R8).'),
+  previewMs: ms(25_000, 'Preview at the start of each round (R6).'),
+  callMs: ms(3_000, 'Call before each clock (R15).'),
+  stepMs: ms(500, 'Time between clock steps (R16).'),
+  revealMs: ms(5_000, 'Reveal after each knock-down or pass-in (R22).'),
+  sellBreakMs: ms(40_000, 'Sell break after each round but the last (R6).'),
+  lastCallMs: ms(40_000, 'Last Call after the last round (R6).'),
+  closingMs: ms(15_000, 'Closing, before seats go back to the floor (R6).'),
+  clockSteps: z
+    .array(z.strictObject({ below: z.number().int().min(1).optional(), step: z.number().int().min(1) }))
+    .default([
+      { below: 60, step: 2 },
+      { below: 150, step: 5 },
+      { step: 10 },
+    ])
+    .describe('Clock steps: the first entry whose `below` is above the price gives the step (R16).'),
+});
+export type AuctionConfig = z.output<typeof AuctionConfigSchema>;
+
+/** `content/crate_size/<name>.json`: a crate size (content.md, Crate sizes). */
+export const CrateSizeSchema = z.strictObject({
+  name: z.string().min(1).describe('Shown on hints: small or large.'),
+  rolls: z.number().int().min(1).describe('Rolls of the origin manifest (R9).'),
+  tare: z.number().int().min(0).describe('Weight of the empty crate in kg (R10).'),
+  opening: z.number().int().min(1).describe('Opening price of the clock (R16).'),
+  sprite: ref('sprites', 'Sprite of the crate on plinths and the stage.'),
+});
+export type CrateSize = z.output<typeof CrateSizeSchema>;
+
+/** `content/origin/<name>.json` (hidden): a port and its manifest (content.md, Origin manifests). */
+export const OriginSchema = z.strictObject({
+  name: z.string().min(1).describe('Name of the port.'),
+  stencil: z.string().nullable().describe('Stencil painted on its crates; null reads "no stencil" (R12).'),
+  manifest: z
+    .array(
+      z.strictObject({
+        item: ref('items'),
+        weight: z.number().positive(),
+        min: z.number().int().min(1).default(1),
+        max: z.number().int().min(1).default(1),
+      }),
+    )
+    .min(1)
+    .describe('Rows picked by weight, with a count from min to max (R9).'),
+});
+export type Origin = z.output<typeof OriginSchema>;
+
+/** `content/lot_draw/<name>.json` (hidden): how lots draw an origin and a size (R8). */
+export const LotDrawSchema = z.strictObject({
+  origins: z
+    .array(
+      z.strictObject({
+        origin: ref('origin'),
+        weight: z.number().positive(),
+        maxPerRound: z.number().int().min(1).optional().describe('At most this many a round; more are redrawn (R8).'),
+      }),
+    )
+    .min(1),
+  sizes: z.array(z.strictObject({ size: ref('crate_size'), weight: z.number().positive() })).min(1),
+});
+export type LotDraw = z.output<typeof LotDrawSchema>;
+
+/** `content/lines/<name>.json`: what a figure says (content.md, Dialogues). */
+export const LinesSchema = z.strictObject({
+  lines: z
+    .array(z.strictObject({ text: z.string().min(1), cue: z.string().optional() }))
+    .min(1)
+    .describe('Lines, each with an optional cue (greeting, closed, ...).'),
+});
+export type Lines = z.output<typeof LinesSchema>;
+
+/** `content/banter/<name>.json`: the auctioneer's lines for one cue (R23). */
+export const BanterSchema = z.strictObject({
+  cue: z.string().min(1).describe('When Vole says it: open, preview, call, jackpot, good, wash, loss, ...'),
+  lines: z.array(z.string().min(1)).min(1).describe('One is drawn with the seeded RNG; {placeholders} are filled in.'),
+});
+export type Banter = z.output<typeof BanterSchema>;
+
+/** Placed `figure`: a standing person with a name and a line set. */
+export const FigureProps = z.strictObject({
+  name: z.string().min(1),
+  sprite: ref('sprites'),
+  animation: z.string().default('idle'),
+  lines: ref('lines').optional(),
+});
+/** Placed `plinth_crate`: where lot n's crate stands during a Preview. */
+export const PlinthCrateProps = z.strictObject({ lot: z.number().int().min(1).max(4) });
+/** Placed `stage_crate`: the lot stand, where the current lot's crate sits. */
+export const StageCrateProps = z.strictObject({});
+
+export const auctionModule = defineModule({
+  id: 'auction',
+  version: '0.1.0',
+  dependsOn: ['inventory', 'shops', 'chat'],
+  configSchema: AuctionConfigSchema,
+  contentTypes: {
+    crate_size: CrateSizeSchema,
+    origin: OriginSchema,
+    lot_draw: LotDrawSchema,
+    lines: LinesSchema,
+    banter: BanterSchema,
+  },
+  serverOnlyContent: ['origin', 'lot_draw'],
+  entityTypes: { figure: FigureProps, plinth_crate: PlinthCrateProps, stage_crate: StageCrateProps },
+});
+
+/** What other modules and scripts get from ctx.use('auction'). */
+export interface AuctionApi {
+  readonly config: AuctionConfig;
+}
+
+declare module '@flagstone-engine/sim' {
+  interface ModuleApis {
+    auction: AuctionApi;
+  }
+}
