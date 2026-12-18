@@ -1,4 +1,5 @@
 import { defineClient } from '@flagstone-engine/client';
+import { GOLD, installTheme, MUTED } from '../auction/theme.ts';
 import { type LogbookView, LogbookEvent, logbookModule, NoteFound, OpenIntent } from './shared.ts';
 
 const ACTS: Record<number, string> = { 1: 'Act 1: Unclaimed', 2: 'Act 2: False Stencils', 3: 'Act 3: Closing Time' };
@@ -6,10 +7,11 @@ const ACTS: Record<number, string> = { 1: 'Act 1: Unclaimed', 2: 'Act 2: False S
 /** The notice board on the quay (map-scripts/quay.ts): it opens the Logbook panel. */
 const QUAY = 'crate-night:quay';
 const NOTICE_BOARD = { x: 20, y: 4 };
-const GOLD = '#e8c170';
+
 
 /** The logbook's browser part: the note reader (R37) and the Logbook panel (R38). */
 export const logbook = defineClient(logbookModule, (ctx) => {
+  installTheme(['auction', 'logbook']);
   let note: { number: number | null; act: number | null; text: string } | null = null;
   const reader = ctx.panel({
     id: 'logbook:note',
@@ -86,7 +88,7 @@ function logbookRows(v: LogbookView, read: (n: { number: number; act: number; te
   };
   const head = (text: string): HTMLElement => row(text, `font-weight:bold;color:${GOLD};margin-top:10px`);
   const header: HTMLElement[] = [row(`${v.name}'s logbook`, 'font-size:16px;font-weight:bold;margin-bottom:6px')];
-  if (r.title !== null) header.push(row(r.title, 'font-style:italic;color:#cbb;margin-top:-4px;margin-bottom:6px'));
+  if (r.title !== null) header.push(row(r.title, `font-style:italic;color:${MUTED};margin-top:-4px;margin-bottom:6px`));
   if (r.matches === 0) header.push(row('New here? Press R for the rules card, or ask Minnow by the board.', `color:${GOLD};margin-bottom:6px`));
   const out: HTMLElement[] = [];
   out.push(
@@ -96,14 +98,14 @@ function logbookRows(v: LogbookView, read: (n: { number: number; act: number; te
     row(`Best single lot: ${r.bestLot === null ? 'none yet' : `${r.bestLot >= 0 ? '+' : ''}${r.bestLot} coin`}`),
     head('Sets sold'),
   );
-  if (v.sets.length === 0) out.push(row('None yet. Oyelaran buys complete sets in the Sell breaks.', 'color:#aaa'));
+  if (v.sets.length === 0) out.push(row('None yet. Oyelaran buys complete sets in the Sell breaks.', `color:${MUTED}`));
   for (const s of v.sets) out.push(row(`${s.name}${s.times > 1 ? ` x${s.times}` : ''}`));
   out.push(head('Titles'));
-  if (v.titles.length === 0) out.push(row('None yet: Regular (5 matches), Sharp Eye (+200 on one lot), Collector (all 4 sets), Archivist (all 12 notes), Auctioneer\'s Favourite (10 wins).', 'color:#aaa'));
+  if (v.titles.length === 0) out.push(row('None yet: Regular (5 matches), Sharp Eye (+200 on one lot), Collector (all 4 sets), Archivist (all 12 notes), Auctioneer\'s Favourite (10 wins).', `color:${MUTED}`));
   for (const t of v.titles) out.push(row(`${t}${t === r.title ? ' (shown)' : ''}`));
-  if (v.titles.length > 0) out.push(row('Show one in standings with /logbook-title <name>.', 'font-size:11px;color:#999'));
+  if (v.titles.length > 0) out.push(row('Show one in standings with /logbook-title <name>.', `font-size:11px;color:${MUTED}`));
   out.push(head(`Crate notes: ${v.notes.length} of 12`));
-  if (v.notes.length === 0) out.push(row('None yet. Some Quiet Crates hold a folded page.', 'color:#aaa'));
+  if (v.notes.length === 0) out.push(row('None yet. Some Quiet Crates hold a folded page.', `color:${MUTED}`));
   const list = document.createElement('div');
   list.style.cssText = 'display:flex;flex-wrap:wrap;gap:4px;margin-top:4px';
   for (const n of [...v.notes].sort((a, b) => a.number - b.number)) {
@@ -116,7 +118,7 @@ function logbookRows(v: LogbookView, read: (n: { number: number; act: number; te
   if (v.notes.length > 0) out.push(list);
   if (r.ledgerRead) out.push(row("The Marigold's ledger: read.", 'margin-top:8px;font-style:italic'));
   const board: HTMLElement[] = [head('Best nights on the quay')];
-  if (v.best.length === 0) board.push(row('No night closed yet. The first one goes up here.', 'color:#aaa'));
+  if (v.best.length === 0) board.push(row('No night closed yet. The first one goes up here.', `color:${MUTED}`));
   v.best.forEach((b, i) => board.push(row(`${i + 1}. ${b.name}: ${b.coin} coin (match ${b.match})`, b.name === v.name ? `color:${GOLD}` : '')));
   // Two columns: the character's logbook on the left, the quay's board on the right.
   const columns = document.createElement('div');
@@ -126,5 +128,5 @@ function logbookRows(v: LogbookView, read: (n: { number: number; act: number; te
   const right = document.createElement('div');
   right.append(...board);
   columns.append(left, right);
-  return [...header, columns, row('L opens this logbook; R opens the rules card.', 'margin-top:10px;font-size:11px;color:#999')];
+  return [...header, columns, row('L opens this logbook; R opens the rules card.', `margin-top:10px;font-size:11px;color:${MUTED}`)];
 }
