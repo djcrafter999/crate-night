@@ -117,6 +117,15 @@ export const SetSchema = z.strictObject({
 });
 export type GameSet = z.output<typeof SetSchema>;
 
+/** `content/strongbox_table/<name>.json`: the locked strongbox's hidden payouts (R36), server side only. */
+export const StrongboxTableSchema = z.strictObject({
+  entries: z
+    .array(z.strictObject({ coin: z.number().int().min(0), weight: z.number().int().positive() }))
+    .min(1)
+    .describe('Coin paid, by weight.'),
+});
+export type StrongboxTable = z.output<typeof StrongboxTableSchema>;
+
 /** What a round twist does (R35). */
 export const TWIST_EFFECTS = ['fast_clock', 'open_lid', 'damp_hold', 'customs_duty'] as const;
 export type TwistEffect = (typeof TWIST_EFFECTS)[number];
@@ -405,8 +414,9 @@ export const auctionModule = defineModule({
     regular: RegularSchema,
     set: SetSchema,
     twist: TwistSchema,
+    strongbox_table: StrongboxTableSchema,
   },
-  serverOnlyContent: ['origin', 'lot_draw', 'quiet_crate'],
+  serverOnlyContent: ['origin', 'lot_draw', 'quiet_crate', 'strongbox_table'],
   entityTypes: { figure: FigureProps, plinth_crate: PlinthCrateProps, last_lot_stand: LastLotStandProps, stage_crate: StageCrateProps },
   components: { FigureTag, CrateTag },
   intents: { TalkIntent, InspectIntent, BidIntent, SellSetIntent },
@@ -426,6 +436,13 @@ export interface AuctionApi {
   result(key?: string): { winner: EntityId | null; price: number } | null;
   /** The price guide: the expected value of a crate of this origin and size (content IDs), server side only. */
   guide(origin: string, size: string): number | undefined;
+  /**
+   * R36: opens a locked strongbox from the player's bag (the item's use
+   * script calls this). Only in a Sell break or Last Call of the player's
+   * match: then the box is taken and pays a hidden roll; otherwise it is
+   * refused and the box stays.
+   */
+  openStrongbox(player: EntityId): { ok: true; coin: number } | { ok: false; code: string };
   /** A match's lots this round with their contents (default: the match started last): server side only, for tests. */
   lots(key?: string): Lot[];
 }
