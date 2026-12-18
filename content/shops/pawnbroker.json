@@ -1,0 +1,6 @@
+{
+  "name": "Penhallow's pawn counter",
+  "stock": [],
+  "buys": { "tags": ["cargo"] },
+  "sellRate": 1
+}

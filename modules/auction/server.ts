@@ -5,6 +5,7 @@ import { defineServer } from '@flagstone-engine/server';
 import { defineSystem } from '@flagstone-engine/sim';
 import { boothsPart } from './booths.ts';
 import { clockPart } from './clock.ts';
+import { countersPart } from './counters.ts';
 import { figures } from './figures.ts';
 import { lotsPart } from './lots-part.ts';
 import { Match } from './match.ts';
@@ -33,7 +34,7 @@ export const auction = defineServer(auctionModule, (ctx): AuctionApi => {
   const payment = paymentPart(ctx, hall, booths.boothOf);
   const reveal = revealPart(ctx, chat);
   const startMatch = (players: EntityId[]): void => {
-    match = new Match(ctx, hall, players, [lots, booths, clock, payment, reveal, {
+    match = new Match(ctx, hall, players, [lots, booths, clock, payment, reveal, counters, {
       closed: (m, winners) => {
         const names = winners.map((w) => w.name).join(' and ');
         chat.system(`Closing time! ${names} ${winners.length > 1 ? 'share' : 'takes'} the night with ${m.coin(winners[0]!)} coin.`, m.audience());
@@ -45,6 +46,9 @@ export const auction = defineServer(auctionModule, (ctx): AuctionApi => {
       },
     }]);
   };
+  const counters = countersPart(ctx, hall, chat, (player, cue) => figs.line('crate-night:lines_penhallow', 'fig_penhallow', player, cue), () => match);
+  // Penhallow greets during selling phases and says the counter is closed otherwise.
+  figs.voice('fig_penhallow', (figure, player) => figs.line('crate-night:lines_penhallow', figure, player, counters.selling() ? 'greeting' : 'closed') ?? { reject: 'nothing_to_say' });
   // Vole gives tips between lots, never while one is called or on the clock.
   figs.voice('fig_vole', (figure, player, set) => {
     if (match !== null && (match.phase === 'call' || match.phase === 'clock')) return { reject: 'vole_is_busy' };
@@ -58,6 +62,7 @@ export const auction = defineServer(auctionModule, (ctx): AuctionApi => {
       run: (instance) => {
         if (instance !== hall) return;
         match?.update();
+        counters.update();
         table.update();
       },
     }),
