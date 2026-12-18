@@ -1,0 +1,9 @@
+{
+  "lines": [
+    { "cue": "lastlot", "text": "Harrow: Nothing in that crate concerns the Crown. Bid if you like." },
+    { "cue": "lastlot", "text": "Harrow: Straw and old paper. I counted it myself. Twice." },
+    { "cue": "lastlot", "text": "Harrow: The Customs House thanks you for clearing its shelves. Do not read anything you find." },
+    { "cue": "lastlot", "text": "Harrow: Every month someone asks what is in it. Every month the answer is: nothing of interest." },
+    { "cue": "parting", "text": "Harrow: I shall be... elsewhere." }
+  ]
+}
