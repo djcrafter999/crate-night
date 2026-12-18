@@ -199,6 +199,25 @@ export const LotsEvent = defineEvent({
   broadcast: false,
 });
 
+/** The clock board (R15 to R19): the lot's price and who is still in. Sent on every change. */
+export const ClockEvent = defineEvent({
+  name: 'auction:clock',
+  schema: z.strictObject({
+    round: z.number().int(),
+    lot: z.number().int(),
+    price: z.number().int(),
+    /** Names of the seats still in, and of those out of this lot. */
+    in: z.array(z.string()),
+    out: z.array(z.string()),
+    /** Tick the next step comes at (null once the lot is decided). */
+    nextAt: z.number().int().nullable(),
+    /** Set once the lot is knocked down or passed in. */
+    result: z.enum(['sold', 'passed']).nullable(),
+    winner: z.string().nullable(),
+  }),
+  broadcast: false,
+});
+
 export const auctionModule = defineModule({
   id: 'auction',
   version: '0.1.0',
@@ -215,7 +234,7 @@ export const auctionModule = defineModule({
   entityTypes: { figure: FigureProps, plinth_crate: PlinthCrateProps, stage_crate: StageCrateProps },
   components: { FigureTag, CrateTag },
   intents: { TalkIntent },
-  events: { TableEvent, PhaseEvent, ClosingEvent, LotsEvent },
+  events: { TableEvent, PhaseEvent, ClosingEvent, LotsEvent, ClockEvent },
 });
 
 /** What other modules and scripts get from ctx.use('auction'). */
@@ -225,6 +244,8 @@ export interface AuctionApi {
   table(): { signed: EntityId[]; startsAt: number | null };
   /** The running match, or null. */
   match(): MatchView | null;
+  /** How the current lot ended (winner null: passed in), once it is decided. */
+  result(): { winner: EntityId | null; price: number } | null;
   /** This round's lots with their contents: server side only (tests, the regulars of M3). */
   lots(): Lot[];
 }

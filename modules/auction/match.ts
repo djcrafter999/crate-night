@@ -47,6 +47,8 @@ export class Match {
   over = false;
   /** This round's lots (drawn at its Preview). */
   lots: Lot[] = [];
+  /** How the current lot ended: its winner (null: passed in) and the price, once decided. */
+  result: { winner: Seat | null; price: number } | null = null;
   readonly instance: MapInstance;
   private readonly ctx: Ctx;
   private readonly parts: readonly MatchParts[];
@@ -121,6 +123,7 @@ export class Match {
         break;
       case 'preview':
         this.lot = 1;
+        this.result = null;
         this.enter('call', config.callMs);
         break;
       case 'call':
@@ -130,6 +133,7 @@ export class Match {
       case 'reveal':
         if (this.lot < config.lotsPerRound) {
           this.lot += 1;
+          this.result = null;
           this.enter('call', config.callMs);
         } else {
           this.lot = 0;

@@ -1,5 +1,5 @@
 import { defineClient } from '@flagstone-engine/client';
-import { auctionModule, CrateTag, FigureTag, type Phase, PhaseEvent, TableEvent, TalkIntent } from './shared.ts';
+import { auctionModule, ClockEvent, CrateTag, FigureTag, type Phase, PhaseEvent, TableEvent, TalkIntent } from './shared.ts';
 
 const TICK_MS = 50;
 
@@ -124,6 +124,11 @@ export const auction = defineClient(auctionModule, (ctx) => {
   let phase: { phase: Phase; round: number; lot: number; endsAt: number | null } | null = null;
   ctx.on(PhaseEvent, (p) => {
     phase = p;
+    if (p.phase === 'call') clock = null;
+  });
+  let clock: { price: number; in: string[]; result: string | null; winner: string | null } | null = null;
+  ctx.on(ClockEvent, (c) => {
+    clock = c;
   });
   ctx.panel({
     id: 'auction:phase',
@@ -138,6 +143,13 @@ export const auction = defineClient(auctionModule, (ctx) => {
         const left = p?.endsAt == null ? null : Math.max(0, Math.ceil((p.endsAt * TICK_MS - ctx.clock()) / 1000));
         const where = p === null ? '' : p.round === 0 ? 'Before round 1' : `Round ${p.round}${p.lot > 0 ? `, lot ${p.lot}` : ''}`;
         const text = p === null ? [] : [where, `${PHASE_NAMES[p.phase]}${left === null ? '' : ` (${left} s)`}`];
+        const c = clock;
+        if (p !== null && c !== null && (p.phase === 'clock' || p.phase === 'reveal')) {
+          text.push(`Price: ${c.price}`);
+          if (c.result === 'sold') text.push(`Sold to ${c.winner} for ${c.price}!`);
+          else if (c.result === 'passed') text.push('Passed in: nobody bid.');
+          else text.push(`Still in: ${c.in.join(', ')}`);
+        }
         const key = text.join('\n');
         if (key === last) return;
         last = key;

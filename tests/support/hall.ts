@@ -44,3 +44,40 @@ export async function untilPhase(world: TestWorld, phase: string, round?: number
   }
   throw new Error(`no ${phase} ${round ?? ''} ${lot ?? ''} within ${maxTicks} ticks`);
 }
+
+/** Advances to the Call of a lot, with the seats in their booths. */
+export async function toCall(world: TestWorld, round: number, lot: number): Promise<void> {
+  await untilPhase(world, 'call', round, lot);
+  await world.advance({ ticks: 2 });
+}
+
+/** Steps bots up onto their pads (they stand on their booth's back tile). */
+export async function stepOn(world: TestWorld, players: readonly Bot[]): Promise<void> {
+  await Promise.all(players.map((b) => b.step('north')));
+  await world.advance({ ticks: 1 });
+}
+
+/** Steps bots back off their pads. */
+export async function stepOff(world: TestWorld, players: readonly Bot[]): Promise<void> {
+  await Promise.all(players.map((b) => b.step('south')));
+  await world.advance({ ticks: 1 });
+}
+
+export interface ClockData {
+  round: number;
+  lot: number;
+  price: number;
+  in: string[];
+  out: string[];
+  nextAt: number | null;
+  result: 'sold' | 'passed' | null;
+  winner: string | null;
+}
+/** The clock events a bot received for one lot. */
+export function clockEvents(bot: Bot, round: number, lot: number): ClockData[] {
+  return bot
+    .events()
+    .filter((e) => e.name === 'auction:clock')
+    .map((e) => e.data as ClockData)
+    .filter((d) => d.round === round && d.lot === lot);
+}

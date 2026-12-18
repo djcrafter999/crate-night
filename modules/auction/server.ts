@@ -4,6 +4,7 @@ import type { EntityId, MapId } from '@flagstone-engine/schema';
 import { defineServer } from '@flagstone-engine/server';
 import { defineSystem } from '@flagstone-engine/sim';
 import { boothsPart } from './booths.ts';
+import { clockPart } from './clock.ts';
 import { figures } from './figures.ts';
 import { lotsPart } from './lots-part.ts';
 import { Match } from './match.ts';
@@ -26,8 +27,9 @@ export const auction = defineServer(auctionModule, (ctx): AuctionApi => {
   let match: Match | null = null;
   const lots = lotsPart(ctx, hall);
   const booths = boothsPart(hall);
+  const clock = clockPart(ctx, hall, booths.onPad);
   const startMatch = (players: EntityId[]): void => {
-    match = new Match(ctx, hall, players, [lots, booths, {
+    match = new Match(ctx, hall, players, [lots, booths, clock, {
       closed: (m, winners) => {
         const names = winners.map((w) => w.name).join(' and ');
         chat.system(`Closing time! ${names} ${winners.length > 1 ? 'share' : 'takes'} the night with ${m.coin(winners[0]!)} coin.`, m.audience());
@@ -62,6 +64,10 @@ export const auction = defineServer(auctionModule, (ctx): AuctionApi => {
       return { signed: [...s.onPad.entries()].sort((a, b) => a[0] - b[0]).map(([, id]) => id), startsAt: s.startsAt };
     },
     match: () => match?.view() ?? null,
+    result: () => {
+      const r = match?.result;
+      return r == null ? null : { winner: r.winner?.entity ?? null, price: r.price };
+    },
     lots: () => (match?.lots ?? []).map((l) => ({ ...l, contents: new Map(l.contents) })),
   };
 });
