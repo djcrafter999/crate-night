@@ -31,6 +31,10 @@ scenario('R35, Fast Clock: in its round the clock steps every 350 ms (7 ticks); 
   };
   expect(await gaps(1, 0)).toEqual(new Set([10]));
   expect(await gaps(3, 2)).toEqual(new Set([7]));
+  // The quicker tick sounds only in the Fast Clock round.
+  const ticks = (id: string) => players[0]!.events().filter((e) => e.name === 'audio:play' && (e.data as { id: string }).id === id).length;
+  expect(ticks('crate-night:snd_tick')).toBeGreaterThan(0);
+  expect(ticks('crate-night:snd_tick_fast')).toBeGreaterThan(0);
 }, 60_000);
 
 scenario('R35, Open Lid: each lot of its round names one item drawn from its contents; other rounds name none', async (t) => {
