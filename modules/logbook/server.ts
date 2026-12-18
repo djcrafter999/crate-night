@@ -1,7 +1,17 @@
 import { defineServer } from '@flagstone-engine/server';
 import type { EntityId } from '@flagstone-engine/schema';
 import { type MapInstance, PlayerControlled } from '@flagstone-engine/sim';
-import { EMPTY_RECORD, type LogbookApi, type LogbookRecord, logbookModule, type MatchResult, Record } from './shared.ts';
+import { EMPTY_RECORD, type LogbookApi, type LogbookRecord, logbookModule, type MatchResult, NoteFound, Record } from './shared.ts';
+
+/** A change waiting for a character who is not in the world: a match (R38) or a note found (R37). */
+type Pending = { match: MatchResult } | { note: number };
+const apply = (r: LogbookRecord, p: Pending): LogbookRecord => ('match' in p ? withMatch(r, p.match) : { ...r, notes: [...r.notes, p.note] });
+
+/** R37: the lowest note number from 1 to 12 not yet logged, or null with all 12. */
+export function nextNote(notes: readonly number[]): number | null {
+  for (let n = 1; n <= 12; n++) if (!notes.includes(n)) return n;
+  return null;
+}
 
 /** R38: a record with one more match. */
 export function withMatch(r: LogbookRecord, m: MatchResult): LogbookRecord {
@@ -21,7 +31,8 @@ export const logbook = defineServer(logbookModule, (ctx): LogbookApi => {
   const { world } = ctx;
   /** Results waiting for characters who were not in the world at their match's Closing, in the module's store. */
   const pendingKey = (character: string) => `pending:${character}`;
-  const pending = (character: string): MatchResult[] => (ctx.store.get(pendingKey(character)) as MatchResult[] | undefined) ?? [];
+  const pending = (character: string): Pending[] => (ctx.store.get(pendingKey(character)) as Pending[] | undefined) ?? [];
+  const notes = [...ctx.content('note').values()];
 
   /** The character's entity and instance while they are in the world (lingering included). */
   const find = (character: string): { instance: MapInstance; entity: EntityId } | undefined => {
@@ -33,26 +44,46 @@ export const logbook = defineServer(logbookModule, (ctx): LogbookApi => {
   };
   const read = (instance: MapInstance, entity: EntityId): LogbookRecord => instance.entities.get(entity, Record) ?? EMPTY_RECORD;
 
+  const record = (character: string): LogbookRecord => {
+    const at = find(character);
+    return pending(character).reduce(apply, at === undefined ? EMPTY_RECORD : read(at.instance, at.entity));
+  };
+  /** Applies a change to the character's saved record now, or keeps it for their next login. */
+  const change = (character: string, p: Pending): void => {
+    const at = find(character);
+    if (at === undefined) ctx.store.set(pendingKey(character), [...pending(character), p]);
+    else at.instance.entities.set(at.entity, Record, apply(read(at.instance, at.entity), p));
+  };
+
   // A character entering the world gets the results that waited for them.
   ctx.onPlayerEnter((instance, entity) => {
     const character = instance.entities.get(entity, PlayerControlled)?.characterId;
     if (character === undefined) return;
     const waiting = pending(character);
     if (waiting.length === 0) return;
-    instance.entities.set(entity, Record, waiting.reduce(withMatch, read(instance, entity)));
+    instance.entities.set(entity, Record, waiting.reduce(apply, read(instance, entity)));
     ctx.store.delete(pendingKey(character));
   });
 
   return {
     config: ctx.config,
-    record(character) {
-      const at = find(character);
-      return pending(character).reduce(withMatch, at === undefined ? EMPTY_RECORD : read(at.instance, at.entity));
-    },
+    record,
     addMatch(character, result) {
+      change(character, { match: result });
+    },
+    foundNote(character) {
+      const number = nextNote(record(character).notes);
+      if (number !== null) change(character, { note: number });
       const at = find(character);
-      if (at === undefined) ctx.store.set(pendingKey(character), [...pending(character), result]);
-      else at.instance.entities.set(at.entity, Record, withMatch(read(at.instance, at.entity), result));
+      if (at !== undefined) {
+        const note = notes.find((n) => n.number === number);
+        ctx.notify(
+          NoteFound,
+          number === null || note === undefined ? { number: null, act: null, text: 'A blank page. Whoever wrote the others has nothing more to say.' } : { number, act: note.act, text: note.text },
+          [at.entity],
+        );
+      }
+      return number;
     },
   };
 });

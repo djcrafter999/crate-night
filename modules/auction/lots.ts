@@ -128,7 +128,9 @@ export function valueOf(inventory: InventoryApi, contents: ReadonlyMap<string, n
  */
 export function rollQuiet(inventory: InventoryApi, rng: Rng, round: number, quiet: QuietCrate, sizeId: string, size: CrateSize): Lot {
   const origin: Origin = { name: quiet.name, stencil: null, manifest: quiet.manifest };
-  const contents = rollContents(rng, origin, quiet.rolls);
+  const rolled = rollContents(rng, origin, quiet.rolls);
+  const contents = new Map(rolled);
+  for (const a of quiet.always) contents.set(a.item, (contents.get(a.item) ?? 0) + a.count);
   const hints = hintsOf(inventory, round, 1, sizeId, size, origin, contents);
   return { origin: 'crate-night:quiet_crate', contents, hints: { ...hints, weight: quiet.weightHint } };
 }

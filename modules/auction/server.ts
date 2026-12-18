@@ -15,7 +15,7 @@ import { inspectPart } from './inspect.ts';
 import { expectedValue } from './lots.ts';
 import { STRONGBOX, strongboxOf } from './strongbox.ts';
 import { lotsPart } from './lots-part.ts';
-import { Match } from './match.ts';
+import { Match, type MatchParts } from './match.ts';
 import { paymentPart } from './payment.ts';
 import { guideFrom } from './regulars.ts';
 import { createPurse, regularsPart } from './regulars-part.ts';
@@ -93,6 +93,23 @@ export const auction = defineServer(auctionModule, (ctx): AuctionApi => {
   const regularGuide = guideFrom(inventory, ctx.content('origin'), ctx.content('crate_size'), [...ctx.content('quiet_crate').values()][0], config.rounds, worth);
   const regularDefs = [...ctx.content('regular').entries()].sort((a, b) => a[1].order - b[1].order).map(([id, def]) => ({ id, def }));
 
+  /**
+   * R37: a crate note a human seat wins becomes its next unlogged note at
+   * once (the logbook opens the note reader); every note leaves the bags
+   * at Closing.
+   */
+  const NOTE = 'crate-night:crate_note';
+  const notesPart: MatchParts = {
+    entered(m, phase) {
+      if (phase === 'closing') for (const s of m.seats) if (world.instanceOf(s.entity) !== undefined) inventory.take(s.entity, NOTE, inventory.count(s.entity, NOTE));
+      if (phase !== 'reveal' && phase !== 'last_reveal') return;
+      const winner = m.result?.winner;
+      const found = m.currentLot()?.contents.get(NOTE) ?? 0;
+      if (winner == null || winner.character === null || found === 0 || !ctx.has('logbook')) return;
+      for (let i = 0; i < found; i++) ctx.use('logbook').foundNote(winner.character);
+    },
+  };
+
   const startMatch = (table: (typeof TABLES)[number], players: EntityId[], regularIds: readonly string[] = []): void => {
     const key = `match-${nextKey++}`;
     const hall = world.instances.create(HALL, key);
@@ -144,6 +161,7 @@ export const auction = defineServer(auctionModule, (ctx): AuctionApi => {
         clock,
         sealed,
         payment,
+        notesPart,
         reveal,
         counters,
         collector,

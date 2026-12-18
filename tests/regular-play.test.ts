@@ -62,8 +62,8 @@ function twinGame(): string {
     const o = read<{ manifest: { item: string }[] }>(`content/origin/${f}`);
     files[`content/origin/${f}`] = { ...o, manifest: o.manifest.map(twin) };
   }
-  const q = read<{ manifest: { item: string }[] }>('content/quiet_crate/quiet_crate.json');
-  files['content/quiet_crate/quiet_crate.json'] = { ...q, manifest: q.manifest.map(twin) };
+  const q = read<{ manifest: { item: string }[]; always?: { item: string }[] }>('content/quiet_crate/quiet_crate.json');
+  files['content/quiet_crate/quiet_crate.json'] = { ...q, manifest: q.manifest.map(twin), always: (q.always ?? []).map(twin) };
   return gameWith(CONFIG, files);
 }
 

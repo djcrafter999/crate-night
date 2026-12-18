@@ -29,8 +29,9 @@ for (const seed of [1, 2, 3, 4, 5, 6]) {
       ...[...lot!.contents.keys()].map((item) => SMELLS.indexOf(inventory.item(item)!.tags.find((x) => x.startsWith('smell_'))!.slice(6) as never)),
     );
     expect(h.smell).toBe(SMELLS[strongest]);
-    // One roll of the Quiet Crate's own manifest.
-    expect(lot!.contents.size).toBe(1);
+    // One roll of the Quiet Crate's own manifest, and the crate note it always holds (R37).
+    expect(lot!.contents.size).toBe(2);
+    expect(lot!.contents.get('crate-night:crate_note')).toBe(1);
     // The crate stands on the Last Lot stand with its hints, and the seats are out on the floor.
     const crate = quietCrate(players[0]!);
     expect(crate).toBeDefined();
@@ -41,7 +42,7 @@ for (const seed of [1, 2, 3, 4, 5, 6]) {
   }, 60_000);
 }
 
-scenario('R28: a Quiet Crate with two gold bars inspects as 2 items', async (t) => {
+scenario('R28: a Quiet Crate with two gold bars and its crate note inspects as 3 items', async (t) => {
   const quiet = JSON.parse(readFileSync(`${game}/content/quiet_crate/quiet_crate.json`, 'utf8')) as { manifest: { item: string }[] };
   const world = await t.startGame(
     shortGame({ 'content/quiet_crate/quiet_crate.json': { ...quiet, manifest: quiet.manifest.filter((r) => r.item === 'crate-night:gold_bar') } }),
@@ -52,12 +53,15 @@ scenario('R28: a Quiet Crate with two gold bars inspects as 2 items', async (t) 
   await startMatch(world, players);
   await untilPhase(world, 'last_preview');
   await world.advance({ ticks: 2 });
-  expect([...auction.lots()[0]!.contents]).toEqual([['crate-night:gold_bar', 2]]);
+  expect([...auction.lots()[0]!.contents]).toEqual([
+    ['crate-night:gold_bar', 2],
+    ['crate-night:crate_note', 1],
+  ]);
   const p1 = players[0]!;
   expect((await p1.moveTo(22, 19)).ok).toBe(true);
   expect(await p1.intent('auction:inspect', { entity: quietCrate(p1)!.id })).toMatchObject({ ok: true });
   await world.advance({ ms: 2100 });
-  expect(p1.events().filter((e) => e.name === 'auction:inspect').map((e) => e.data)).toEqual([{ round: 2, lot: 1, items: 2 }]);
+  expect(p1.events().filter((e) => e.name === 'auction:inspect').map((e) => e.data)).toEqual([{ round: 2, lot: 1, items: 3 }]);
   // The weight hint still reads 30 kg, though two gold bars weigh 24 kg and the crate 9.
   expect(auction.lots()[0]!.hints.weight).toBe(30);
 }, 60_000);
