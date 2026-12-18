@@ -449,6 +449,12 @@ nights). Settings are in `docs/engine-notes.md`.
 - **Bid panel** (Last Lot only): a number field, plus and minus 5
   buttons (keys - and =), a Bid button (key B), the seat's coin and own
   bid, a 15 s timer.
+- **Theme (M5):** auction-house paper. Every panel is a cream card with
+  dark serif headings (`modules/auction/theme.ts`); the clock board is a
+  brass frame with lamp-lit numerals; profit is green, loss red, a lot
+  of +100 or more gold. Checked at 1280 x 720 (`captures/theme.ts`): the
+  game's panels do not overlap (the engine's chat can draw over a center
+  window: #121).
 - **Note reader** (popup when a note is found) and the **Logbook**
   panel (`/logbook-open`, the L key, or the notice board): matches,
   wins, best night, best single lot, sets sold by name, the chosen

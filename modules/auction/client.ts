@@ -2,6 +2,7 @@ import { defineClient } from '@flagstone-engine/client';
 import type {} from '@flagstone-engine/audio/client';
 import type {} from '@flagstone-engine/chat/client';
 import { Name } from '@flagstone-engine/sim';
+import { BRASS, BRASS_LIGHT, BRASS_NUMERAL, CARD, GOLD, INK, installTheme, LOSS, MUTED, PROFIT, TWIST } from './theme.ts';
 import {
   auctionModule,
   ClockEvent,
@@ -28,8 +29,7 @@ const QUAY = 'crate-night:quay';
 const HALL = 'crate-night:hall';
 /** The rules card's five lines (content/lines/lines_rules_card.json). */
 const RULES_CARD = 'crate-night:lines_rules_card';
-const BOX = 'background:rgba(20,22,30,0.88);border:1px solid #556;border-radius:6px;padding:6px 10px';
-const GOLD = '#ffd479';
+const BOX = CARD;
 
 type Line = string | { text: string; css?: string };
 /** Replaces an element's lines when they change. */
@@ -73,6 +73,7 @@ export const auction = defineClient(auctionModule, (ctx) => {
   const secondsTo = (tick: number | null) => (tick === null ? null : Math.max(0, Math.ceil((tick * TICK_MS - ctx.clock()) / 1000)));
 
   // R33: the hall's own chat tab (/h from any tab); auctioneer lines arrive as system lines.
+  installTheme(['auction', 'logbook']);
   if (ctx.has('chat')) ctx.use('chat').channel({ channel: 'auction:hall', label: 'Hall', slash: 'h', color: '#f3d9a4' });
   // The harbour at night (gulls, water, a creaking rope) on the ambient channel, on the quay only (M5).
   if (ctx.has('audio')) {
@@ -142,7 +143,7 @@ export const auction = defineClient(auctionModule, (ctx) => {
     hud: true,
     position: 'top-left',
     mount(el) {
-      el.style.cssText = `${BOX};position:fixed;top:8px;left:50%;transform:translateX(-50%);min-width:260px;max-width:330px;display:flex;gap:10px;align-items:center;padding:4px 10px;font-size:12px`;
+      el.style.cssText = `${BRASS};position:fixed;top:8px;left:50%;transform:translateX(-50%);min-width:260px;max-width:330px;display:flex;gap:10px;align-items:center;padding:4px 10px;font-size:12px`;
       const text = document.createElement('div');
       text.style.cssText = 'text-align:left;line-height:1.25';
       const big = document.createElement('div');
@@ -160,9 +161,9 @@ export const auction = defineClient(auctionModule, (ctx) => {
         el.dataset.phase = p.phase;
         const left = secondsTo(p.endsAt);
         const title = p.round === 0 ? 'Crate Night' : p.round > ctx.config.rounds ? 'The Last Lot' : `Round ${p.round} of ${ctx.config.rounds}${p.lot > 0 ? `, lot ${p.lot}` : ''}`;
-        const rows: Line[] = [{ text: `${title}: ${PHASE_NAMES[p.phase]}${left === null ? '' : ` (${left} s)`}`, css: `font-weight:bold;color:${GOLD}` }];
+        const rows: Line[] = [{ text: `${title}: ${PHASE_NAMES[p.phase]}${left === null ? '' : ` (${left} s)`}`, css: `font-weight:bold;color:${BRASS_LIGHT}` }];
         // R35: the round's twist, under the title for the whole round.
-        if (p.twist !== null && p.round > 0 && p.round <= ctx.config.rounds) rows.push({ text: `Twist: ${p.twist}`, css: 'color:#f9a;font-weight:bold' });
+        if (p.twist !== null && p.round > 0 && p.round <= ctx.config.rounds) rows.push({ text: `Twist: ${p.twist}`, css: 'color:#f0a0c0;font-weight:bold' });
         const right: Line[] = [];
         const lot = p.lot > 0 ? round?.lots.find((l) => l.lot === p.lot) : undefined;
         if (lot !== undefined && (p.phase === 'call' || p.phase === 'clock' || p.phase === 'reveal' || p.phase === 'sealed_bid' || p.phase === 'last_reveal'))
@@ -173,15 +174,15 @@ export const auction = defineClient(auctionModule, (ctx) => {
           right.push(
             lastResult.winner === null
               ? { text: 'Passed in', css: 'font-size:18px;font-weight:bold' }
-              : { text: `${lastResult.price}`, css: 'font-size:30px;font-weight:bold' },
+              : { text: `${lastResult.price}`, css: `font-size:32px;${BRASS_NUMERAL}` },
           );
-          if (lastResult.winner !== null) rows.push({ text: `Sold to ${lastResult.winner} for ${lastResult.price}!`, css: `color:${GOLD}` });
+          if (lastResult.winner !== null) rows.push({ text: `Sold to ${lastResult.winner} for ${lastResult.price}!`, css: `color:${BRASS_LIGHT}` });
           rows.push(`Bids: ${(lastResult.bids ?? []).map((b) => `${b.name} ${b.amount}`).join(', ') || 'none'}`);
         }
         const c = clock;
         if (c !== null && (p.phase === 'clock' || p.phase === 'reveal')) {
-          right.push({ text: `${c.price}`, css: 'font-size:30px;font-weight:bold' });
-          if (c.result === 'sold') rows.push({ text: `Sold to ${c.winner} for ${c.price}!`, css: `color:${GOLD}` });
+          right.push({ text: `${c.price}`, css: `font-size:32px;${BRASS_NUMERAL}` });
+          if (c.result === 'sold') rows.push({ text: `Sold to ${c.winner} for ${c.price}!`, css: `color:${BRASS_LIGHT}` });
           else if (c.result === 'passed') rows.push('Passed in: nobody bid.');
           else rows.push(`In: ${c.in.join(', ')}`);
         }
@@ -227,7 +228,7 @@ export const auction = defineClient(auctionModule, (ctx) => {
         for (const s of [...standings].sort((a, b) => b.coin - a.coin || b.lots - a.lots))
           rows.push({
             text: `${s.booth}. ${s.name}${s.title === undefined ? '' : ` (${s.title})`}: ${s.coin} coin, ${s.lots} lot${s.lots === 1 ? '' : 's'}${s.away === 'left' ? ' (left)' : s.away === 'away' ? ' (away)' : ''}`,
-            css: s.away !== undefined || s.inLot === false ? 'color:#777' : s.inLot === true ? 'color:#9f9' : '',
+            css: s.away !== undefined || s.inLot === false ? `color:${MUTED}` : s.inLot === true ? `color:${PROFIT};font-weight:bold` : '',
           });
         lines(text, rows, last);
       });
@@ -254,7 +255,7 @@ export const auction = defineClient(auctionModule, (ctx) => {
             const done = results.some((x) => x.round === r.round && x.lot === l.lot);
             rows.push({
               text: r.round > ctx.config.rounds ? `The Quiet Crate: ${l.size}, ${l.stencil}, ${l.weight} kg (packed with straw), ${smell(l.smell)}` : `${l.lot}. ${l.size} ${l.stencil}, ${l.weight} kg, ${smell(l.smell)}${l.peek === undefined ? '' : `; peek: ${l.peek}`}`,
-              css: done ? 'color:#777;text-decoration:line-through' : l.lot === phase.lot ? `color:${GOLD}` : '',
+              css: done ? `color:${MUTED};text-decoration:line-through` : l.lot === phase.lot ? `color:${GOLD}` : '',
             });
           }
         }
@@ -266,7 +267,7 @@ export const auction = defineClient(auctionModule, (ctx) => {
               x.winner === null
                 ? `${x.round > ctx.config.rounds ? 'Last Lot' : `R${x.round} lot ${x.lot}`}: passed in (worth ${x.value})`
                 : `${x.round > ctx.config.rounds ? 'Last Lot' : `R${x.round} lot ${x.lot}`}: ${x.winner} paid ${x.price}${x.duty === undefined ? '' : ` + ${x.duty} duty`}, worth ${x.value} (${signed(x.profit)})`,
-            css: x.winner === null ? 'color:#aab' : x.profit >= 0 ? 'color:#9f9' : 'color:#f99',
+            css: x.winner === null ? `color:${MUTED}` : x.profit >= 100 ? `color:${GOLD};font-weight:bold` : x.profit >= 0 ? `color:${PROFIT}` : `color:${LOSS}`,
           });
           rows.push({ text: `   ${x.contents.map((c) => `${c.count > 1 ? `${c.count} x ` : ''}${c.name}`).join(', ')}`, css: 'color:#bbc;font-size:11px' });
         }
@@ -350,7 +351,7 @@ export const auction = defineClient(auctionModule, (ctx) => {
                 `${h.size === 'large' ? 'Large' : 'Small'} crate, ${h.stencil === 'no stencil' ? 'no stencil' : `${h.stencil} stencil`}`,
                 h.round > ctx.config.rounds ? `Weight: ${h.weight} kg (packed to weight with straw)` : `Weight: ${h.weight} kg exactly`,
                 `Smells of ${smell(h.smell)}`,
-                ...(h.peek === undefined ? [] : [{ text: `Through the loose lid: ${h.peek}`, css: 'color:#f9a' }]),
+                ...(h.peek === undefined ? [] : [{ text: `Through the loose lid: ${h.peek}`, css: `color:${TWIST}` }]),
                 `Opening price: ${h.opening}`,
               ],
           last,
@@ -367,7 +368,7 @@ export const auction = defineClient(auctionModule, (ctx) => {
         if (leaning !== null && !previewing) leaning = null;
         const share = leaning !== null && leaning.key === key ? Math.min(1, (performance.now() - leaning.since) / ctx.config.inspectMs) : 0;
         ring.hidden = share === 0;
-        ring.style.background = `conic-gradient(${GOLD} ${share * 360}deg, #334 0deg)`;
+        ring.style.background = `conic-gradient(${GOLD} ${share * 360}deg, #d8c8a0 0deg)`;
         button.disabled = leaning !== null;
         note.textContent =
           known !== undefined
@@ -422,7 +423,7 @@ export const auction = defineClient(auctionModule, (ctx) => {
             const held = set.items.filter((i) => i.held).length;
             const ready = held === set.items.length;
             const head = document.createElement('div');
-            head.style.cssText = `font-weight:bold;color:${ready ? GOLD : '#dde'}`;
+            head.style.cssText = `font-weight:bold;color:${ready ? GOLD : INK}`;
             head.textContent = `${set.name}: ${held}/${set.items.length}, pays ${set.pays} (bonus ${set.bonus})`;
             const items = document.createElement('div');
             items.style.cssText = 'font-size:12px';
@@ -537,7 +538,7 @@ export const auction = defineClient(auctionModule, (ctx) => {
           [
             { text: 'The Quiet Crate: sealed bid', css: `font-weight:bold;color:${GOLD}` },
             `Your coin: ${myCoin() ?? '?'}   Time left: ${left ?? 0} s`,
-            { text: myBid === null ? 'You have not bid.' : `Your bid: ${myBid}`, css: myBid === null ? 'color:#bbc' : 'color:#9f9;font-weight:bold' },
+            { text: myBid === null ? 'You have not bid.' : `Your bid: ${myBid}`, css: myBid === null ? `color:${MUTED}` : `color:${PROFIT};font-weight:bold` },
           ],
           last,
         );
@@ -597,7 +598,7 @@ export const auction = defineClient(auctionModule, (ctx) => {
           rows.push(
             { text: `Table ${t.table}: ${t.signed.length} / ${t.pads}`, css: `font-weight:bold;color:${GOLD}` },
             t.signed.length === 0 ? `Stand on a ${t.table === 'A' ? 'blue' : 'orange'} pad to sign.` : t.signed.join(', '),
-            ...(t.regulars.length > 0 ? [{ text: `With the house: ${t.regulars.join(', ')}`, css: 'color:#cbb' }] : []),
+            ...(t.regulars.length > 0 ? [{ text: `With the house: ${t.regulars.join(', ')}`, css: `color:${MUTED}` }] : []),
             t.full ? 'The hall is full: next table in a moment.' : left === null ? 'Starts when 4 have signed.' : `Match starts in ${left} s`,
           );
         }
