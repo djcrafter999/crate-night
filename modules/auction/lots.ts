@@ -101,6 +101,17 @@ export function hintsOf(
   };
 }
 
+/**
+ * The expected value of a crate from this manifest with `rolls` rolls: rolls
+ * times the mean value of one roll (each row's chance times its item's value
+ * times its mean count). The regulars' price guide; server side only.
+ */
+export function expectedValue(inventory: InventoryApi, origin: Origin, rolls: number): number {
+  const total = origin.manifest.reduce((n, r) => n + r.weight, 0);
+  const perRoll = origin.manifest.reduce((v, r) => v + (r.weight / total) * (inventory.item(r.item)?.value ?? 0) * ((r.min + r.max) / 2), 0);
+  return perRoll * rolls;
+}
+
 /** Total value of a lot's contents at the pawnbroker's price (the items' value). */
 export function valueOf(inventory: InventoryApi, contents: ReadonlyMap<string, number>): number {
   let v = 0;
