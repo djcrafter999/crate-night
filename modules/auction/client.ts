@@ -90,7 +90,7 @@ export const auction = defineClient(auctionModule, (ctx) => {
   let round: { round: number; lots: { lot: number; size: string; stencil: string; weight: number; smell: string; peek?: string }[] } | null = null;
   type Reveal = { round: number; lot: number; stencil: string; size: string; contents: { name: string; count: number }[]; value: number; price: number; profit: number; winner: string | null; duty?: number; bids?: { name: string; amount: number }[] };
   const results: Reveal[] = [];
-  let standings: { name: string; booth: number; coin: number; lots: number; inLot: boolean | null; away?: 'left' | 'away' }[] = [];
+  let standings: { name: string; booth: number; coin: number; lots: number; inLot: boolean | null; away?: 'left' | 'away'; title?: string }[] = [];
   ctx.on(TableEvent, (t) => {
     tables.set(t.table, t);
   });
@@ -215,7 +215,7 @@ export const auction = defineClient(auctionModule, (ctx) => {
         const rows: Line[] = [{ text: 'Standings', css: `font-weight:bold;color:${GOLD}` }];
         for (const s of [...standings].sort((a, b) => b.coin - a.coin || b.lots - a.lots))
           rows.push({
-            text: `${s.booth}. ${s.name}: ${s.coin} coin, ${s.lots} lot${s.lots === 1 ? '' : 's'}${s.away === 'left' ? ' (left)' : s.away === 'away' ? ' (away)' : ''}`,
+            text: `${s.booth}. ${s.name}${s.title === undefined ? '' : ` (${s.title})`}: ${s.coin} coin, ${s.lots} lot${s.lots === 1 ? '' : 's'}${s.away === 'left' ? ' (left)' : s.away === 'away' ? ' (away)' : ''}`,
             css: s.away !== undefined || s.inLot === false ? 'color:#777' : s.inLot === true ? 'color:#9f9' : '',
           });
         lines(text, rows, last);

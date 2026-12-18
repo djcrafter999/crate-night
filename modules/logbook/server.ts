@@ -1,8 +1,9 @@
 import type {} from '@flagstone-engine/audio/shared';
+import type {} from '@flagstone-engine/chat/shared';
 import { defineServer } from '@flagstone-engine/server';
 import type { EntityId } from '@flagstone-engine/schema';
 import { type MapInstance, OK, PlayerControlled } from '@flagstone-engine/sim';
-import { EMPTY_RECORD, type LogbookApi, LogbookEvent, type LogbookRecord, logbookModule, type MatchResult, NoteFound, OpenIntent, Record } from './shared.ts';
+import { EMPTY_RECORD, earnedTitles, TITLES, type LogbookApi, LogbookEvent, type LogbookRecord, logbookModule, type MatchResult, NoteFound, OpenIntent, Record, RecordSchema } from './shared.ts';
 
 /** A change waiting for a character who is not in the world: a match (R38) or a note found (R37). */
 type Pending = { match: MatchResult } | { note: number };
@@ -66,8 +67,10 @@ export const logbook = defineServer(logbookModule, (ctx): LogbookApi => {
     ctx.store.delete(pendingKey(character));
   });
 
-  /** Set names for the panel: the auction module, which owns the sets, names them (nameSets). */
-  let setName = (id: string): string => id;
+  /** The game's sets: the auction module, which owns them, gives them (describeSets). */
+  let allSets: readonly { id: string; name: string }[] = [];
+  const setName = (id: string): string => allSets.find((x) => x.id === id)?.name ?? id;
+  const titles = (character: string) => earnedTitles(record(character), allSets.map((x) => x.id));
   /** R38: the Logbook panel, to one player in the world. */
   const show = (player: EntityId): void => {
     const instance = world.instanceOf(player);
@@ -79,6 +82,7 @@ export const logbook = defineServer(logbookModule, (ctx): LogbookApi => {
       {
         name: ctx.players().find((p) => p.entity === player)?.name ?? '',
         record: r,
+        titles: titles(pc.characterId),
         notes: r.notes.flatMap((n) => notes.filter((x) => x.number === n).map((x) => ({ number: x.number, act: x.act, text: x.text }))),
         sets: Object.entries(r.sets)
           .map(([id, times]) => ({ name: setName(id), times }))
@@ -104,15 +108,74 @@ export const logbook = defineServer(logbookModule, (ctx): LogbookApi => {
     },
   });
 
+  // R39: choosing an earned title to show in standings (no name: show none).
+  ctx.command({
+    name: 'logbook-title',
+    role: 'player',
+    usage: '[title]',
+    description: `Show an earned title in standings: ${TITLES.join(', ')}. With no title, show none (R39).`,
+    run: (args, actor) => {
+      const player = ctx.players().find((p) => p.online && p.account === actor.name);
+      const at = player === undefined ? undefined : find(world.instanceOf(player.entity)?.entities.get(player.entity, PlayerControlled)?.characterId ?? '');
+      if (player === undefined || at === undefined) return { ok: false, output: 'You are not in the world.' };
+      const character = at.instance.entities.get(at.entity, PlayerControlled)!.characterId;
+      const wanted = args.join(' ').trim();
+      const r = read(at.instance, at.entity);
+      if (wanted === '') {
+        at.instance.entities.set(at.entity, Record, { ...r, title: null });
+        return { ok: true, output: 'You show no title.' };
+      }
+      const title = TITLES.find((t) => t.toLowerCase() === wanted.toLowerCase());
+      if (title === undefined) return { ok: false, output: `No title called "${wanted}". The titles: ${TITLES.join(', ')}.` };
+      if (!titles(character).includes(title)) return { ok: false, output: `You have not earned ${title} yet.` };
+      at.instance.entities.set(at.entity, Record, { ...r, title });
+      return { ok: true, output: `You now show the title ${title}.` };
+    },
+  });
+
+  // For captures and playtests: an admin sets fields of a player's record, as JSON (`/logbook-set capture {"wins":10}`).
+  ctx.command({
+    name: 'logbook-set',
+    role: 'admin',
+    usage: '<player> <json>',
+    description: "Set fields of an online player's logbook record, for captures and playtests.",
+    run: (args) => {
+      const [name, ...rest] = args;
+      const player = ctx.players().find((p) => p.online && p.name === name);
+      const instance = player === undefined ? undefined : world.instanceOf(player.entity);
+      if (player === undefined || instance === undefined) return { ok: false, output: `No player ${name ?? ''} online.` };
+      const parsed = RecordSchema.partial().safeParse((() => {
+        try {
+          return JSON.parse(rest.join(' '));
+        } catch {
+          return null;
+        }
+      })());
+      if (!parsed.success) return { ok: false, output: 'Give the fields as JSON, such as {"wins":10,"title":"Regular"}.' };
+      instance.entities.set(player.entity, Record, { ...read(instance, player.entity), ...parsed.data });
+      return { ok: true, output: `Set ${Object.keys(parsed.data).join(', ')} for ${name}.` };
+    },
+  });
+
   return {
     config: ctx.config,
     show,
-    nameSets(lookup) {
-      setName = lookup;
+    describeSets(sets) {
+      allSets = [...sets];
+    },
+    titles,
+    shownTitle(character) {
+      return record(character).title;
     },
     record,
     addMatch(character, result) {
+      const before = titles(character);
       change(character, { match: result });
+      // R39: a title earned at Closing is named to its player (one who is gone sees it in the Logbook).
+      const at = find(character);
+      const fresh = titles(character).filter((t) => !before.includes(t));
+      if (at !== undefined && fresh.length > 0 && ctx.has('chat'))
+        for (const t of fresh) ctx.use('chat').system(`Title earned: ${t}. Choose it with /logbook-title ${t}.`, [at.entity]);
     },
     foundNote(character) {
       const number = nextNote(record(character).notes);
