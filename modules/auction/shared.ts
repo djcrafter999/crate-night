@@ -132,6 +132,45 @@ export const TableEvent = defineEvent({
   broadcast: false,
 });
 
+export const PHASES = [
+  'gathering',
+  'preview',
+  'call',
+  'clock',
+  'reveal',
+  'sell_break',
+  'last_call',
+  'closing',
+] as const;
+export type Phase = (typeof PHASES)[number];
+
+/** The match's phase changed (R6): sent to everyone in the hall. */
+export const PhaseEvent = defineEvent({
+  name: 'auction:phase',
+  schema: z.strictObject({
+    phase: z.enum(PHASES),
+    /** Round 1 to 5 (0 in Gathering). */
+    round: z.number().int(),
+    /** Lot 1 to 4 within the round (0 outside lots). */
+    lot: z.number().int(),
+    /** Server tick the phase started at. */
+    at: z.number().int(),
+    /** Server tick it ends at, or null when it ends by bidding (the Clock). */
+    endsAt: z.number().int().nullable(),
+  }),
+  broadcast: false,
+});
+
+/** A match ended: the winners (R7). */
+export const ClosingEvent = defineEvent({
+  name: 'auction:closing',
+  schema: z.strictObject({
+    winners: z.array(z.string()),
+    standings: z.array(z.strictObject({ name: z.string(), coin: z.number().int(), lots: z.number().int() })),
+  }),
+  broadcast: false,
+});
+
 export const auctionModule = defineModule({
   id: 'auction',
   version: '0.1.0',
@@ -148,7 +187,7 @@ export const auctionModule = defineModule({
   entityTypes: { figure: FigureProps, plinth_crate: PlinthCrateProps, stage_crate: StageCrateProps },
   components: { FigureTag },
   intents: { TalkIntent },
-  events: { TableEvent },
+  events: { TableEvent, PhaseEvent, ClosingEvent },
 });
 
 /** What other modules and scripts get from ctx.use('auction'). */
@@ -160,11 +199,27 @@ export interface AuctionApi {
   match(): MatchView | null;
 }
 
+/** One seat of a match as the API shows it. */
+export interface SeatView {
+  readonly entity: EntityId;
+  readonly name: string;
+  /** Booth 1 to 8. */
+  readonly booth: number;
+  readonly coin: number;
+  readonly lotsWon: number;
+}
+
 /** A running match as the API shows it. */
 export interface MatchView {
   /** Seats' entities, in booth order (booth 1 first). */
   readonly seats: readonly EntityId[];
+  readonly seatViews: readonly SeatView[];
   readonly startedAt: number;
+  readonly phase: Phase;
+  readonly round: number;
+  readonly lot: number;
+  /** Tick the phase ends at (null while the clock runs). */
+  readonly endsAt: number | null;
 }
 
 declare module '@flagstone-engine/sim' {

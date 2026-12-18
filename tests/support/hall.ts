@@ -25,3 +25,22 @@ export async function sign(bot: Bot, i: number, world?: TestWorld): Promise<void
   }
   throw new Error(`${bot.self().name} could not reach pad ${i}`);
 }
+
+/** Signs the first four (or all) bots and advances until the match has started. */
+export async function startMatch(world: TestWorld, players: readonly Bot[]): Promise<void> {
+  for (const [i, b] of players.entries()) await sign(b, i, world);
+  const auction = world.server.modules.use('auction');
+  for (let i = 0; i < 2000 && auction.match() === null; i++) await world.advance({ ticks: 1 });
+  if (auction.match() === null) throw new Error('the match did not start');
+}
+
+/** Advances until the match is in a phase (and round and lot, if given). */
+export async function untilPhase(world: TestWorld, phase: string, round?: number, lot?: number, maxTicks = 20_000): Promise<void> {
+  const auction = world.server.modules.use('auction');
+  for (let i = 0; i < maxTicks; i++) {
+    const m = auction.match();
+    if (m !== null && m.phase === phase && (round === undefined || m.round === round) && (lot === undefined || m.lot === lot)) return;
+    await world.advance({ ticks: 1 });
+  }
+  throw new Error(`no ${phase} ${round ?? ''} ${lot ?? ''} within ${maxTicks} ticks`);
+}

@@ -1,5 +1,5 @@
 import { defineClient } from '@flagstone-engine/client';
-import { auctionModule, FigureTag, TableEvent, TalkIntent } from './shared.ts';
+import { auctionModule, FigureTag, type Phase, PhaseEvent, TableEvent, TalkIntent } from './shared.ts';
 
 const TICK_MS = 50;
 
@@ -48,6 +48,51 @@ export const auction = defineClient(auctionModule, (ctx) => {
             const d = document.createElement('div');
             d.textContent = line;
             if (i === 0) d.style.cssText = 'font-weight:bold;color:#ffd479';
+            return d;
+          }),
+        );
+      });
+      return undefined;
+    },
+  });
+  // The phase banner (R6): which part of the night it is and how long it lasts.
+  const PHASE_NAMES: Record<Phase, string> = {
+    gathering: 'Gathering',
+    preview: 'Preview: look at the crates',
+    call: 'The Call: step onto your pad',
+    clock: 'The clock is running',
+    reveal: 'Reveal',
+    sell_break: 'Sell break: the pawnbroker is open',
+    last_call: 'Last Call: sell what you can',
+    closing: 'Closing time',
+  };
+  let phase: { phase: Phase; round: number; lot: number; endsAt: number | null } | null = null;
+  ctx.on(PhaseEvent, (p) => {
+    phase = p;
+  });
+  ctx.panel({
+    id: 'auction:phase',
+    title: 'Phase',
+    hud: true,
+    position: 'top-right',
+    mount(el) {
+      el.style.cssText = 'background:rgba(20,22,30,0.85);border:1px solid #556;border-radius:6px;padding:6px 10px;min-width:200px';
+      let last = '';
+      ctx.onFrame(() => {
+        const p = phase;
+        const left = p?.endsAt == null ? null : Math.max(0, Math.ceil((p.endsAt * TICK_MS - ctx.clock()) / 1000));
+        const where = p === null ? '' : p.round === 0 ? 'Before round 1' : `Round ${p.round}${p.lot > 0 ? `, lot ${p.lot}` : ''}`;
+        const text = p === null ? [] : [where, `${PHASE_NAMES[p.phase]}${left === null ? '' : ` (${left} s)`}`];
+        const key = text.join('\n');
+        if (key === last) return;
+        last = key;
+        el.hidden = text.length === 0;
+        el.dataset.phase = p?.phase ?? '';
+        el.replaceChildren(
+          ...text.map((line, i) => {
+            const d = document.createElement('div');
+            d.textContent = line;
+            if (i === 1) d.style.cssText = 'font-weight:bold;color:#ffd479';
             return d;
           }),
         );
