@@ -13,6 +13,23 @@
     ]
   },
   "permissions": {
-    "allow": ["Bash(npx flagstone:*)", "Bash(npm ci:*)", "Bash(npm install:*)", "Bash(npm test:*)", "Bash(npm run:*)"]
+    "allow": [
+      "Bash(npx flagstone:*)",
+      "Bash(npm ci:*)",
+      "Bash(npm install:*)",
+      "Bash(npm test:*)",
+      "Bash(npm run:*)"
+    ]
+  },
+  "extraKnownMarketplaces": {
+    "flagstone-studio": {
+      "source": {
+        "source": "github",
+        "repo": "djcrafter999/flagstone-studio"
+      }
+    }
+  },
+  "enabledPlugins": {
+    "flagstone-studio@flagstone-studio": true
   }
 }

@@ -10,6 +10,20 @@ A Flagstone game (top-down, tile-based, multiplayer, in the browser).
 3. The open issues of this repository that the task touches: they are
    the backlog.
 
+## Plugin
+
+`.claude/settings.json` adds the `flagstone-studio` marketplace and
+enables its plugin (skills for making Flagstone games, such as drawing
+pixel art in code). Claude Code offers to install it when it trusts this
+folder. To install it by hand:
+
+```
+/plugin marketplace add djcrafter999/flagstone-studio
+/plugin install flagstone-studio@flagstone-studio
+```
+
+The marketplace repository is private: you need GitHub access to it.
+
 ## How to work
 
 - Change the game in small steps. After each: `npx flagstone validate`,
