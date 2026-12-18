@@ -9,6 +9,7 @@ export const AuctionConfigSchema = z.strictObject({
   minSeats: z.number().int().min(1).max(8).default(4).describe('Signed players that start the countdown (R2).'),
   maxSeats: z.number().int().min(1).max(8).default(8).describe('Signing pads and booths per table (R1).'),
   stake: z.number().int().min(0).default(300).describe('Coin every seat has when a match starts (R5).'),
+  maxHalls: z.number().int().min(1).default(12).describe('Hall copies (matches) that may run at once (R4).'),
   countdownMs: ms(20_000, 'Starting countdown once minSeats are signed (R2).'),
   fullCountdownMs: ms(5_000, 'Countdown once every pad is taken, if sooner (R2).'),
   gatheringMs: ms(20_000, 'Gathering before round 1 (R6).'),
@@ -172,13 +173,15 @@ export const YourBidEvent = defineEvent({
 export const TableEvent = defineEvent({
   name: 'auction:table',
   schema: z.strictObject({
+    /** Which signing table on the quay: A or B. */
+    table: z.string(),
     /** Names of the signed players, in pad order (pad 1 first; empty pads left out). */
     signed: z.array(z.string()),
     pads: z.number().int(),
     /** Server tick the countdown ends at, or null when there is none. */
     startsAt: z.number().int().nullable(),
-    /** A match is running: the table waits for it to end. */
-    busy: z.boolean(),
+    /** Every hall copy is in use: the table waits for one to end (R4). */
+    full: z.boolean(),
   }),
   broadcast: false,
 });
@@ -319,6 +322,7 @@ export const auctionModule = defineModule({
   version: '0.1.0',
   dependsOn: ['inventory', 'shops', 'chat'],
   optionalDependsOn: ['particles', 'audio'],
+  instancePolicies: { perMatch: "One copy of the map per match (R4): a match's seats go to its copy; nobody else gets in." },
   configSchema: AuctionConfigSchema,
   contentTypes: {
     crate_size: CrateSizeSchema,
@@ -338,16 +342,18 @@ export const auctionModule = defineModule({
 /** What other modules and scripts get from ctx.use('auction'). */
 export interface AuctionApi {
   readonly config: AuctionConfig;
-  /** Who is signed at the hall's table, in pad order, and when the countdown ends (tick, or null). */
-  table(): { signed: EntityId[]; startsAt: number | null };
-  /** The running match, or null. */
-  match(): MatchView | null;
-  /** How the current lot ended (winner null: passed in), once it is decided. */
-  result(): { winner: EntityId | null; price: number } | null;
+  /** Who is signed at a quay table (A, the default, or B), in pad order, and when the countdown ends (tick, or null). */
+  table(name?: string): { signed: EntityId[]; startsAt: number | null; full: boolean };
+  /** A running match by its hall copy's key; without one, the match started last that still runs. Null if none. */
+  match(key?: string): MatchView | null;
+  /** Every running match, oldest first. */
+  matches(): MatchView[];
+  /** How a match's current lot ended (winner null: passed in), once it is decided (default: the match started last). */
+  result(key?: string): { winner: EntityId | null; price: number } | null;
   /** The price guide: the expected value of a crate of this origin and size (content IDs), server side only. */
   guide(origin: string, size: string): number | undefined;
-  /** This round's lots with their contents: server side only (tests, the regulars of M3). */
-  lots(): Lot[];
+  /** A match's lots this round with their contents (default: the match started last): server side only, for tests. */
+  lots(key?: string): Lot[];
 }
 
 /** One seat of a match as the API shows it. */
@@ -362,6 +368,10 @@ export interface SeatView {
 
 /** A running match as the API shows it. */
 export interface MatchView {
+  /** The key of the match's hall copy (`match-<n>`). */
+  readonly key: string;
+  /** The quay table it was signed at (A or B). */
+  readonly table: string;
   /** Seats' entities, in booth order (booth 1 first). */
   readonly seats: readonly EntityId[];
   readonly seatViews: readonly SeatView[];

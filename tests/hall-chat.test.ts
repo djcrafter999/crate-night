@@ -1,26 +1,14 @@
-import { readFileSync } from 'node:fs';
 import { scenario } from '@flagstone-engine/testkit';
 import { expect } from 'vitest';
-import { game, gameCopy } from './support/game-copy.ts';
+import { game } from './support/game-copy.ts';
 import { bots, startMatch, untilPhase } from './support/hall.ts';
 
-/** The game with a second map, `crate-night:yard` (a copy of the hall's floor without its figures), to stand outside the hall. */
-const withYard = () =>
-  gameCopy({
-    'content/maps/yard/map.json': readFileSync(`${game}/content/maps/hall/map.json`, 'utf8'),
-    'content/maps/yard/entities.json': [{ id: 'start', type: 'spawn_point', x: 21, y: 24 }],
-    'content/maps/yard/chunks/0/0_0.json': readFileSync(`${game}/content/maps/hall/chunks/0/0_0.json`, 'utf8'),
-    'content/maps/yard/chunks/0/1_0.json': readFileSync(`${game}/content/maps/hall/chunks/0/1_0.json`, 'utf8'),
-  });
-
 scenario('R33: a line on the hall channel reaches everyone in the hall and nobody outside it; global and whisper still work', async (t) => {
-  const world = await t.startGame(withYard(), { seed: 2 });
+  const world = await t.startGame(game, { seed: 2 });
   const players = await bots(world, 4);
   const [p1, p2, p3, p4] = players;
   const outside = await world.bot('outside');
-  expect(world.command('teleport outside 21 24 0 crate-night:yard').ok).toBe(true);
-  await world.advance({ ticks: 3 });
-  expect(outside.mapId()).toBe('crate-night:yard');
+  expect(outside.mapId()).toBe('crate-night:quay');
   await startMatch(world, players);
   await untilPhase(world, 'preview', 1);
 
@@ -34,9 +22,9 @@ scenario('R33: a line on the hall channel reaches everyone in the hall and nobod
   expect(outside.heard().some((l) => l.text.includes('saffron'))).toBe(false);
 
   // From outside the hall the channel is refused.
-  expect(world.server.modules.use('chat').say(world.instance('crate-night:yard')!, outside.self().id as never, 'auction:hall', 'hello?')).toEqual({ ok: false, code: 'not_in_hall' });
+  expect(world.server.modules.use('chat').say(world.instance('crate-night:quay')!, outside.self().id as never, 'auction:hall', 'hello?')).toEqual({ ok: false, code: 'not_in_hall' });
 
-  // The auctioneer's lines go to the match's seats only (system lines), never to the yard.
+  // The auctioneer's lines go to the match's seats only (system lines), never to the quay.
   expect(p2!.heard().some((l) => l.channel === 'system' && l.text.startsWith('Vole:'))).toBe(true);
   expect(outside.heard().some((l) => l.text.startsWith('Vole:'))).toBe(false);
 

@@ -48,10 +48,10 @@ export function clockPart(
       fx?.attach(e, GLOW);
     }
   };
-  const send = (m: Match): void => {
-    glow(m);
+  const send = (m: Match, only?: readonly EntityId[]): void => {
+    if (only === undefined) glow(m);
     m.inLot = inLot.map((s) => s.entity);
-    const to = m.audience();
+    const to = only ?? m.audience();
     if (to.length === 0) return;
     ctx.notify(
       ClockEvent,
@@ -99,6 +99,9 @@ export function clockPart(
 
   return {
     stageCrate: () => crate,
+    arrived(m, entity) {
+      if (m.phase === 'clock' || ((m.phase === 'reveal' || m.phase === 'call') && m.result !== null)) send(m, [entity]);
+    },
     state: () => (nextAt === null && inLot.length === 0 ? null : { price, in: inLot.map((s) => s.entity) }),
     entered(m, phase) {
       if (phase === 'call' || phase === 'sealed_bid') {

@@ -73,7 +73,7 @@ export function revealPart(
   };
   const seatsOf = (m: Match): EntityId[] => m.seats.map((s) => s.entity).filter((e) => m.instance.entities.exists(e));
 
-  const standings = (m: Match, force = false): void => {
+  const standings = (m: Match, force = false, only?: readonly EntityId[]): void => {
     const inLot = m.phase === 'clock' ? m.inLot : null;
     const seats = m.seats.map((s) => ({
       name: s.name,
@@ -83,6 +83,10 @@ export function revealPart(
       inLot: inLot === null ? null : inLot.includes(s.entity),
     }));
     const key = JSON.stringify(seats);
+    if (only !== undefined) {
+      ctx.notify(StandingsEvent, { seats }, only);
+      return;
+    }
     if (!force && key === lastStandings) return;
     lastStandings = key;
     const to = m.audience();
@@ -92,6 +96,7 @@ export function revealPart(
   return {
     say,
     tick: (m) => standings(m),
+    arrived: (m, entity) => standings(m, true, [entity]),
     entered(m, phase) {
       const lot = m.currentLot();
       switch (phase) {

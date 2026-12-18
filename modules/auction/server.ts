@@ -3,7 +3,7 @@ import type {} from '@flagstone-engine/inventory/shared';
 import type { EntityId, MapId } from '@flagstone-engine/schema';
 import { defineServer } from '@flagstone-engine/server';
 import { ItemSold } from '@flagstone-engine/shops/shared';
-import { defineSystem, PlayerControlled } from '@flagstone-engine/sim';
+import { defineSystem, type MapInstance, PlayerControlled, reject } from '@flagstone-engine/sim';
 import { boothsPart } from './booths.ts';
 import { clockPart } from './clock.ts';
 import { countersPart } from './counters.ts';
@@ -15,22 +15,39 @@ import { lotsPart } from './lots-part.ts';
 import { Match } from './match.ts';
 import { paymentPart } from './payment.ts';
 import { names, revealPart } from './reveal.ts';
-import { type AuctionApi, auctionModule } from './shared.ts';
+import { type AuctionApi, auctionModule, BidIntent, InspectIntent } from './shared.ts';
 import { sealedPart } from './sealed.ts';
 import { signingTable } from './table.ts';
 
 const HALL = 'crate-night:hall' as MapId;
-/** Where seats go after Closing in M1 and M2: the gathering spot (content.md). */
-const GATHERING = { x: 21, y: 24 };
+const QUAY = 'crate-night:quay' as MapId;
+/** Where seats appear in their hall copy (content.md, Hall layout: the gathering spot). */
+const GATHERING = { x: 21, y: 24, floor: 0 };
+/** The quay's two signing tables (content.md, Quay layout), and where their seats come back to after Closing (R6). */
+const TABLES = [
+  { name: 'A', tag: 'table_a', back: { x: 11, y: 10, floor: 0 } },
+  { name: 'B', tag: 'table_b', back: { x: 27, y: 10, floor: 0 } },
+] as const;
 
-/** The auction module's server part: matches, lots, the clock, selling (README.md). */
+/** One running match and the parts the module talks to directly. */
+interface Running {
+  readonly match: Match;
+  readonly inspect: ReturnType<typeof inspectPart>;
+  readonly sealed: ReturnType<typeof sealedPart>;
+  readonly counters: ReturnType<typeof countersPart>;
+  /** Players in the hall copy who were already sent its state (a move into or out of a booth also counts as arriving). */
+  readonly here: Set<EntityId>;
+}
+
+/** The auction module's server part: quay tables, matches in their own hall copies, lots, the clock, selling (README.md). */
 export const auction = defineServer(auctionModule, (ctx): AuctionApi => {
-  const { world } = ctx;
+  const { world, config } = ctx;
   const chat = ctx.use('chat');
   const figs = figures(ctx, chat);
 
-  const hall = world.instance(HALL);
-  if (hall === undefined) throw new Error(`The auction module needs the map ${HALL}.`);
+  const quay = world.instance(QUAY);
+  if (quay === undefined) throw new Error(`The auction module needs the map ${QUAY}.`);
+  if (world.project.maps.get(HALL) === undefined) throw new Error(`The auction module needs the map ${HALL}.`);
 
   // The price guide (content.md, Origin manifests): each origin and size's expected value, computed once at boot.
   const inventory = ctx.use('inventory');
@@ -38,52 +55,119 @@ export const auction = defineServer(auctionModule, (ctx): AuctionApi => {
   for (const [originId, origin] of ctx.content('origin'))
     for (const [sizeId, size] of ctx.content('crate_size')) guide.set(`${originId}/${sizeId}`, expectedValue(inventory, origin, size.rolls));
 
-  let match: Match | null = null;
-  const lots = lotsPart(ctx, hall);
-  const booths = boothsPart(hall);
+  /** Running matches by the key of their hall copy, oldest first. */
+  const running = new Map<string, Running>();
+  /** Which hall copy each seated character belongs to (the perMatch policy's answer). */
+  const seatKeys = new Map<string, string>();
+  /** Hall copies whose match ended, released once their players have gone. */
+  const releasing = new Set<string>();
+  let nextKey = 1;
   const fx = effects(ctx);
-  const clock = clockPart(ctx, hall, booths.onPad, fx);
-  const payment = paymentPart(ctx, hall, booths.boothOf);
-  const sealed = sealedPart(ctx, hall, () => match);
-  const reveal = revealPart(ctx, chat, sealed.bids, (m, band) => {
-    const crate = clock.stageCrate();
-    if (crate !== null) fx.burst(BURSTS[band], crate);
-    // The gavel at a knock-down, the crate cracking, and the crowd by band: to the match's seats only.
-    const to = m.present();
-    if (band !== 'passed') fx.play('crate-night:snd_gavel', null, to);
-    fx.play('crate-night:snd_crack', crate, to);
-    const crowd = CROWD[band];
-    if (crowd !== undefined) fx.play(crowd, null, to);
+
+  const characterOf = (entity: EntityId): string | undefined => world.instanceOf(entity)?.entities.get(entity, PlayerControlled)?.characterId;
+  const runningIn = (instance: MapInstance | undefined): Running | undefined =>
+    instance !== undefined && instance.mapId === HALL ? running.get(instance.instanceKey) : undefined;
+  const latest = (): Running | undefined => [...running.values()].at(-1);
+  const pick = (key?: string): Running | undefined => (key === undefined ? latest() : running.get(key));
+
+  // R4: a match's seats go into its own hall copy; anyone else gets no copy (a portal fails, a login goes to the quay).
+  ctx.instancePolicy('perMatch', (request) => {
+    const key = request.character === null ? undefined : seatKeys.get(request.character);
+    return key !== undefined && running.has(key) ? key : null;
   });
-  // R13: everyone sees the ring of motes over a crate being inspected.
-  // Only the inspector hears the muffled rattle when the count comes in.
-  const inspect = inspectPart(ctx, hall, () => match, {
-    started: (_m, _seat, crate) => fx.burst('crate-night:p_inspect', crate),
-    done: (_m, seat) => fx.play('crate-night:snd_inspect', null, [seat.entity]),
-  });
-  const startMatch = (players: EntityId[]): void => {
-    match = new Match(ctx, hall, players, [lots, inspect, booths, clock, sealed, payment, reveal, counters, {
-      closed: (m, winners) => {
-        const list = names(winners.map((w) => w.name));
-        chat.system(`Closing time! ${list} ${winners.length > 1 ? 'share' : 'takes'} the night with ${m.coin(winners[0]!)} coin.`, m.audience());
-      },
-      ended: (m) => {
-        for (const s of m.seats)
-          if (hall.entities.exists(s.entity)) hall.requestTransfer(s.entity, { map: HALL, ...GATHERING, floor: 0 });
-        match = null;
-      },
-    }]);
+
+  const startMatch = (table: (typeof TABLES)[number], players: EntityId[]): void => {
+    const key = `match-${nextKey++}`;
+    const hall = world.instances.create(HALL, key);
+    let match: Match | null = null;
+    const current = () => match;
+    const lots = lotsPart(ctx, hall);
+    const booths = boothsPart(hall);
+    const clock = clockPart(ctx, hall, booths.onPad, fx);
+    const payment = paymentPart(ctx, hall, booths.boothOf);
+    const sealed = sealedPart(ctx);
+    const reveal = revealPart(ctx, chat, sealed.bids, (m, band) => {
+      const crate = clock.stageCrate();
+      if (crate !== null) fx.burst(BURSTS[band], crate);
+      // The gavel at a knock-down, the crate cracking, and the crowd by band: to the match's seats only.
+      const to = m.present();
+      if (band !== 'passed') fx.play('crate-night:snd_gavel', null, to);
+      fx.play('crate-night:snd_crack', crate, to);
+      const crowd = CROWD[band];
+      if (crowd !== undefined) fx.play(crowd, null, to);
+    });
+    // R13: everyone sees the ring of motes over a crate being inspected.
+    // Only the inspector hears the muffled rattle when the count comes in.
+    const inspect = inspectPart(ctx, hall, {
+      started: (_m, _seat, crate) => fx.burst('crate-night:p_inspect', crate),
+      done: (_m, seat) => fx.play('crate-night:snd_inspect', null, [seat.entity]),
+    });
+    const counters = countersPart(ctx, hall, chat, (player, cue) => figs.line('crate-night:lines_penhallow', 'fig_penhallow', player, cue), current);
+    match = new Match(
+      ctx,
+      hall,
+      players,
+      [
+        lots,
+        inspect,
+        booths,
+        clock,
+        sealed,
+        payment,
+        reveal,
+        counters,
+        {
+          closed: (m, winners) => {
+            const list = names(winners.map((w) => w.name));
+            chat.system(`Closing time! ${list} ${winners.length > 1 ? 'share' : 'takes'} the night with ${m.coin(winners[0]!)} coin.`, m.audience());
+          },
+          ended: (m) => {
+            // R6: every seat goes back to the quay, beside the table it signed at.
+            for (const s of m.seats) if (hall.entities.exists(s.entity)) hall.requestTransfer(s.entity, { map: QUAY, ...table.back });
+            for (const s of m.seats) {
+              const c = characterOf(s.entity);
+              if (c !== undefined && seatKeys.get(c) === key) seatKeys.delete(c);
+            }
+            running.delete(key);
+            releasing.add(key);
+          },
+        },
+      ],
+      { key, table: table.name },
+    );
+    running.set(key, { match, inspect, sealed, counters, here: new Set(players) });
+    for (const entity of players) {
+      const c = characterOf(entity);
+      if (c !== undefined) seatKeys.set(c, key);
+      world.instanceOf(entity)?.requestTransfer(entity, { map: HALL, ...GATHERING });
+    }
   };
-  // Coins on the counter for a sale to the pawnbroker, to the seller.
-  ctx.on(ItemSold, (_instance, sale) => {
+
+  ctx.intent(InspectIntent, (instance, player, { entity }) => {
+    const r = runningIn(instance);
+    return r === undefined ? reject('not_in_preview') : r.inspect.lean(r.match, player, entity);
+  });
+  ctx.intent(BidIntent, (instance, player, { amount }) => {
+    const r = runningIn(instance);
+    return r === undefined ? reject('not_bidding') : r.sealed.bid(r.match, player, amount);
+  });
+  // R27: nobody drops items, in a hall copy or on the quay.
+  ctx.guard((_instance, _entity, intent) => (intent === 'inventory:drop' ? 'no_drops' : undefined));
+  ctx.on(ItemSold, (instance, sale) => {
+    runningIn(instance)?.counters.sold(sale);
+    // Coins on the counter for a sale to the pawnbroker, to the seller.
     if (sale.shop === 'crate-night:pawnbroker') fx.play('crate-night:snd_coin', sale.player as EntityId, [sale.player as EntityId]);
   });
-  const counters = countersPart(ctx, hall, chat, (player, cue) => figs.line('crate-night:lines_penhallow', 'fig_penhallow', player, cue), () => match);
+
+  const matchOf = (player: EntityId): Running | undefined => runningIn(world.instanceOf(player));
   // Penhallow greets during selling phases and says the counter is closed otherwise.
-  figs.voice('fig_penhallow', (figure, player) => figs.line('crate-night:lines_penhallow', figure, player, counters.selling() ? 'greeting' : 'closed') ?? { reject: 'nothing_to_say' });
+  figs.voice('fig_penhallow', (figure, player) =>
+    figs.line('crate-night:lines_penhallow', figure, player, matchOf(player)?.counters.selling() === true ? 'greeting' : 'closed') ?? { reject: 'nothing_to_say' },
+  );
   // Vole gives tips between lots, never while one is called or on the clock.
   figs.voice('fig_vole', (figure, player, set) => {
-    if (match !== null && (match.phase === 'call' || match.phase === 'clock')) return { reject: 'vole_is_busy' };
+    const m = matchOf(player)?.match;
+    if (m !== undefined && (m.phase === 'call' || m.phase === 'clock')) return { reject: 'vole_is_busy' };
     return figs.nextLine(figure, player, set) ?? { reject: 'nothing_to_say' };
   });
   // Harrow, in the gallery, has only his Last Lot lines to give (his parting line waits for the ending, M5).
@@ -94,35 +178,61 @@ export const auction = defineServer(auctionModule, (ctx): AuctionApi => {
     label: 'Hall',
     audience: (instance) => (instance.mapId === HALL ? instance.entities.with(PlayerControlled) : { reject: 'not_in_hall' }),
   });
-  const table = signingTable(ctx, hall, { busy: () => match !== null, start: startMatch });
+
+  // R1, R2, R4: the quay's two signing tables; a table waits while every hall copy is in use.
+  const tables = TABLES.map((t) =>
+    signingTable(ctx, quay, { name: t.name, tag: t.tag, full: () => running.size >= config.maxHalls, start: (players) => startMatch(t, players) }),
+  );
 
   ctx.system(
     defineSystem({
-      id: 'auction:hall',
+      id: 'auction:tables',
       run: (instance) => {
-        if (instance !== hall) return;
-        match?.update();
-        counters.update();
-        table.update();
+        if (instance === quay) {
+          for (const t of tables) t.update();
+          for (const key of [...releasing]) {
+            const copy = world.instance(HALL, key);
+            if (copy === undefined) releasing.delete(key);
+            else if (!world.instances.hasPlayers(copy)) world.instances.release(HALL, key);
+          }
+          return;
+        }
+        const r = runningIn(instance);
+        if (r === undefined) return;
+        // The Gathering begins on the copy's first tick, when its seats have arrived.
+        r.match.begin();
+        r.match.update();
+        r.counters.update();
       },
     }),
   );
   ctx.onPlayerArrive((instance, entity) => {
-    if (instance === hall) table.show(entity);
+    if (instance === quay) for (const t of tables) t.show(entity);
+    const r = runningIn(instance);
+    if (r !== undefined && !r.here.has(entity)) {
+      r.here.add(entity);
+      r.match.welcome(entity);
+    }
+  });
+  ctx.onPlayerLeave((instance, entity) => {
+    runningIn(instance)?.here.delete(entity);
   });
 
   return {
     config: ctx.config,
-    table: () => {
-      const s = table.state();
-      return { signed: [...s.onPad.entries()].sort((a, b) => a[0] - b[0]).map(([, id]) => id), startsAt: s.startsAt };
+    table: (name = 'A') => {
+      const t = tables.find((x) => x.name === name);
+      if (t === undefined) throw new Error(`No signing table ${name}.`);
+      const s = t.state();
+      return { signed: [...s.onPad.entries()].sort((a, b) => a[0] - b[0]).map(([, id]) => id), startsAt: s.startsAt, full: s.full };
     },
-    match: () => match?.view() ?? null,
-    result: () => {
-      const r = match?.result;
+    match: (key) => pick(key)?.match.view() ?? null,
+    matches: () => [...running.values()].map((r) => r.match.view()),
+    result: (key) => {
+      const r = pick(key)?.match.result;
       return r == null ? null : { winner: r.winner?.entity ?? null, price: r.price };
     },
     guide: (origin, size) => guide.get(`${origin}/${size}`),
-    lots: () => (match?.lots ?? []).map((l) => ({ ...l, contents: new Map(l.contents) })),
+    lots: (key) => (pick(key)?.match.lots ?? []).map((l) => ({ ...l, contents: new Map(l.contents) })),
   };
 });

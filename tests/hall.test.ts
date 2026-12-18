@@ -3,6 +3,7 @@ import { expect } from 'vitest';
 import { BOOTH_X, PLINTHS } from '../map-scripts/hall.ts';
 import { tagsAt } from '../modules/auction/tiles.ts';
 import { game } from './support/game-copy.ts';
+import { bots, startMatch } from './support/hall.ts';
 
 scenario('the hall has its areas where content.md puts them', async (t) => {
   const world = await t.startGame(game);
@@ -31,7 +32,10 @@ scenario('the hall has its areas where content.md puts them', async (t) => {
 
 scenario('a bot on the hall floor cannot walk into a booth or across the rail', async (t) => {
   const world = await t.startGame(game);
-  const alice = await world.bot('alice');
+  const players = await bots(world, 4);
+  await startMatch(world, players);
+  const alice = players[0]!;
+  expect(alice.mapId()).toBe('crate-night:hall');
   for (const x of [BOOTH_X[0], BOOTH_X[3], BOOTH_X[7]]) {
     expect((await alice.moveTo(x, 9)).ok, `pad of booth at x ${x}`).toBe(false);
     expect((await alice.moveTo(x, 10)).ok, `back of booth at x ${x}`).toBe(false);

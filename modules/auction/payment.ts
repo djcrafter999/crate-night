@@ -9,14 +9,11 @@ type Ctx = ServerContext<typeof auctionModule>;
 /**
  * R21: at knock-down the winner pays the price and the contents go into
  * their bag; what does not fit is put on their booth's back tile, theirs
- * alone (the ground item's only owner), until the engine's decay. R27:
- * nobody can drop items in the hall.
+ * alone (the ground item's only owner), until the engine's decay. (R27,
+ * no drops in a hall, is guarded in server.ts.)
  */
 export function paymentPart(ctx: Ctx, hall: MapInstance, boothOf: (seat: Seat) => Booth | undefined): MatchParts {
   const inventory = ctx.use('inventory');
-  ctx.guard((instance, _entity, intent) =>
-    instance.mapId === hall.mapId && intent === 'inventory:drop' ? 'no_drops_in_the_hall' : undefined,
-  );
   return {
     entered(m, phase) {
       const winner = m.result?.winner;

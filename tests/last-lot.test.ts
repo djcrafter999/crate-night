@@ -85,13 +85,15 @@ scenario('The Prologue: at the Last Lot Preview every seat hears Vole\'s Last Lo
   // System lines go to the match's seats only.
   expect(onlooker.heard().some((l) => l.text.startsWith('Harrow:'))).toBe(false);
   // Clicking Harrow in the gallery gives one of his Last Lot lines, never the parting line (M5).
-  const fig = onlooker.find('Inspector Corwin Harrow')!;
+  const clicker = players[0]!;
+  const fig = clicker.find('Inspector Corwin Harrow')!;
   expect(fig).toBeDefined();
+  const before = clicker.heard().filter((l) => l.text.startsWith('Harrow:')).length;
   for (let i = 0; i < 6; i++) {
-    expect(await onlooker.intent('auction:talk', { entity: fig.id })).toEqual({ ok: true });
+    expect(await clicker.intent('auction:talk', { entity: fig.id })).toEqual({ ok: true });
     await world.advance({ ticks: 1 });
   }
-  const told = onlooker.heard().filter((l) => l.text.startsWith('Harrow:')).map((l) => l.text);
+  const told = clicker.heard().filter((l) => l.text.startsWith('Harrow:')).map((l) => l.text).slice(before);
   expect(told).toHaveLength(6);
   expect(told).not.toContain('Harrow: I shall be... elsewhere.');
 }, 60_000);

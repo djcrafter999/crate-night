@@ -40,7 +40,7 @@ v1.2.0 server API (`ServerContext` in `@flagstone-engine/server`).
 
 | Module | On? | Config that matters (in words) | Why |
 |--------|-----|--------------------------------|-----|
-| inventory | Yes (M1) | Bag of 30 slots; equipment slots left at default but unused; currency is the counter named "coin"; ground-item decay at the default 120 s, ownership raised to 600 s so a winner's overflow stays theirs until it decays (R21, R27); the auction module's `ctx.guard` refuses `inventory:drop` in the hall. | Cargo, coin, overflow on the ground (R5, R21). |
+| inventory | Yes (M1) | Bag of 30 slots; equipment slots left at default but unused; currency is the counter named "coin"; ground-item decay at the default 120 s, ownership raised to 600 s so a winner's overflow stays theirs until it decays (R21, R27); the auction module's `ctx.guard` refuses `inventory:drop` everywhere (`no_drops`). | Cargo, coin, overflow on the ground (R5, R21). |
 | shops | Yes (M1) | One shop, `crate-night:pawnbroker`: no stock, buys items tagged `cargo`, sell rate 1, buy-back 6 slots. Opened from the auction module without a keeper, so the shops range setting does not matter. | Selling at full value (R25, R26). |
 | chat | Yes (M1) | Defaults for local, global and whisper; the auction module adds the `hall` channel; flood limit at default; `/leave`, `/rules`, `/logbook` and `/title` registered as commands by the game modules. | Trash talk, banter, hall isolation (R23, R33). |
 | particles | Yes (M2) | Default maximum of 2,000 particles. | Reveal bursts, pad glow, inspect ring, dust (R23). |
@@ -77,7 +77,7 @@ diagonal walking off, player walking time 200 ms per tile, start map
   module reads seats' tiles each tick; no trigger scripts are needed,
   though `onEnter` triggers may be used for the counters.
 - **Intent guards:** the auction module refuses `inventory:drop` from
-  players in hall maps and `inventory:pickUp` of a ground item by
+  any player, anywhere, and `inventory:pickUp` of a ground item by
   anyone but the seat it was dropped for (R27). See Engine gaps if the
   engine offers no guard.
 - **Hidden content:** `origin`, `lot_draw`, `quiet_crate`,

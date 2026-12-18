@@ -1,7 +1,6 @@
 import type { ChatApi } from '@flagstone-engine/chat/shared';
 import type { EntityId } from '@flagstone-engine/schema';
 import type { ServerContext } from '@flagstone-engine/server';
-import { ItemSold } from '@flagstone-engine/shops/shared';
 import { type MapInstance, PlayerControlled, Position } from '@flagstone-engine/sim';
 import type { Match, MatchParts } from './match.ts';
 import type { auctionModule } from './shared.ts';
@@ -23,7 +22,7 @@ export function countersPart(
   chat: ChatApi,
   penhallow: (player: EntityId, cue: string) => string | undefined,
   match: () => Match | null,
-): MatchParts & { selling(): boolean; update(): void } {
+): MatchParts & { selling(): boolean; update(): void; sold(sale: { shop: string; player: number; total: number }): void } {
   const shops = ctx.use('shops');
   const open = new Set<EntityId>();
   /** Players standing on a pawn tile last tick (so Penhallow speaks once per visit). */
@@ -41,12 +40,12 @@ export function countersPart(
     if (line !== undefined) chat.system(line, [player]);
   };
 
-  ctx.on(ItemSold, (_instance, sale) => {
-    if (sale.shop === SHOP && sale.total >= 100) tell(sale.player as EntityId, 'big_sale');
-  });
-
   return {
     selling,
+    /** A sale at a shop by a player in this hall copy (server.ts listens for ItemSold). */
+    sold(sale: { shop: string; player: number; total: number }): void {
+      if (sale.shop === SHOP && sale.total >= 100) tell(sale.player as EntityId, 'big_sale');
+    },
     update() {
       const m = match();
       for (const player of hall.entities.with(PlayerControlled)) {

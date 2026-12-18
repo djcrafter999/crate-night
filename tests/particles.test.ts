@@ -15,7 +15,7 @@ for (const [item, bid, profit, burst] of [
   ['gold_bar', 290, 150, 'crate-night:p_jackpot'],
   ['customs_seal', 80, -80, 'crate-night:p_dud'],
 ] as const) {
-  scenario(`R23: the Reveal of a ${profit > 0 ? '+' : ''}${profit} lot sends a ${burst.slice(12)} burst over the crate, to everyone in the hall`, async (t) => {
+  scenario(`R23: the Reveal of a ${profit > 0 ? '+' : ''}${profit} lot sends a ${burst.slice(12)} burst over the crate, to the seats in its hall copy and nobody on the quay`, async (t) => {
     const world = await t.startGame(quietOf(item), { seed: 5 });
     const players = await bots(world, 4);
     const onlooker = await world.bot('onlooker');
@@ -27,10 +27,11 @@ for (const [item, bid, profit, burst] of [
     const reveal = players[0]!.events().find((e) => e.name === 'auction:reveal' && (e.data as { round: number }).round === 2)!.data as { profit: number };
     expect(reveal.profit).toBe(profit);
     const crate = players[0]!.find('The Quiet Crate')!;
-    for (const b of [...players, onlooker]) {
+    for (const b of players) {
       const last = bursts(b).filter((x) => x.at === crate.id);
       expect(last.map((x) => x.id), b.self().name).toEqual([burst]);
     }
+    expect(bursts(onlooker)).toEqual([]);
   }, 60_000);
 }
 

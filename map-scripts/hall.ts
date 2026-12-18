@@ -7,6 +7,8 @@ import type { MapBuilder } from '@flagstone-engine/schema';
  * The files in content/maps/hall/ are this script's output. To change the
  * map, edit this script, delete content/maps/hall/ and run:
  *   npx flagstone map script map-scripts/hall.ts
+ * then set `"instancePolicy": "perMatch"` in content/maps/hall/map.json
+ * again (R4; the map builder has no option for it).
  */
 
 /** Global tile IDs of `crate-night:ts_hall` (index + 1; tools/make-hall-tiles.py). */

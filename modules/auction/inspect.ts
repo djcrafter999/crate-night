@@ -1,9 +1,9 @@
 import type { EntityId } from '@flagstone-engine/schema';
 import type { ServerContext } from '@flagstone-engine/server';
-import { type MapInstance, OK, Position, reject } from '@flagstone-engine/sim';
+import { type IntentResult, type MapInstance, OK, Position, reject } from '@flagstone-engine/sim';
 import type { Lot } from './lots.ts';
 import type { Match, MatchParts, Seat } from './match.ts';
-import { type auctionModule, CrateTag, InspectEvent, InspectingEvent, InspectIntent, type Phase } from './shared.ts';
+import { type auctionModule, CrateTag, InspectEvent, InspectingEvent, type Phase } from './shared.ts';
 
 type Ctx = ServerContext<typeof auctionModule>;
 
@@ -27,17 +27,16 @@ interface Leaning {
 export function inspectPart(
   ctx: Ctx,
   hall: MapInstance,
-  match: () => Match | null,
   hooks: { started?(m: Match, seat: Seat, crate: EntityId): void; done?(m: Match, seat: Seat, crate: EntityId): void } = {},
-): MatchParts {
+): MatchParts & { lean(m: Match, player: EntityId, entity: number): IntentResult } {
   const { world, config } = ctx;
   /** Seats that used their inspect this Preview. */
   const used = new Set<EntityId>();
   const leaning = new Map<EntityId, Leaning>();
 
-  ctx.intent(InspectIntent, (instance, player, { entity }) => {
-    const m = match();
-    if (instance !== hall || m === null || !INSPECT_PHASES.has(m.phase)) return reject('not_in_preview');
+  /** `auction:inspect` from a player in this match's hall copy. */
+  const lean = (m: Match, player: EntityId, entity: number): IntentResult => {
+    if (!INSPECT_PHASES.has(m.phase)) return reject('not_in_preview');
     const seat = m.seatOf(player);
     if (seat === undefined) return reject('not_seated');
     const crate = entity as EntityId;
@@ -55,9 +54,10 @@ export function inspectPart(
     if (to.length > 0) ctx.notify(InspectingEvent, { name: seat.name, crate, round: lot.hints.round, lot: lot.hints.lot }, to);
     hooks.started?.(m, seat, crate);
     return OK;
-  });
+  };
 
   return {
+    lean,
     tick(m) {
       for (const [player, l] of [...leaning]) {
         const p = hall.entities.get(player, Position);
