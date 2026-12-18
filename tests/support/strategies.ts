@@ -256,7 +256,9 @@ export async function playMatch(world: TestWorld, seats: readonly { bot: Bot; st
       const key = `reveal ${r.round}/${r.lot}`;
       if (r.winner === null || counted.has(key)) continue;
       counted.add(key);
-      const l = ledgers.get(r.winner)!;
+      // A regular's win (R3) is not in any bot's ledger.
+      const l = ledgers.get(r.winner);
+      if (l === undefined) continue;
       // R35: a Customs Duty round's winner pays the duty too.
       l.paid += r.price + (r.duty ?? 0);
       l.won += 1;

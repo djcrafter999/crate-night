@@ -1,0 +1,33 @@
+# The balance runner (#59): 200 four-seat bot matches on simulated time.
+# Runs when content or game logic changes on main, and by hand.
+name: Balance
+
+on:
+  push:
+    branches: [main]
+    paths: [content/**, modules/**, scripts/**, flagstone.config.ts, tests/support/**, tools/balance.ts]
+  workflow_dispatch:
+    inputs:
+      matches:
+        description: Matches to play
+        default: '200'
+      mix:
+        description: One strategy per seat (never, ev, inspect, cautious, sets, fixed40, regular)
+        default: never,inspect,sets,ev
+
+jobs:
+  balance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: node tools/balance.ts --matches "$MATCHES" --mix "$MIX" --label run
+        env:
+          MATCHES: ${{ inputs.matches || '200' }}
+          MIX: ${{ inputs.mix || 'never,inspect,sets,ev' }}
+      - run: cat data/balance/run.md >> "$GITHUB_STEP_SUMMARY"
