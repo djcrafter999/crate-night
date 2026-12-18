@@ -2,12 +2,13 @@ import type {} from '@flagstone-engine/chat/shared';
 import type {} from '@flagstone-engine/inventory/shared';
 import type { EntityId, MapId } from '@flagstone-engine/schema';
 import { defineServer } from '@flagstone-engine/server';
+import { ItemSold } from '@flagstone-engine/shops/shared';
 import { defineSystem, PlayerControlled } from '@flagstone-engine/sim';
 import { boothsPart } from './booths.ts';
 import { clockPart } from './clock.ts';
 import { countersPart } from './counters.ts';
 import { figures } from './figures.ts';
-import { BURSTS, effects } from './fx.ts';
+import { BURSTS, CROWD, effects } from './fx.ts';
 import { inspectPart } from './inspect.ts';
 import { expectedValue } from './lots.ts';
 import { lotsPart } from './lots-part.ts';
@@ -44,12 +45,22 @@ export const auction = defineServer(auctionModule, (ctx): AuctionApi => {
   const clock = clockPart(ctx, hall, booths.onPad, fx);
   const payment = paymentPart(ctx, hall, booths.boothOf);
   const sealed = sealedPart(ctx, hall, () => match);
-  const reveal = revealPart(ctx, chat, sealed.bids, (band) => {
+  const reveal = revealPart(ctx, chat, sealed.bids, (m, band) => {
     const crate = clock.stageCrate();
     if (crate !== null) fx.burst(BURSTS[band], crate);
+    // The gavel at a knock-down, the crate cracking, and the crowd by band: to the match's seats only.
+    const to = m.present();
+    if (band !== 'passed') fx.play('crate-night:snd_gavel', null, to);
+    fx.play('crate-night:snd_crack', crate, to);
+    const crowd = CROWD[band];
+    if (crowd !== undefined) fx.play(crowd, null, to);
   });
   // R13: everyone sees the ring of motes over a crate being inspected.
-  const inspect = inspectPart(ctx, hall, () => match, { started: (_m, _seat, crate) => fx.burst('crate-night:p_inspect', crate) });
+  // Only the inspector hears the muffled rattle when the count comes in.
+  const inspect = inspectPart(ctx, hall, () => match, {
+    started: (_m, _seat, crate) => fx.burst('crate-night:p_inspect', crate),
+    done: (_m, seat) => fx.play('crate-night:snd_inspect', null, [seat.entity]),
+  });
   const startMatch = (players: EntityId[]): void => {
     match = new Match(ctx, hall, players, [lots, inspect, booths, clock, sealed, payment, reveal, counters, {
       closed: (m, winners) => {
@@ -63,6 +74,10 @@ export const auction = defineServer(auctionModule, (ctx): AuctionApi => {
       },
     }]);
   };
+  // Coins on the counter for a sale to the pawnbroker, to the seller.
+  ctx.on(ItemSold, (_instance, sale) => {
+    if (sale.shop === 'crate-night:pawnbroker') fx.play('crate-night:snd_coin', sale.player as EntityId, [sale.player as EntityId]);
+  });
   const counters = countersPart(ctx, hall, chat, (player, cue) => figs.line('crate-night:lines_penhallow', 'fig_penhallow', player, cue), () => match);
   // Penhallow greets during selling phases and says the counter is closed otherwise.
   figs.voice('fig_penhallow', (figure, player) => figs.line('crate-night:lines_penhallow', figure, player, counters.selling() ? 'greeting' : 'closed') ?? { reject: 'nothing_to_say' });

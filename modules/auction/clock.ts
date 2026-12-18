@@ -76,6 +76,8 @@ export function clockPart(
   /** Takes seats out of the lot; returns true once the lot is decided. */
   const takeOut = (m: Match, leaving: Seat[]): boolean => {
     if (leaving.length === 0) return false;
+    // A seat stepping off its pad: the board creaks (out of coin is silent).
+    for (const s of leaving) if (!onPad(m, s)) fx?.play('crate-night:snd_step_out', s.entity, m.present());
     inLot = inLot.filter((s) => !leaving.includes(s));
     out = [...out, ...leaving];
     if (inLot.length === 1) {
@@ -113,6 +115,7 @@ export function clockPart(
           hall.entities.set(crate, CrateTag, { ...lot.hints, where: 'stage' });
         }
         price = lot?.hints.opening ?? 0;
+        if (phase === 'call') fx?.play('crate-night:snd_call_bell', null, m.present());
         inLot = [];
         out = [];
         nextAt = null;
@@ -148,6 +151,7 @@ export function clockPart(
       const poor = inLot.filter((s) => m.coin(s) < next);
       if (takeOut(m, poor)) return true;
       price = next;
+      fx?.play('crate-night:snd_tick', null, m.present());
       nextAt = world.tick + world.ticksFor(config.stepMs);
       send(m);
       return false;

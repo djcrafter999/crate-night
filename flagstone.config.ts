@@ -1,3 +1,4 @@
+import { audio } from '@flagstone-engine/audio';
 import { chat } from '@flagstone-engine/chat';
 import { inventory } from '@flagstone-engine/inventory';
 import { particles } from '@flagstone-engine/particles';
@@ -34,6 +35,8 @@ export default defineGame({
     [chat, {}],
     // Reveal bursts, pad glow, inspect ring and dock dust (content.md, Particles).
     [particles, {}],
+    // Bell, ticks, gavel, crowd and coins (content.md, Sounds); hall music arrives in M5.
+    [audio, { musicVolume: 0.4 }],
     [auction, {}],
   ],
 });
