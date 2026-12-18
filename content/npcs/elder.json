@@ -1,7 +1,0 @@
-{
-  "name": "Elder",
-  "sprite": "crate-night:character",
-  "faction": "town",
-  "attackable": false,
-  "behaviour": { "fightsBack": false }
-}

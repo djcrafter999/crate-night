@@ -11,8 +11,8 @@ matches at once.
 - `docs/milestones.md`: six milestones from first playable to launch;
   the backlog is this repository's issues.
 - `docs/engine-notes.md`: engine version, modules, settings and gaps.
-- `flagstone.config.ts`, `content/`, `scripts/`, `tests/`: the game.
-  Until the first M1 issue, these still hold the scaffold's starter game.
+- `flagstone.config.ts`, `content/`, `modules/`, `map-scripts/`, `tests/`:
+  the game.
 
 Commands, run in this folder:
 
@@ -20,5 +20,5 @@ Commands, run in this folder:
 flagstone validate         check everything
 flagstone dev              play it: open the printed URL
 flagstone docs             reference for config, content and modules
-flagstone map ascii town   look at a map as text
+flagstone map ascii hall   look at a map as text
 ```
