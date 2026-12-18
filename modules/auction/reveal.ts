@@ -144,6 +144,8 @@ export function revealPart(
           const duty = winner === null ? 0 : m.duty(m.result.price);
           const profit = winner === null ? null : value - m.result.price - duty;
           const band = bandOf(profit);
+          // R38: the seat's best single-lot profit, for its logbook.
+          if (winner !== null && profit !== null) winner.bestLot = Math.max(winner.bestLot ?? profit, profit);
           const contents = [...lot.contents].map(([item, count]) => ({
             item,
             name: inventory.item(item)?.name ?? item,

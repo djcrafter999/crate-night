@@ -401,7 +401,7 @@ export const auctionModule = defineModule({
   id: 'auction',
   version: '0.1.0',
   dependsOn: ['inventory', 'shops', 'chat'],
-  optionalDependsOn: ['particles', 'audio'],
+  optionalDependsOn: ['particles', 'audio', 'logbook'],
   instancePolicies: { perMatch: "One copy of the map per match (R4): a match's seats go to its copy; nobody else gets in." },
   configSchema: AuctionConfigSchema,
   contentTypes: {

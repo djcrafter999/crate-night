@@ -48,6 +48,10 @@
     "#auction": {
       "browser": "./modules/auction/client.ts",
       "default": "./modules/auction/server.ts"
+    },
+    "#logbook": {
+      "browser": "./modules/logbook/client.ts",
+      "default": "./modules/logbook/server.ts"
     }
   }
 }

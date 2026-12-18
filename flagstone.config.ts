@@ -5,6 +5,7 @@ import { particles } from '@flagstone-engine/particles';
 import { defineGame } from '@flagstone-engine/schema';
 import { shops } from '@flagstone-engine/shops';
 import { auction } from '#auction';
+import { logbook } from '#logbook';
 
 export default defineGame({
   id: 'crate-night',
@@ -39,5 +40,7 @@ export default defineGame({
     // Bell, ticks, gavel, crowd and coins (content.md, Sounds); hall music arrives in M5.
     [audio, { musicVolume: 0.4 }],
     [auction, {}],
+    // Records per character: matches, wins, best night, sets, crate notes (R37 to R41).
+    [logbook, {}],
   ],
 });
