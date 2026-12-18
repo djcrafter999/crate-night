@@ -1,5 +1,6 @@
 import { chat } from '@flagstone-engine/chat';
 import { inventory } from '@flagstone-engine/inventory';
+import { particles } from '@flagstone-engine/particles';
 import { defineGame } from '@flagstone-engine/schema';
 import { shops } from '@flagstone-engine/shops';
 import { auction } from '#auction';
@@ -31,6 +32,8 @@ export default defineGame({
     // Opened by the auction module from the pawn tiles, without a keeper, so `range` does not matter.
     [shops, { buyBackSlots: 6 }],
     [chat, {}],
+    // Reveal bursts, pad glow, inspect ring and dock dust (content.md, Particles).
+    [particles, {}],
     [auction, {}],
   ],
 });

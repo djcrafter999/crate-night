@@ -107,44 +107,56 @@ export const auction = defineClient(auctionModule, (ctx) => {
   const inMatch = () => phase !== null && phase.phase !== 'closing' && table?.busy === true;
 
   // The clock board (top centre): the lot, its hints, the price in large type, and who is still in.
+  // Laid out wide and low (text left, price right) so the lot stand on the stage stays in view from the booths.
   ctx.panel({
     id: 'auction:clock',
     title: 'Clock board',
     hud: true,
     position: 'top-left',
     mount(el) {
-      el.style.cssText = `${BOX};position:fixed;top:8px;left:50%;transform:translateX(-50%);min-width:280px;text-align:center`;
+      el.style.cssText = `${BOX};position:fixed;top:8px;left:50%;transform:translateX(-50%);min-width:260px;max-width:330px;display:flex;gap:10px;align-items:center;padding:4px 10px;font-size:12px`;
+      const text = document.createElement('div');
+      text.style.cssText = 'text-align:left;line-height:1.25';
+      const big = document.createElement('div');
+      big.style.cssText = 'text-align:center;line-height:1.1';
+      el.append(text, big);
       const last = { key: '' };
+      const lastBig = { key: '' };
       ctx.onFrame(() => {
         const p = phase;
-        if (p === null || table?.busy !== true) return lines(el, [], last);
+        if (p === null || table?.busy !== true) {
+          el.hidden = true;
+          return;
+        }
+        el.hidden = false;
         el.dataset.phase = p.phase;
         const left = secondsTo(p.endsAt);
-        const rows: Line[] = [
-          p.round === 0 ? 'Crate Night' : p.round > ctx.config.rounds ? 'The Last Lot' : `Round ${p.round} of ${ctx.config.rounds}${p.lot > 0 ? `, lot ${p.lot}` : ''}`,
-          { text: `${PHASE_NAMES[p.phase]}${left === null ? '' : ` (${left} s)`}`, css: `font-weight:bold;color:${GOLD}` },
-        ];
+        const title = p.round === 0 ? 'Crate Night' : p.round > ctx.config.rounds ? 'The Last Lot' : `Round ${p.round} of ${ctx.config.rounds}${p.lot > 0 ? `, lot ${p.lot}` : ''}`;
+        const rows: Line[] = [{ text: `${title}: ${PHASE_NAMES[p.phase]}${left === null ? '' : ` (${left} s)`}`, css: `font-weight:bold;color:${GOLD}` }];
+        const right: Line[] = [];
         const lot = p.lot > 0 ? round?.lots.find((l) => l.lot === p.lot) : undefined;
         if (lot !== undefined && (p.phase === 'call' || p.phase === 'clock' || p.phase === 'reveal' || p.phase === 'sealed_bid' || p.phase === 'last_reveal'))
-          rows.push(`${lot.size} crate, ${lot.stencil}, ${lot.weight} kg, smells of ${smell(lot.smell)}`);
+          rows.push(`${lot.size}, ${lot.stencil}, ${lot.weight} kg, ${smell(lot.smell)}`);
         // R29: the Last Lot's Reveal: who won and every sealed bid.
         const lastResult = results.at(-1);
         if (p.phase === 'last_reveal' && lastResult !== undefined && lastResult.round === p.round) {
-          rows.push(
+          right.push(
             lastResult.winner === null
-              ? 'Passed in: nobody bid.'
-              : { text: `Sold to ${lastResult.winner} for ${lastResult.price}!`, css: `color:${GOLD};font-size:18px;font-weight:bold` },
+              ? { text: 'Passed in', css: 'font-size:18px;font-weight:bold' }
+              : { text: `${lastResult.price}`, css: 'font-size:30px;font-weight:bold' },
           );
-          for (const b of lastResult.bids ?? []) rows.push({ text: `${b.name}: ${b.amount}`, css: b.name === lastResult.winner ? `color:${GOLD}` : '' });
+          if (lastResult.winner !== null) rows.push({ text: `Sold to ${lastResult.winner} for ${lastResult.price}!`, css: `color:${GOLD}` });
+          rows.push(`Bids: ${(lastResult.bids ?? []).map((b) => `${b.name} ${b.amount}`).join(', ') || 'none'}`);
         }
         const c = clock;
         if (c !== null && (p.phase === 'clock' || p.phase === 'reveal')) {
-          rows.push({ text: `${c.price}`, css: 'font-size:30px;font-weight:bold;line-height:1.1' });
+          right.push({ text: `${c.price}`, css: 'font-size:30px;font-weight:bold' });
           if (c.result === 'sold') rows.push({ text: `Sold to ${c.winner} for ${c.price}!`, css: `color:${GOLD}` });
           else if (c.result === 'passed') rows.push('Passed in: nobody bid.');
           else rows.push(`In: ${c.in.join(', ')}`);
         }
-        lines(el, rows, last);
+        lines(text, rows, last);
+        lines(big, right, lastBig);
       });
       return undefined;
     },
@@ -180,7 +192,7 @@ export const auction = defineClient(auctionModule, (ctx) => {
     hud: true,
     position: 'top-right',
     mount(el) {
-      el.style.cssText = `${BOX};min-width:240px;max-width:320px`;
+      el.style.cssText = `${BOX};min-width:220px;max-width:270px;font-size:12px`;
       const last = { key: '' };
       ctx.onFrame(() => {
         if (!inMatch() && phase?.phase !== 'closing') return lines(el, [], last);

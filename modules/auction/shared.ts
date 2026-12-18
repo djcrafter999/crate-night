@@ -317,6 +317,7 @@ export const auctionModule = defineModule({
   id: 'auction',
   version: '0.1.0',
   dependsOn: ['inventory', 'shops', 'chat'],
+  optionalDependsOn: ['particles', 'audio'],
   configSchema: AuctionConfigSchema,
   contentTypes: {
     crate_size: CrateSizeSchema,

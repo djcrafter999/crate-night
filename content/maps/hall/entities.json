@@ -8,5 +8,8 @@
   {"id":"fig_harrow","type":"figure","x":27,"y":3,"props":{"name":"Inspector Corwin Harrow","sprite":"crate-night:spr_figures","animation":"harrow","lines":"crate-night:lines_harrow"}},
   {"id":"fig_penhallow","type":"figure","x":41,"y":18,"props":{"name":"Gus Penhallow","sprite":"crate-night:spr_figures","animation":"penhallow","lines":"crate-night:lines_penhallow"}},
   {"id":"start","type":"spawn_point","x":21,"y":24},
-  {"id":"last_lot_stand","type":"last_lot_stand","x":21,"y":18}
+  {"id":"last_lot_stand","type":"last_lot_stand","x":21,"y":18},
+  {"id":"dust_12","type":"emitter","x":12,"y":23,"props":{"particles":"crate-night:p_dust"}},
+  {"id":"dust_21","type":"emitter","x":21,"y":23,"props":{"particles":"crate-night:p_dust"}},
+  {"id":"dust_30","type":"emitter","x":30,"y":23,"props":{"particles":"crate-night:p_dust"}}
 ]

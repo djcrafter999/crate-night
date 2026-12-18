@@ -1,0 +1,1 @@
+{ "rate": 4, "lifetimeMs": 6000, "lifetimeSpread": 0.4, "speed": 0.15, "speedSpread": 0.8, "gravity": 0.02, "size": [0.06, 0.04], "colors": ["#f1e3c4"], "alpha": [0.18, 0], "soft": true, "area": { "w": 10, "h": 8 } }

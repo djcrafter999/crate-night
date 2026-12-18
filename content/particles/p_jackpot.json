@@ -1,0 +1,1 @@
+{ "rate": 0, "burst": 30, "lifetimeMs": 1200, "speed": 1.6, "speedSpread": 0.6, "gravity": -1.5, "size": [0.18, 0.04], "colors": ["#fff3b0", "#ffd479", "#e8a317"], "alpha": [1, 0], "blend": "add", "soft": true }
