@@ -2,7 +2,7 @@
 
 Crate Night's game-local module: signing and matches, lots and hints, the
 clock auction, payment and reveal, selling and the no-transfer guards.
-Rules are R1 to R29 and R33 in `docs/design.md`; content in `docs/content.md`.
+Rules are R1 to R34 in `docs/design.md`; content in `docs/content.md`.
 Players sign at the two tables on Gullet Quay; every match plays in its
 own copy of the hall (the `perMatch` instance policy, R4).
 
@@ -69,6 +69,15 @@ Every time is in ms and counted in ticks by the server. Tests shorten them.
   `over_coin`. The bidder alone gets `auction:your_bid` `{ amount }`; the
   Last Lot's `auction:reveal` carries `bids`, every bid, highest first.
   The bid panel has a number field, -5 and +5 and Bid (keys -, = and B).
+- `auction:sell_set` `{ set }`: sell a whole set to the collector (R34),
+  standing on a `collector` tile in a Sell break or Last Call. One of each
+  of its items goes, and the seat gets their values plus the bonus.
+  Refusals: `not_seated`, `collector_closed`, `not_at_table`,
+  `no_such_set`, `set_incomplete`. A seat on a collector tile in a
+  selling phase gets `auction:collector` `{ open: true, sets }` (every
+  set with the items it holds) whenever that changes, and
+  `{ open: false }` when it steps off or the phase ends. On arrival
+  Oyelaran names the closest set and what it lacks.
 
 ## Matches and hall copies
 

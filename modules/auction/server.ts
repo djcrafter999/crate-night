@@ -7,6 +7,7 @@ import { defineSystem, type MapInstance, PlayerControlled, Position, reject } fr
 import { boothsPart } from './booths.ts';
 import { clockPart } from './clock.ts';
 import { doorPart } from './door.ts';
+import { collectorPart } from './collector.ts';
 import { countersPart } from './counters.ts';
 import { figures } from './figures.ts';
 import { BURSTS, CROWD, effects } from './fx.ts';
@@ -18,7 +19,7 @@ import { paymentPart } from './payment.ts';
 import { guideFrom } from './regulars.ts';
 import { createPurse, regularsPart } from './regulars-part.ts';
 import { names, revealPart } from './reveal.ts';
-import { type AuctionApi, auctionModule, BidIntent, InspectIntent, type Regular } from './shared.ts';
+import { type AuctionApi, auctionModule, BidIntent, InspectIntent, type Regular, SellSetIntent } from './shared.ts';
 import { sealedPart } from './sealed.ts';
 import { signingTable } from './table.ts';
 
@@ -38,6 +39,7 @@ interface Running {
   readonly inspect: ReturnType<typeof inspectPart>;
   readonly sealed: ReturnType<typeof sealedPart>;
   readonly counters: ReturnType<typeof countersPart>;
+  readonly collector: ReturnType<typeof collectorPart>;
   readonly booths: ReturnType<typeof boothsPart>;
   /** Since when no human seat has been connected (R30), or null. */
   aloneSince: number | null;
@@ -120,6 +122,7 @@ export const auction = defineServer(auctionModule, (ctx): AuctionApi => {
       done: (_m, seat) => fx.play('crate-night:snd_inspect', null, [seat.entity]),
     });
     const counters = countersPart(ctx, hall, chat, (player, cue) => figs.line('crate-night:lines_penhallow', 'fig_penhallow', player, cue), current);
+    const collector = collectorPart(ctx, hall, chat, fx, (player, cue) => figs.line('crate-night:lines_oyelaran', 'fig_oyelaran', player, cue), current);
     const regulars = regularsPart(ctx, hall, chat, {
       boothOf: booths.boothOf,
       guide: regularGuide,
@@ -139,6 +142,7 @@ export const auction = defineServer(auctionModule, (ctx): AuctionApi => {
         payment,
         reveal,
         counters,
+        collector,
         doorPart(hall, { map: QUAY, ...table.back }),
         // After the sealed part, so a regular's sealed bid comes after the bids are cleared.
         regulars,
@@ -158,7 +162,7 @@ export const auction = defineServer(auctionModule, (ctx): AuctionApi => {
       ],
       { key, table: table.name, regulars: purses },
     );
-    running.set(key, { match, inspect, sealed, counters, booths, aloneSince: null });
+    running.set(key, { match, inspect, sealed, counters, collector, booths, aloneSince: null });
     for (const entity of players) {
       const c = characterOf(entity);
       if (c !== undefined) seatKeys.set(c, key);
@@ -183,8 +187,16 @@ export const auction = defineServer(auctionModule, (ctx): AuctionApi => {
   });
 
   const matchOf = (player: EntityId): Running | undefined => runningIn(world.instanceOf(player));
-  // R34: Oyelaran's table opens in the selling phases (the panel and her hints come with it); until then she says it is closed.
-  figs.voice('fig_oyelaran', (figure, player) => figs.line('crate-night:lines_oyelaran', figure, player, 'closed') ?? { reject: 'nothing_to_say' });
+  ctx.intent(SellSetIntent, (instance, player, { set }) => {
+    const r = runningIn(instance);
+    return r === undefined ? reject('not_seated') : r.collector.sell(player, set);
+  });
+  // R34: Oyelaran names the closest set and what it lacks in the selling phases, and says her table is closed otherwise.
+  figs.voice('fig_oyelaran', (figure, player) => {
+    const r = matchOf(player);
+    if (r?.counters.selling() !== true) return figs.line('crate-night:lines_oyelaran', figure, player, 'closed') ?? { reject: 'nothing_to_say' };
+    return r.collector.hintLine(player) ?? { reject: 'nothing_to_say' };
+  });
   // Penhallow greets during selling phases and says the counter is closed otherwise.
   figs.voice('fig_penhallow', (figure, player) =>
     figs.line('crate-night:lines_penhallow', figure, player, matchOf(player)?.counters.selling() === true ? 'greeting' : 'closed') ?? { reject: 'nothing_to_say' },
@@ -234,6 +246,7 @@ export const auction = defineServer(auctionModule, (ctx): AuctionApi => {
         r.match.begin();
         r.match.update();
         r.counters.update();
+        r.collector.update();
         // R30: with no human seat connected for abandonMs, the match ends at once, without records.
         const online = new Set(ctx.players().filter((p) => p.online).map((p) => p.entity));
         const anyone = r.match.seats.some((s) => s.character !== null && online.has(s.entity) && instance.entities.exists(s.entity));

@@ -266,6 +266,8 @@ beside it says the same rules as five tips, in order. The card's lines
   on the collector's table tiles who holds one of each item of a set
   can sell the set at once for the sum of its items' values plus the
   set bonus. Selling a set takes one of each item and nothing else.
+  The collector's panel lists every set with the items held; Oyelaran
+  names the set the player is closest to and what it still lacks.
 - **R35. Round twists.** Rounds 3, 4 and 5 each draw one twist with the
   seeded RNG, never the same twice in a match, announced at the
   round's Preview: Fast Clock (steps every 350 ms), Open Lid (each
