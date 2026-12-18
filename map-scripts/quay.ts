@@ -9,7 +9,7 @@ import type { MapBuilder } from '@flagstone-engine/schema';
  *   npx flagstone map script map-scripts/quay.ts
  */
 
-/** Global tile IDs of `crate-night:ts_quay` (index + 1; tools/make-quay-tiles.py). */
+/** Global tile IDs of `crate-night:ts_quay` (index + 1; art-scripts/quay.mjs). */
 const COBBLE = 1;
 const BRICK = 2;
 const DOORS = 3;

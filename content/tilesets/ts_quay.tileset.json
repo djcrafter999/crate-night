@@ -1,19 +1,72 @@
 {
-  "image": "quay-placeholder.png",
+  "image": "ts_quay.png",
   "columns": 4,
-  "count": 14,
+  "count": 16,
   "tiles": {
-    "1": { "blocksMove": true, "blocksSight": true },
-    "2": { "blocksMove": true, "blocksSight": true },
-    "3": { "blocksMove": true },
-    "4": { "tags": ["sign", "table_a"] },
-    "5": { "tags": ["sign", "table_b"] },
-    "6": { "blocksMove": true },
-    "7": { "blocksMove": true },
-    "8": { "blocksMove": true },
-    "9": { "blocksMove": true, "blocksSight": true },
-    "10": { "blocksMove": true },
-    "11": { "blocksMove": true },
-    "12": { "blocksMove": true }
+    "1": {
+      "blocksMove": true,
+      "blocksSight": true
+    },
+    "2": {
+      "blocksMove": true,
+      "blocksSight": true
+    },
+    "3": {
+      "blocksMove": true,
+      "animation": [
+        {
+          "tile": 3,
+          "ms": 350
+        },
+        {
+          "tile": 14,
+          "ms": 350
+        }
+      ]
+    },
+    "4": {
+      "tags": [
+        "sign",
+        "table_a"
+      ]
+    },
+    "5": {
+      "tags": [
+        "sign",
+        "table_b"
+      ]
+    },
+    "6": {
+      "blocksMove": true
+    },
+    "7": {
+      "blocksMove": true
+    },
+    "8": {
+      "blocksMove": true
+    },
+    "9": {
+      "blocksMove": true,
+      "blocksSight": true
+    },
+    "10": {
+      "blocksMove": true
+    },
+    "11": {
+      "blocksMove": true
+    },
+    "12": {
+      "blocksMove": true,
+      "animation": [
+        {
+          "tile": 12,
+          "ms": 700
+        },
+        {
+          "tile": 15,
+          "ms": 700
+        }
+      ]
+    }
   }
 }
