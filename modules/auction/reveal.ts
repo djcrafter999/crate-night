@@ -17,6 +17,11 @@ export function bandOf(profit: number | null): Band {
   return 'disaster';
 }
 
+/** "ann", "ann and bram", "ann, bram and cole". */
+export function names(list: readonly string[]): string {
+  return list.length <= 1 ? (list[0] ?? '') : `${list.slice(0, -1).join(', ')} and ${list.at(-1)}`;
+}
+
 /** Fills `{name}` placeholders; `{Name}` gives the value with a capital first letter. */
 export function fill(line: string, values: Readonly<Record<string, string | number>>): string {
   return line.replace(/\{(\w+)\}/g, (all, key: string) => {
@@ -146,7 +151,7 @@ export function revealPart(ctx: Ctx, chat: ChatApi): MatchParts & { say(m: Match
     },
     closed(m, winners) {
       const w = winners[0];
-      if (w !== undefined) say(m, 'closing', { winner: winners.map((x) => x.name).join(' and '), coin: m.coin(w) });
+      if (w !== undefined) say(m, winners.length > 1 ? 'closing_shared' : 'closing', { winner: names(winners.map((x) => x.name)), coin: m.coin(w) });
       standings(m, true);
     },
   };

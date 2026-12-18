@@ -10,7 +10,7 @@ import { figures } from './figures.ts';
 import { lotsPart } from './lots-part.ts';
 import { Match } from './match.ts';
 import { paymentPart } from './payment.ts';
-import { revealPart } from './reveal.ts';
+import { names, revealPart } from './reveal.ts';
 import { type AuctionApi, auctionModule } from './shared.ts';
 import { signingTable } from './table.ts';
 
@@ -36,8 +36,8 @@ export const auction = defineServer(auctionModule, (ctx): AuctionApi => {
   const startMatch = (players: EntityId[]): void => {
     match = new Match(ctx, hall, players, [lots, booths, clock, payment, reveal, counters, {
       closed: (m, winners) => {
-        const names = winners.map((w) => w.name).join(' and ');
-        chat.system(`Closing time! ${names} ${winners.length > 1 ? 'share' : 'takes'} the night with ${m.coin(winners[0]!)} coin.`, m.audience());
+        const list = names(winners.map((w) => w.name));
+        chat.system(`Closing time! ${list} ${winners.length > 1 ? 'share' : 'takes'} the night with ${m.coin(winners[0]!)} coin.`, m.audience());
       },
       ended: (m) => {
         for (const s of m.seats)
