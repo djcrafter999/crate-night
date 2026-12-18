@@ -147,6 +147,12 @@ export interface LogbookApi {
    * best-nights board, which keeps the top 10. Returns the match number.
    */
   closeNight(seats: readonly { name: string; coin: number }[]): number;
+  /**
+   * R41: a character won the Marigold's ledger. If they have logged all
+   * 12 notes and not read it yet, it is marked read and this returns true
+   * (the caller plays the ending beat); otherwise it is ordinary cargo.
+   */
+  readLedger(character: string): boolean;
   /** R40: the best-nights board, highest first. */
   bestNights(): BestNight[];
   /** Opens the Logbook panel for a player in the world (R38): `/logbook-open` and the notice board. */
