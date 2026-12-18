@@ -61,3 +61,37 @@ scenario('R28: a Quiet Crate with two gold bars inspects as 2 items', async (t) 
   // The weight hint still reads 30 kg, though two gold bars weigh 24 kg and the crate 9.
   expect(auction.lots()[0]!.hints.weight).toBe(30);
 }, 60_000);
+
+scenario('The Prologue: at the Last Lot Preview every seat hears Vole\'s Last Lot line, then Harrow\'s', async (t) => {
+  const read = <T>(path: string): T => JSON.parse(readFileSync(`${game}/content/${path}.json`, 'utf8')) as T;
+  const vole = read<{ lines: string[] }>('banter/banter_lastlot').lines.map((l) => `Vole: ${l}`);
+  const harrow = read<{ lines: { cue?: string; text: string }[] }>('lines/lines_harrow').lines;
+  expect(vole).toHaveLength(3);
+  expect(harrow.filter((l) => l.cue === 'lastlot')).toHaveLength(4);
+  const world = await t.startGame(shortGame(), { seed: 3 });
+  const players = await bots(world, 4);
+  const onlooker = await world.bot('onlooker');
+  await startMatch(world, players);
+  await untilPhase(world, 'last_preview');
+  await world.advance({ ticks: 2 });
+  for (const b of players) {
+    const said = b.heard().filter((l) => l.channel === 'system').map((l) => l.text);
+    const at = said.findIndex((l) => vole.includes(l));
+    expect(at, 'Vole introduces the Quiet Crate').toBeGreaterThanOrEqual(0);
+    expect(said.filter((l) => vole.includes(l))).toHaveLength(1);
+    expect(harrow.filter((l) => l.cue === 'lastlot').map((l) => l.text)).toContain(said[at + 1]);
+    expect(said.filter((l) => l.startsWith('Harrow:'))).toHaveLength(1);
+  }
+  // System lines go to the match's seats only.
+  expect(onlooker.heard().some((l) => l.text.startsWith('Harrow:'))).toBe(false);
+  // Clicking Harrow in the gallery gives one of his Last Lot lines, never the parting line (M5).
+  const fig = onlooker.find('Inspector Corwin Harrow')!;
+  expect(fig).toBeDefined();
+  for (let i = 0; i < 6; i++) {
+    expect(await onlooker.intent('auction:talk', { entity: fig.id })).toEqual({ ok: true });
+    await world.advance({ ticks: 1 });
+  }
+  const told = onlooker.heard().filter((l) => l.text.startsWith('Harrow:')).map((l) => l.text);
+  expect(told).toHaveLength(6);
+  expect(told).not.toContain('Harrow: I shall be... elsewhere.');
+}, 60_000);

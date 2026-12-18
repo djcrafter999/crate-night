@@ -65,6 +65,8 @@ export const auction = defineServer(auctionModule, (ctx): AuctionApi => {
     if (match !== null && (match.phase === 'call' || match.phase === 'clock')) return { reject: 'vole_is_busy' };
     return figs.nextLine(figure, player, set) ?? { reject: 'nothing_to_say' };
   });
+  // Harrow, in the gallery, has only his Last Lot lines to give (his parting line waits for the ending, M5).
+  figs.voice('fig_harrow', (figure, player, set) => figs.nextLine(figure, player, set, 'lastlot') ?? { reject: 'nothing_to_say' });
   const table = signingTable(ctx, hall, { busy: () => match !== null, start: startMatch });
 
   ctx.system(

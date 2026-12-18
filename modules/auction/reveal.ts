@@ -160,6 +160,13 @@ export function revealPart(
         case 'sell_break':
           say(m, 'sell_break');
           break;
+        case 'last_preview': {
+          // The Prologue (story.md): Vole introduces the Quiet Crate, then Harrow speaks from the gallery.
+          say(m, 'lastlot');
+          const harrow = ctx.content('lines').get('crate-night:lines_harrow')?.lines.filter((l) => l.cue === 'lastlot') ?? [];
+          if (harrow.length > 0) chat.system(harrow[ctx.world.rng.int(0, harrow.length - 1)]!.text, seatsOf(m));
+          break;
+        }
         case 'last_call':
           say(m, 'last_call');
           break;
