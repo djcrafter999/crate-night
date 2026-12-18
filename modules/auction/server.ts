@@ -3,6 +3,7 @@ import type {} from '@flagstone-engine/inventory/shared';
 import type { EntityId, MapId } from '@flagstone-engine/schema';
 import { defineServer } from '@flagstone-engine/server';
 import { defineSystem } from '@flagstone-engine/sim';
+import { boothsPart } from './booths.ts';
 import { figures } from './figures.ts';
 import { lotsPart } from './lots-part.ts';
 import { Match } from './match.ts';
@@ -24,8 +25,9 @@ export const auction = defineServer(auctionModule, (ctx): AuctionApi => {
 
   let match: Match | null = null;
   const lots = lotsPart(ctx, hall);
+  const booths = boothsPart(hall);
   const startMatch = (players: EntityId[]): void => {
-    match = new Match(ctx, hall, players, [lots, {
+    match = new Match(ctx, hall, players, [lots, booths, {
       closed: (m, winners) => {
         const names = winners.map((w) => w.name).join(' and ');
         chat.system(`Closing time! ${names} ${winners.length > 1 ? 'share' : 'takes'} the night with ${m.coin(winners[0]!)} coin.`, m.audience());
