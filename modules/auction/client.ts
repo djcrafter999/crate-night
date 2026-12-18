@@ -4,6 +4,7 @@ import { Name } from '@flagstone-engine/sim';
 import {
   auctionModule,
   ClockEvent,
+  CollectorEvent,
   CrateTag,
   FigureTag,
   InspectEvent,
@@ -14,6 +15,7 @@ import {
   type Phase,
   PhaseEvent,
   RevealEvent,
+  SellSetIntent,
   StandingsEvent,
   TableEvent,
   TalkIntent,
@@ -375,6 +377,69 @@ export const auction = defineClient(auctionModule, (ctx) => {
   }, 5);
   ctx.on(PhaseEvent, (p) => {
     if (p.phase === 'gathering') counts.clear();
+  });
+
+  // The collector's panel (R34): on a collector tile in a selling phase, every set with the items held, and Sell Set when one is complete.
+  let collectorSets: { id: string; name: string; bonus: number; pays: number; items: { name: string; value: number; held: boolean }[] }[] = [];
+  let collectorNote = '';
+  const SET_REFUSALS: Record<string, string> = {
+    set_incomplete: 'You do not hold one of each yet.',
+    collector_closed: 'The collector buys only at the breaks.',
+    not_at_table: 'Stand at the collector\'s table.',
+  };
+  const collectorPanel = ctx.panel({
+    id: 'auction:collector',
+    title: "The collector's table",
+    position: 'bottom-right',
+    mount(el) {
+      el.style.cssText = 'min-width:300px;max-width:360px';
+      const list = document.createElement('div');
+      const foot = document.createElement('div');
+      foot.style.cssText = 'font-size:11px;color:#bbc;margin-top:4px';
+      el.append(list, foot);
+      let last = '';
+      ctx.onFrame(() => {
+        foot.textContent = collectorNote !== '' ? collectorNote : 'One of each item sells for their values plus the bonus.';
+        const key = JSON.stringify(collectorSets);
+        if (key === last) return;
+        last = key;
+        list.replaceChildren(
+          ...collectorSets.map((set) => {
+            const box = document.createElement('div');
+            box.style.cssText = 'margin:4px 0 8px';
+            const held = set.items.filter((i) => i.held).length;
+            const ready = held === set.items.length;
+            const head = document.createElement('div');
+            head.style.cssText = `font-weight:bold;color:${ready ? GOLD : '#dde'}`;
+            head.textContent = `${set.name}: ${held}/${set.items.length}, pays ${set.pays} (bonus ${set.bonus})`;
+            const items = document.createElement('div');
+            items.style.cssText = 'font-size:12px';
+            items.textContent = set.items.map((i) => `${i.held ? '✓' : '·'} ${i.name}`).join('   ');
+            box.append(head, items);
+            if (ready) {
+              const sell = document.createElement('button');
+              sell.textContent = `Sell Set for ${set.pays}`;
+              sell.dataset.action = `sell-${set.id}`;
+              sell.style.cssText = 'margin-top:3px';
+              sell.addEventListener('click', () => {
+                void ctx.send(SellSetIntent, { set: set.id }).then((r) => {
+                  collectorNote = r.ok ? '' : (SET_REFUSALS[r.code ?? ''] ?? 'The collector refuses.');
+                });
+              });
+              box.append(sell);
+            }
+            return box;
+          }),
+        );
+      });
+      return undefined;
+    },
+  });
+  ctx.on(CollectorEvent, (c) => {
+    collectorSets = c.sets;
+    collectorNote = '';
+    if (c.open) collectorPanel.open();
+    else collectorPanel.close();
   });
 
   // The bid panel (R29): during the Last Lot's sealed bidding, a number field, minus and plus 5, the seat's coin and the timer.

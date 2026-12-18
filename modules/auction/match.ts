@@ -23,6 +23,8 @@ export interface Seat {
   /** Booth 1 to 8 (R14). */
   readonly booth: number;
   lotsWon: number;
+  /** R34, R38: the sets this seat sold to the collector, by content ID. */
+  setsSold: string[];
   /** A house regular's seat (R32): its content and its figure, which stands on the pad (`pad`) or the back tile. */
   readonly regular?: { readonly id: string; readonly def: Regular };
   /** A regular's seat only: whether its figure is on the pad (in the lot). */
@@ -107,6 +109,7 @@ export class Match {
       character: ctx.world.instanceOf(entity)?.entities.get(entity, PlayerControlled)?.characterId ?? null,
       booth: i + 1,
       lotsWon: 0,
+      setsSold: [],
       ...(where.regulars?.has(entity) === true ? { regular: where.regulars.get(entity)!, pad: false } : {}),
     }));
     // R5: exactly the stake and an empty bag, whatever they had before.

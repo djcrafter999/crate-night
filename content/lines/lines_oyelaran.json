@@ -1,9 +1,11 @@
 {
   "lines": [
-    { "cue": "hint", "text": "Oyelaran: Your {set} wants only the {missing}. Find it, darling, and I pay handsomely." },
+    { "cue": "hint", "text": "Oyelaran: Your {set} still wants the {missing}. Find it, darling, and I pay handsomely." },
     { "cue": "hint", "text": "Oyelaran: I see the makings of a {set}. Bring me the {missing} and we shall talk." },
     { "cue": "nothing", "text": "Oyelaran: Nothing of mine in that bag. Sets, darling. I buy sets." },
     { "cue": "nothing", "text": "Oyelaran: Four of a kind, one of each. Come back when you have the start of one." },
+    { "cue": "ready", "text": "Oyelaran: A complete {set}! Press Sell Set, darling, before you change your mind." },
+    { "cue": "ready", "text": "Oyelaran: Oh, the whole {set}. Do not make me beg." },
     { "cue": "sold", "text": "Oyelaran: Complete! You have no idea how long I have waited for this." },
     { "cue": "sold", "text": "Oyelaran: Exquisite. The bonus is yours, and the {set} is mine." },
     { "cue": "closed", "text": "Oyelaran: Not while the clock runs. I buy at the break." },

@@ -346,6 +346,30 @@ export const StandingsEvent = defineEvent({
   broadcast: false,
 });
 
+/** Sell a whole set to the collector (R34): one of each of its items, for their values plus the bonus. */
+export const SellSetIntent = defineIntent({
+  name: 'auction:sell_set',
+  schema: z.strictObject({ set: z.string().min(1) }),
+});
+
+/** The collector's panel (R34): opens on a collector tile in a selling phase, with every set and the items held; closes otherwise. */
+export const CollectorEvent = defineEvent({
+  name: 'auction:collector',
+  schema: z.strictObject({
+    open: z.boolean(),
+    sets: z.array(
+      z.strictObject({
+        id: z.string(),
+        name: z.string(),
+        bonus: z.number().int(),
+        pays: z.number().int(),
+        items: z.array(z.strictObject({ id: z.string(), name: z.string(), value: z.number().int(), held: z.boolean() })),
+      }),
+    ),
+  }),
+  broadcast: false,
+});
+
 export const auctionModule = defineModule({
   id: 'auction',
   version: '0.1.0',
@@ -366,8 +390,8 @@ export const auctionModule = defineModule({
   serverOnlyContent: ['origin', 'lot_draw', 'quiet_crate'],
   entityTypes: { figure: FigureProps, plinth_crate: PlinthCrateProps, last_lot_stand: LastLotStandProps, stage_crate: StageCrateProps },
   components: { FigureTag, CrateTag },
-  intents: { TalkIntent, InspectIntent, BidIntent },
-  events: { InspectingEvent, InspectEvent, YourBidEvent, TableEvent, PhaseEvent, ClosingEvent, LotsEvent, ClockEvent, RevealEvent, StandingsEvent },
+  intents: { TalkIntent, InspectIntent, BidIntent, SellSetIntent },
+  events: { InspectingEvent, InspectEvent, YourBidEvent, CollectorEvent, TableEvent, PhaseEvent, ClosingEvent, LotsEvent, ClockEvent, RevealEvent, StandingsEvent },
 });
 
 /** What other modules and scripts get from ctx.use('auction'). */
