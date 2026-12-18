@@ -21,6 +21,7 @@ export const AuctionConfigSchema = z.strictObject({
   sellBreakMs: ms(40_000, 'Sell break after each round but the last (R6).'),
   lastCallMs: ms(40_000, 'Last Call after the last round (R6).'),
   closingMs: ms(15_000, 'Closing, before seats go back to the floor (R6).'),
+  lastPreviewMs: ms(20_000, 'Preview of the Last Lot, after the last round (R6, R28).'),
   inspectMs: ms(2_000, 'Standing still next to a crate before the inspect tells its item count (R13).'),
   clockSteps: z
     .array(z.strictObject({ below: z.number().int().min(1).optional(), step: z.number().int().min(1) }))
@@ -60,6 +61,16 @@ export const OriginSchema = z.strictObject({
     .describe('Rows picked by weight, with a count from min to max (R9).'),
 });
 export type Origin = z.output<typeof OriginSchema>;
+
+/** `content/quiet_crate/<name>.json` (hidden): the Last Lot's crate (content.md, The Quiet Crate; R28). */
+export const QuietCrateSchema = z.strictObject({
+  name: z.string().min(1).describe('Its name in the hall.'),
+  size: ref('crate_size', 'The crate size it is shown as (and its opening bid).'),
+  weightHint: z.number().int().min(1).describe('The weight hint, whatever is inside: "packed to weight with straw" (R28).'),
+  rolls: z.number().int().min(1).default(1).describe('Rolls of its manifest.'),
+  manifest: OriginSchema.shape.manifest,
+});
+export type QuietCrate = z.output<typeof QuietCrateSchema>;
 
 /** `content/lot_draw/<name>.json` (hidden): how lots draw an origin and a size (R8). */
 export const LotDrawSchema = z.strictObject({
@@ -101,6 +112,8 @@ export const FigureProps = z.strictObject({
 });
 /** Placed `plinth_crate`: where lot n's crate stands during a Preview. */
 export const PlinthCrateProps = z.strictObject({ lot: z.number().int().min(1).max(4) });
+/** Placed `last_lot_stand`: where the Quiet Crate stands during the Last Lot's Preview. */
+export const LastLotStandProps = z.strictObject({});
 /** Placed `stage_crate`: the lot stand, where the current lot's crate sits. */
 export const StageCrateProps = z.strictObject({});
 
@@ -161,6 +174,7 @@ export const PHASES = [
   'clock',
   'reveal',
   'sell_break',
+  'last_preview',
   'last_call',
   'closing',
 ] as const;
@@ -289,11 +303,12 @@ export const auctionModule = defineModule({
     crate_size: CrateSizeSchema,
     origin: OriginSchema,
     lot_draw: LotDrawSchema,
+    quiet_crate: QuietCrateSchema,
     lines: LinesSchema,
     banter: BanterSchema,
   },
-  serverOnlyContent: ['origin', 'lot_draw'],
-  entityTypes: { figure: FigureProps, plinth_crate: PlinthCrateProps, stage_crate: StageCrateProps },
+  serverOnlyContent: ['origin', 'lot_draw', 'quiet_crate'],
+  entityTypes: { figure: FigureProps, plinth_crate: PlinthCrateProps, last_lot_stand: LastLotStandProps, stage_crate: StageCrateProps },
   components: { FigureTag, CrateTag },
   intents: { TalkIntent, InspectIntent },
   events: { InspectingEvent, InspectEvent, TableEvent, PhaseEvent, ClosingEvent, LotsEvent, ClockEvent, RevealEvent, StandingsEvent },

@@ -25,7 +25,7 @@ wall, both from 0. A brick wall runs round the edge.
 | Rail | x 13-30, y 8 | Rail tiles: block walking, not sight. |
 | Booths | x 14, 16, 18, 20, 22, 24, 26, 28; y 9-10 | Booth n (1 to 8, west to east): pad at (x, 9) tagged `pad` with booth number n; back tile at (x, 10) tagged `booth_back`. Walls at the odd x from 13 to 29 on y 9-10, and a back wall on y 11 from x 13 to 29. Booths are reachable only by the auction module's transfer (R14). |
 | Booth exits | (x, 12) for each booth's x | Hall floor tile where a seat lands when leaving its booth. |
-| Dock floor | x 5-38, y 13-29 | Open floor. Four plinths (block walking) at (12, 18), (18, 18), (25, 18), (31, 18), numbered 1-4 for the round's lots. Steady dust emitters over the floor. |
+| Dock floor | x 5-38, y 13-29 | Open floor. Four plinths (block walking) at (12, 18), (18, 18), (25, 18), (31, 18), numbered 1-4 for the round's lots, and the Last Lot stand, a fifth plinth at (21, 18) (`last_lot_stand`, M2), where the Quiet Crate stands for its Preview. Steady dust emitters over the floor. |
 | Pawn counter | Counter x 40, y 16-20; keeper at (41, 18) | Counter tiles block walking; `crate-night:fig_penhallow` behind, in a nook walled at y 15 and 21 (x 40-42). Five trigger tiles at x 39, y 16-20, tagged `pawn`. |
 | Collector's table | Table x 3, y 16-20; keeper at (2, 18) | Table tiles block walking; `crate-night:fig_oyelaran`, in a nook walled at y 15 and 21 (x 1-3). Five trigger tiles at x 4, y 16-20, tagged `collector` (do nothing before M4). |
 | Signing table (M1-M2) | Pads at x 18-25, y 27 | Eight pads tagged `sign`. Removed from the hall in M3. |
@@ -387,6 +387,7 @@ reader when found and in the Logbook afterwards.
 |----|------|-----------|
 | `crate-night:figure` | A standing person: sprite, name, line set | M1 |
 | `crate-night:plinth_crate` | The crate on a dock plinth during Preview: size sprite, stencil label, lot number; click opens the hint card | M1 |
+| `crate-night:last_lot_stand` | Where the Quiet Crate stands during the Last Lot's Preview (R28); click opens the hint card | M2 |
 | `crate-night:stage_crate` | The crate on the lot stand during Call, Clock and Reveal; cracks at Reveal | M1 |
 
 ### Tilesets and sprites

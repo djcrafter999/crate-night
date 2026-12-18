@@ -56,14 +56,14 @@ test.each([
   expect(JSON.stringify(r.report.problems[0])).toContain(path);
 }, 60_000);
 
-scenario('origin and lot_draw content never reach the browser', async (t) => {
+scenario('origin, lot_draw and quiet_crate content never reach the browser', async (t) => {
   const world = await t.startGame(gameCopy(examples));
   const { modules, project } = world.server;
-  expect(modules.serverOnlyContent).toEqual(expect.arrayContaining(['origin', 'lot_draw']));
+  expect(modules.serverOnlyContent).toEqual(expect.arrayContaining(['origin', 'lot_draw', 'quiet_crate']));
   const sent = JSON.stringify(clientContent(project, 0, modules.contentTypes, modules.serverOnlyContent));
   expect(sent).toContain('crate-night:ex_small'); // crate sizes are public
   expect(sent).not.toContain('ex_port');
   expect(sent).not.toContain('ex_draw');
   expect(sent).not.toContain('EXAMPLE');
-  for (const secret of ['origin_northfold', 'origin_unmarked', 'NORTHFOLD', 'SAFFRA', 'KETTLEMOUTH', 'LISLE', 'GULLROCK', 'lot_draw']) expect(sent).not.toContain(secret);
+  for (const secret of ['origin_northfold', 'origin_unmarked', 'NORTHFOLD', 'SAFFRA', 'KETTLEMOUTH', 'LISLE', 'GULLROCK', 'lot_draw', 'quiet_crate']) expect(sent).not.toContain(secret);
 });

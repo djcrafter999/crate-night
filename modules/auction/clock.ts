@@ -103,7 +103,7 @@ export function clockPart(
         const sprite = hall.entities.get(crate, Sprite);
         if (sprite !== undefined) hall.entities.set(crate, Sprite, { ...sprite, animation: 'crack' });
       }
-      if (phase === 'sell_break' || phase === 'last_call') removeCrate();
+      if (phase === 'sell_break' || phase === 'last_preview' || phase === 'last_call') removeCrate();
     },
     callEnded(m) {
       // R15: in the lot are the seats on their own pads when the Call ends, if they can pay the opening price.
