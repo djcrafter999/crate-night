@@ -395,7 +395,7 @@ reader when found and in the Logbook afterwards.
 | Id | What | Milestone |
 |----|------|-----------|
 | `crate-night:ts_hall` | Hall tileset over the scaffold's placeholder sheet at first: floor, brick wall, stage floor, rail (blocks walking, not sight), pad (tag `pad`), booth back (tag `booth_back`), plinth (blocks), counter and table (block), pawn tile (tag `pawn`), collector tile (tag `collector`), signing pad (tag `sign`), door | M1 |
-| `crate-night:ts_quay` | Quay tileset: cobbles, brick front, water (blocks), bollard (blocks), crate stack (blocks), bench, lamp post (blocks), signing pad, notice board | M3 |
+| `crate-night:ts_quay` | Quay tileset over placeholder cells at first (`tools/make-quay-tiles.py`): cobbles, brick front and doors (block), water (blocks), edge stones, bollard (blocks), crate stack (blocks), rope coil and bench (block), lamp post (blocks), signing pads of table A (tags `sign`, `table_a`) and table B (tags `sign`, `table_b`), signing table and notice board (block) | M3 |
 | `crate-night:spr_crate_small`, `crate-night:spr_crate_large` | Crate sprites, idle and crack animations | M1 |
 | `crate-night:spr_figures` | One sheet with the 9 figures, idle | M1 (placeholder), M5 (final) |
 | `crate-night:spr_items` | One sheet with the 42 item icons as named animations | M1 (placeholder), M5 (final) |

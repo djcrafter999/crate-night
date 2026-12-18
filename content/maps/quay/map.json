@@ -1,0 +1,12 @@
+{
+  "width": 40,
+  "height": 24,
+  "floors": [0],
+  "tilesets": ["crate-night:ts_quay"],
+  "layers": [
+    {
+      "id": "ground",
+      "pass": "ground"
+    }
+  ]
+}
