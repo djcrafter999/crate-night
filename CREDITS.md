@@ -11,7 +11,8 @@ public.
 
 | What | Files in `content/` | Source | License |
 |------|---------------------|--------|---------|
-| Placeholder tiles and item icons | `tilesets/placeholder-tileset.png`, `sprites/placeholder-items.png` | Flagstone template | MIT |
+| Placeholder tiles | `tilesets/placeholder-tileset.png` | Flagstone template | MIT |
+| Item icons (42, the coin and a bundle) | `sprites/spr_items.png` | Original, drawn by `art-scripts/items.mjs` in this repository | MIT |
 | Figures, player character and crates | `sprites/spr_figures.png`, `sprites/character.png`, `sprites/spr_crate_small.png`, `sprites/spr_crate_large.png` | Original, drawn by `art-scripts/figures.mjs` in this repository | MIT |
 | Placeholder sounds | `sounds/snd_*.wav` (11 M2 sounds and 2 M4 sounds) | Synthesised for this game by `tools/make-sounds.py` (tones and noise, fixed seed) | MIT |
 | Hall tiles | `tilesets/ts_hall.png` | Original, drawn by `art-scripts/hall.mjs` in this repository (pixelkit, from the flagstone-studio pixel-art skill) | MIT |

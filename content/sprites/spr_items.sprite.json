@@ -1,0 +1,187 @@
+{
+  "image": "spr_items.png",
+  "frameWidth": 32,
+  "frameHeight": 32,
+  "animations": {
+    "wool_bale": {
+      "frames": [0],
+      "ms": 1000
+    },
+    "tarred_rope": {
+      "frames": [1],
+      "ms": 1000
+    },
+    "pine_planks": {
+      "frames": [2],
+      "ms": 1000
+    },
+    "fox_fur": {
+      "frames": [3],
+      "ms": 1000
+    },
+    "ship_lantern": {
+      "frames": [4],
+      "ms": 1000
+    },
+    "ivory_comb": {
+      "frames": [5],
+      "ms": 1000
+    },
+    "anchor_chain": {
+      "frames": [6],
+      "ms": 1000
+    },
+    "stuffed_parrot": {
+      "frames": [7],
+      "ms": 1000
+    },
+    "pepper_sack": {
+      "frames": [8],
+      "ms": 1000
+    },
+    "cinnamon_bundle": {
+      "frames": [9],
+      "ms": 1000
+    },
+    "star_anise_jar": {
+      "frames": [10],
+      "ms": 1000
+    },
+    "saffron_tin": {
+      "frames": [11],
+      "ms": 1000
+    },
+    "coffee_pot": {
+      "frames": [12],
+      "ms": 1000
+    },
+    "silk_carpet": {
+      "frames": [13],
+      "ms": 1000
+    },
+    "mouldy_dates": {
+      "frames": [14],
+      "ms": 1000
+    },
+    "iron_ingot": {
+      "frames": [15],
+      "ms": 1000
+    },
+    "ballast_bricks": {
+      "frames": [16],
+      "ms": 1000
+    },
+    "cannonball": {
+      "frames": [17],
+      "ms": 1000
+    },
+    "bronze_bell": {
+      "frames": [18],
+      "ms": 1000
+    },
+    "pocket_watch": {
+      "frames": [19],
+      "ms": 1000
+    },
+    "gold_bar": {
+      "frames": [20],
+      "ms": 1000
+    },
+    "perfume_flask": {
+      "frames": [21],
+      "ms": 1000
+    },
+    "silk_bolt": {
+      "frames": [22],
+      "ms": 1000
+    },
+    "porcelain_plate": {
+      "frames": [23],
+      "ms": 1000
+    },
+    "crystal_decanter": {
+      "frames": [24],
+      "ms": 1000
+    },
+    "opera_glasses": {
+      "frames": [25],
+      "ms": 1000
+    },
+    "broken_glass": {
+      "frames": [26],
+      "ms": 1000
+    },
+    "silver_cutlery": {
+      "frames": [27],
+      "ms": 1000
+    },
+    "salt_cod": {
+      "frames": [28],
+      "ms": 1000
+    },
+    "oyster_barrel": {
+      "frames": [29],
+      "ms": 1000
+    },
+    "driftwood": {
+      "frames": [30],
+      "ms": 1000
+    },
+    "old_boot": {
+      "frames": [31],
+      "ms": 1000
+    },
+    "ship_in_bottle": {
+      "frames": [32],
+      "ms": 1000
+    },
+    "brass_sextant": {
+      "frames": [33],
+      "ms": 1000
+    },
+    "pearl_pouch": {
+      "frames": [34],
+      "ms": 1000
+    },
+    "spoiled_catch": {
+      "frames": [35],
+      "ms": 1000
+    },
+    "rum_cask": {
+      "frames": [36],
+      "ms": 1000
+    },
+    "customs_seal": {
+      "frames": [37],
+      "ms": 1000
+    },
+    "marigold_figurehead": {
+      "frames": [38],
+      "ms": 1000
+    },
+    "marigold_ledger": {
+      "frames": [39],
+      "ms": 1000
+    },
+    "locked_strongbox": {
+      "frames": [40],
+      "ms": 1000
+    },
+    "crate_note": {
+      "frames": [41],
+      "ms": 1000
+    },
+    "coin": {
+      "frames": [42],
+      "ms": 1000
+    },
+    "idle": {
+      "frames": [42],
+      "ms": 1000
+    },
+    "bundle": {
+      "frames": [43],
+      "ms": 1000
+    }
+  }
+}

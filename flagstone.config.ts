@@ -25,8 +25,8 @@ export default defineGame({
       inventory,
       {
         bagSlots: 30,
-        currency: { name: 'coin', sprite: 'crate-night:items' },
-        groundSprite: 'crate-night:items',
+        currency: { name: 'coin', sprite: 'crate-night:spr_items' },
+        groundSprite: 'crate-night:spr_items',
         // R21, R27: a winner's overflow is theirs alone for as long as it lies there (decay stays at 120 s).
         ownershipMs: 600_000,
         decayMs: 120_000,
