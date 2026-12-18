@@ -11,13 +11,17 @@ export interface LotHints {
   weight: number;
   smell: string;
   opening: number;
+  /** Open Lid (R35): one item's name from the contents. */
+  peek?: string;
 }
 
 /** A bidding and selling strategy for a test bot. */
 export interface Strategy {
   readonly name: string;
-  /** The most it will pay for a lot (below the opening price: it stays off its pad); `items` is its inspect's count, if any. */
-  ceiling(lot: LotHints, items?: number): number;
+  /** The most it will pay for a lot (below the opening price: it stays off its pad); `items` is its inspect's count, if any; `held` the item IDs in its bag. */
+  ceiling(lot: LotHints, items?: number, held?: ReadonlySet<string>): number;
+  /** Keeps set items through the Sell breaks and sells complete sets to the collector at Last Call (R34). */
+  readonly holdsSets?: boolean;
   /** Sells everything to the pawnbroker at each Sell break and Last Call. */
   readonly sells: boolean;
   /** Inspects one crate each Preview (the first large one, else lot 1) before bidding (R13). */
@@ -55,6 +59,40 @@ export const expectedValue = (factor = 1, sells = true, inspects = false): Strat
   };
 };
 
+/** Set item names to their set's content ID and bonus (content/set). */
+export function setItems(): Map<string, { set: string; id: string; bonus: number }> {
+  const items = new Map<string, string>();
+  for (const f of readdirSync(`${game}/content/items`)) for (const i of JSON.parse(readFileSync(`${game}/content/items/${f}`, 'utf8')) as { id: string; name: string }[]) items.set(`crate-night:${i.id}`, i.name);
+  const out = new Map<string, { set: string; id: string; bonus: number }>();
+  for (const f of readdirSync(`${game}/content/set`)) {
+    const s = JSON.parse(readFileSync(`${game}/content/set/${f}`, 'utf8')) as { items: string[]; bonus: number };
+    for (const id of s.items) out.set(items.get(id)!, { set: `crate-night:${f.replace('.json', '')}`, id, bonus: s.bonus });
+  }
+  return out;
+}
+
+/**
+ * The set chaser (M4): an expected-value bidder that keeps set items and
+ * sells whole sets to the collector at Last Call. When an Open Lid round
+ * names a set item it does not hold yet, it pays up to half that set's
+ * bonus more for the lot.
+ */
+export const setChaser = (): Strategy => {
+  const base = expectedValue(1, true, false);
+  const sets = setItems();
+  return {
+    name: 'set chaser',
+    sells: true,
+    holdsSets: true,
+    ceiling: (l, items, held) => {
+      const s = l.peek === undefined ? undefined : sets.get(l.peek);
+      const lacks = s !== undefined && held?.has(s.id) !== true;
+      return base.ceiling(l, items) + (lacks ? Math.floor(s.bonus / 2) : 0);
+    },
+    sealed: (l, items) => base.sealed!(l, items),
+  };
+};
+
 /** Expected value of each stencil and size from content/: rolls x the mean value of one roll. */
 export function guides(): Map<string, number> {
   const read = (dir: string) => readdirSync(`${game}/content/${dir}`).map((f) => JSON.parse(readFileSync(`${game}/content/${dir}/${f}`, 'utf8')));
@@ -81,7 +119,16 @@ export interface Ledger {
   paid: number;
   sold: number;
   won: number;
+  /** Coin from whole sets sold to the collector (R34). */
+  sets?: number;
+  /** Coin from strongboxes opened (R36). */
+  boxes?: number;
+  /** Sets sold, by content ID. */
+  setsSold?: string[];
 }
+
+const SET_IDS = readdirSync(`${game}/content/set`).map((f) => `crate-night:${f.replace('.json', '')}`);
+const SET_ITEM_IDS = new Set([...setItems().values()].map((s) => s.id));
 
 const step = (price: number) => (price < 60 ? 2 : price < 150 ? 5 : 10);
 
@@ -95,7 +142,7 @@ export async function playMatch(world: TestWorld, seats: readonly { bot: Bot; st
   const auction = world.server.modules.use('auction');
   const inventory = world.server.modules.use('inventory');
   const shops = world.server.modules.use('shops');
-  const ledgers = new Map(seats.map((s) => [s.bot.self().name!, { paid: 0, sold: 0, won: 0 }]));
+  const ledgers = new Map<string, Ledger>(seats.map((s) => [s.bot.self().name!, { paid: 0, sold: 0, won: 0 }]));
   const counted = new Set<string>();
   /** What each bot learned by inspecting: "name round/lot" to the item count. */
   const counts = new Map<string, number>();
@@ -113,6 +160,8 @@ export async function playMatch(world: TestWorld, seats: readonly { bot: Bot; st
       const inBooth = bot.self().x === padX && bot.self().y === 10;
       const name = bot.self().name!;
       const known = lot === undefined ? undefined : counts.get(`${name} ${m.round}/${m.lot}`);
+      const bag = (bot.self().components['inventory:bag'] as { slots: ({ item: string; count: number } | null)[] }).slots;
+      const held = new Set(bag.filter((x) => x !== null).map((x) => x!.item));
       // R13: in a Preview an inspecting bot walks to one crate, leans in and remembers the count.
       if ((m.phase === 'preview' || m.phase === 'last_preview') && strategy.inspects === true && !counted.has(`inspect ${name} ${m.round}`)) {
         counted.add(`inspect ${name} ${m.round}`);
@@ -148,11 +197,11 @@ export async function playMatch(world: TestWorld, seats: readonly { bot: Bot; st
         const amount = want === null ? null : Math.min(want, inventory.currency(id));
         if (amount !== null && amount >= lot.opening) actions.push(bot.intent('auction:bid', { amount }));
       }
-      if (m.phase === 'call' && lot !== undefined && !onPad && inBooth && strategy.ceiling(lot, known) >= lot.opening && !bot.self().moving)
+      if (m.phase === 'call' && lot !== undefined && !onPad && inBooth && strategy.ceiling(lot, known, held) >= lot.opening && !bot.self().moving)
         actions.push(bot.step('north'));
       if (m.phase === 'clock' && onPad && lot !== undefined && !bot.self().moving) {
         const c: ClockData | undefined = clockEvents(bot, m.round, m.lot).at(-1);
-        if (c !== undefined && c.price + step(c.price) > strategy.ceiling(lot, known)) actions.push(bot.step('south'));
+        if (c !== undefined && c.price + step(c.price) > strategy.ceiling(lot, known, held)) actions.push(bot.step('south'));
       }
       if (m.phase === 'reveal' && onPad && !bot.self().moving) actions.push(bot.step('south'));
       if ((m.phase === 'sell_break' || m.phase === 'last_call') && strategy.sells) {
@@ -160,16 +209,38 @@ export async function playMatch(world: TestWorld, seats: readonly { bot: Bot; st
         if (sellingIn !== `${m.phase}${m.round}`) sellingIn = `${m.phase}${m.round}`;
         if (!counted.has(key)) {
           counted.add(key);
+          const ledger = ledgers.get(bot.self().name!)!;
+          const slots = () => (bot.self().components['inventory:bag'] as { slots: ({ item: string; count: number } | null)[] }).slots;
           actions.push(
             (async () => {
+              // R36: open every strongbox first.
+              for (let k = 0; k < 10; k++) {
+                const slot = slots().findIndex((x) => x?.item === 'crate-night:locked_strongbox');
+                if (slot < 0) break;
+                const before = inventory.currency(id);
+                await bot.intent('inventory:use', { bag: slot });
+                ledger.boxes = (ledger.boxes ?? 0) + inventory.currency(id) - before;
+              }
+              // R34: at Last Call a set chaser sells every complete set at the collector's table.
+              if (strategy.holdsSets === true && m.phase === 'last_call') {
+                await bot.moveTo(4, 16 + i);
+                await world.advance({ ticks: 2 });
+                for (const set of SET_IDS) {
+                  const before = inventory.currency(id);
+                  if ((await bot.intent('auction:sell_set', { set })).ok) {
+                    ledger.sets = (ledger.sets ?? 0) + inventory.currency(id) - before;
+                    (ledger.setsSold ??= []).push(set);
+                  }
+                }
+              }
               await bot.moveTo(39, 16 + i);
               await world.advance({ ticks: 2 });
-              const slots = (bot.self().components['inventory:bag'] as { slots: ({ item: string; count: number } | null)[] }).slots;
-              for (const [slot, stack] of slots.entries()) {
-                if (stack === null || shops.offer('crate-night:pawnbroker', stack.item) === undefined) continue;
+              const keep = strategy.holdsSets === true && m.phase === 'sell_break' ? SET_ITEM_IDS : new Set<string>();
+              for (const [slot, stack] of slots().entries()) {
+                if (stack === null || keep.has(stack.item) || shops.offer('crate-night:pawnbroker', stack.item) === undefined) continue;
                 const before = inventory.currency(id);
                 await bot.intent('shops:sell', { slot, count: stack.count });
-                ledgers.get(bot.self().name!)!.sold += inventory.currency(id) - before;
+                ledger.sold += inventory.currency(id) - before;
               }
             })(),
           );

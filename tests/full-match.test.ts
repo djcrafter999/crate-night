@@ -29,8 +29,8 @@ for (const seed of [1, 7]) {
       const l = ledgers.get(name)!;
       const coin = inventory.currency(b.self().id as EntityId);
       lines.push(`${name} (${strategies[i]!.name}): ${coin} coin, ${l.won} lots, paid ${l.paid}, sold ${l.sold}`);
-      // Final coin = 300 - prices paid + sale proceeds.
-      expect(coin, name).toBe(300 - l.paid + l.sold);
+      // Final coin = 300 - prices paid (with any duty) + sale proceeds + strongbox payouts.
+      expect(coin, name).toBe(300 - l.paid + l.sold + (l.boxes ?? 0) + (l.sets ?? 0));
       expect(closing.standings.find((s) => s.name === name)).toEqual({ name, coin, lots: l.won });
     }
     console.log(`seed ${seed}: winners ${closing.winners.join(', ')}\n  ${lines.join('\n  ')}`);

@@ -187,7 +187,8 @@ export function revealPart(
           // R23: Vole's line from the band.
           say(m, band, {
             winner: winner?.name ?? '',
-            price: m.result.price,
+            // What the winner paid, Customs Duty included (R35).
+            price: m.result.price + duty,
             value,
             profit: profit ?? 0,
             loss: profit === null ? 0 : -profit,
