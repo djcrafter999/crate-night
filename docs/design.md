@@ -273,7 +273,8 @@ beside it says the same rules as five tips, in order. The card's lines
   round's Preview: Fast Clock (steps every 350 ms), Open Lid (each
   lot's hints also name one item drawn from its contents), Damp Hold
   (every smell hint reads "damp") and Customs Duty (the winner pays
-  the price plus 10 percent, rounded up; R18 counts the duty).
+  the price plus 10 percent, rounded up; R18 counts the duty). The
+  clock board shows the twist all round; the Last Lot has none.
 - **R36. Locked strongbox.** A locked strongbox can be used from the
   bag only during Sell breaks and Last Call. Using it consumes it and
   pays coin from a hidden table: 0 (weight 40), 40 (30), 120 (20) or

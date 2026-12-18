@@ -2,7 +2,7 @@
 
 Crate Night's game-local module: signing and matches, lots and hints, the
 clock auction, payment and reveal, selling and the no-transfer guards.
-Rules are R1 to R34 in `docs/design.md`; content in `docs/content.md`.
+Rules are R1 to R35 in `docs/design.md`; content in `docs/content.md`.
 Players sign at the two tables on Gullet Quay; every match plays in its
 own copy of the hall (the `perMatch` instance policy, R4).
 
@@ -46,6 +46,7 @@ Every time is in ms and counted in ticks by the server. Tests shorten them.
 | `lines` | A figure's lines, each with an optional cue; `inOrder` says them from the first | yes |
 | `regular` | A house regular: name, figure sprite, strategy (`steady`, `nose`, `gambler`, `miser`), lines, seating order (R3, R32) | yes |
 | `banter` | The auctioneer's lines for one cue | yes |
+| `twist` | A round twist: name, effect (`fast_clock`, `open_lid`, `damp_hold`, `customs_duty`), Vole's line (R35) | yes |
 | `set` | A collector's set: name, one of each of its items, bonus (R34); its items carry the set's id as a tag | yes |
 
 ## Placed entity types

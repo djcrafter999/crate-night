@@ -283,7 +283,8 @@ The dialogue module is off. Figures speak from line sets, content type
 | Id | Cue | Lines | Milestone |
 |----|-----|-------|-----------|
 | `crate-night:banter_open` | Gathering | 4 | M1 |
-| `crate-night:banter_preview` | Each round's Preview (names the round's twist from M4) | 5 | M1 |
+| `crate-night:banter_preview` | Each round's Preview | 5 | M1 |
+| `crate-night:banter_twist` | Right after the Preview line of a round with a twist (R35); fills in round, twist name and the twist's line | 3 | M4 |
 | `crate-night:banter_call` | Each Call; fills in lot number, size, stencil, weight and smell | 6 | M1 |
 | `crate-night:banter_jackpot` | Profit +100 or more | 6 | M1 |
 | `crate-night:banter_good` | +10 to +99 | 6 | M1 |

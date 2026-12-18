@@ -133,7 +133,7 @@ export class Match {
   /** Someone arrived in the hall copy after the match began: the phase, then each part's state. */
   welcome(entity: EntityId): void {
     if (!this.begun || this.over) return;
-    this.ctx.notify(PhaseEvent, { phase: this.phase, round: this.round, lot: this.lot, at: this.phaseAt, endsAt: this.endsAt }, [entity]);
+    this.ctx.notify(PhaseEvent, this.phaseData(), [entity]);
     for (const p of this.parts) p.arrived?.(this, entity);
   }
 
@@ -181,9 +181,28 @@ export class Match {
     this.phaseAt = world.tick;
     this.endsAt = ms === null ? null : world.tick + world.ticksFor(ms);
     const to = this.audience();
-    if (to.length > 0)
-      this.ctx.notify(PhaseEvent, { phase, round: this.round, lot: this.lot, at: this.phaseAt, endsAt: this.endsAt }, to);
+    if (to.length > 0) this.ctx.notify(PhaseEvent, this.phaseData(), to);
     for (const p of this.parts) p.entered?.(this, phase);
+  }
+
+  private phaseData() {
+    const twist = this.twist === null ? null : (this.ctx.content('twist').get(this.twist)?.name ?? null);
+    return { phase: this.phase, round: this.round, lot: this.lot, at: this.phaseAt, endsAt: this.endsAt, twist };
+  }
+
+  /** The round's twist (R35) by content ID, or null: drawn at the Preview of rounds 3 to 5. */
+  twist: string | null = null;
+  /** Twists drawn so far this match: never the same twice (R35). */
+  readonly twistsDrawn: string[] = [];
+
+  /** R35: rounds 3, 4 and 5 each draw a twist with the seeded RNG, never one the match has had. */
+  private drawTwist(): void {
+    this.twist = null;
+    if (this.round < 3 || this.round > 5 || this.round > this.ctx.config.rounds) return;
+    const left = [...this.ctx.content('twist').keys()].sort().filter((id) => !this.twistsDrawn.includes(id));
+    if (left.length === 0) return;
+    this.twist = left[this.ctx.world.rng.int(0, left.length - 1)]!;
+    this.twistsDrawn.push(this.twist);
   }
 
   /** Runs every tick of the hall. */
@@ -206,6 +225,7 @@ export class Match {
       case 'sell_break':
         this.round += 1;
         this.lot = 0;
+        this.drawTwist();
         this.enter('preview', config.previewMs);
         break;
       case 'preview':
@@ -226,8 +246,9 @@ export class Match {
           this.lot = 0;
           if (this.round < config.rounds) this.enter('sell_break', config.sellBreakMs);
           else if (this.parts.some((p) => p.hasLastLot?.() === true)) {
-            // R6, R28: after the last round, the Last Lot (counted as one round more).
+            // R6, R28: after the last round, the Last Lot (counted as one round more), with no twist.
             this.round += 1;
+            this.twist = null;
             this.enter('last_preview', config.lastPreviewMs);
           } else this.enter('last_call', config.lastCallMs);
         }
@@ -292,6 +313,7 @@ export class Match {
       round: this.round,
       lot: this.lot,
       endsAt: this.endsAt,
+      twist: this.twist,
     };
   }
 }

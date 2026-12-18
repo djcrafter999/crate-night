@@ -1,0 +1,8 @@
+{
+  "cue": "twist",
+  "lines": [
+    "A twist for round {round}: {twist}! {line}",
+    "And a twist, my friends: {twist}. {line}",
+    "Round {round} has a twist: {twist}. {line}"
+  ]
+}

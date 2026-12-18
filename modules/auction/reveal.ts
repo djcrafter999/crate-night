@@ -108,9 +108,13 @@ export function revealPart(
           standings(m, true);
           say(m, 'open');
           break;
-        case 'preview':
+        case 'preview': {
           say(m, 'preview', { round: m.round });
+          // R35: the round's twist, named right after the Preview line.
+          const twist = m.twist === null ? undefined : ctx.content('twist').get(m.twist);
+          if (twist !== undefined) say(m, 'twist', { round: m.round, twist: twist.name, line: twist.line });
           break;
+        }
         case 'call':
           if (lot !== undefined)
             say(m, 'call', {
