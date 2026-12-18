@@ -7,6 +7,7 @@ import { boothsPart } from './booths.ts';
 import { clockPart } from './clock.ts';
 import { countersPart } from './counters.ts';
 import { figures } from './figures.ts';
+import { inspectPart } from './inspect.ts';
 import { expectedValue } from './lots.ts';
 import { lotsPart } from './lots-part.ts';
 import { Match } from './match.ts';
@@ -40,8 +41,9 @@ export const auction = defineServer(auctionModule, (ctx): AuctionApi => {
   const clock = clockPart(ctx, hall, booths.onPad);
   const payment = paymentPart(ctx, hall, booths.boothOf);
   const reveal = revealPart(ctx, chat);
+  const inspect = inspectPart(ctx, hall, () => match);
   const startMatch = (players: EntityId[]): void => {
-    match = new Match(ctx, hall, players, [lots, booths, clock, payment, reveal, counters, {
+    match = new Match(ctx, hall, players, [lots, inspect, booths, clock, payment, reveal, counters, {
       closed: (m, winners) => {
         const list = names(winners.map((w) => w.name));
         chat.system(`Closing time! ${list} ${winners.length > 1 ? 'share' : 'takes'} the night with ${m.coin(winners[0]!)} coin.`, m.audience());
