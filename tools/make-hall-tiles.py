@@ -37,8 +37,9 @@ tiles = [
     tile((60,90,70,255), 'TB', fg=(230,240,230,255), border=(30,60,40,255)),  # 8 collector table
     tile((210,190,120,255), 'PW', border=(150,120,50,255)), # 9 pawn tile
     tile((150,200,160,255), 'CO', border=(80,140,90,255)),  # 10 collector tile
-    tile((120,170,220,255), 'SIGN', border=(50,100,160,255)),# 11 signing pad
-    cell(7),                                            # 12 door
+    tile((120,170,220,255), 'SIGN', border=(50,100,160,255)),# 11 signing pad (M1-M2; unused since M3)
+    cell(7),                                            # 12 door, closed
+    tile((40,30,22,255), 'OPEN', fg=(240,220,180,255), border=(120,90,50,255)),  # 13 door, open (Closing, M3)
 ]
 cols = 4
 rows = (len(tiles) + cols - 1) // cols

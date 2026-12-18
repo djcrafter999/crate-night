@@ -23,8 +23,9 @@ const COUNTER = 8;
 const TABLE = 9;
 const PAWN = 10;
 const COLLECTOR = 11;
-const SIGN = 12;
 const DOOR = 13;
+/** The door when open (set by the auction module in a hall copy at Closing). */
+export const DOOR_OPEN = 14;
 
 /** Booth n (1 to 8, west to east) has its pad at (x, 9), its back at (x, 10) and its exit at (x, 12). */
 export const BOOTH_X = [14, 16, 18, 20, 22, 24, 26, 28] as const;
@@ -57,6 +58,14 @@ export default (b: MapBuilder): string => {
     props: { name: 'Augustin Vole', sprite: 'crate-night:spr_figures', animation: 'vole', lines: 'crate-night:lines_vole_tips' },
   });
 
+  hall.place({
+    id: 'fig_harrow',
+    type: 'figure',
+    x: 27,
+    y: 3,
+    props: { name: 'Inspector Corwin Harrow', sprite: 'crate-night:spr_figures', animation: 'harrow', lines: 'crate-night:lines_harrow' },
+  });
+
   // The rail (y 8) and the eight booths behind it (y 9-10), back wall on y 11.
   hall.rect(13, 8, 18, 1, RAIL);
   hall.rect(13, 9, 17, 2, WALL).rect(13, 11, 17, 1, WALL);
@@ -67,6 +76,12 @@ export default (b: MapBuilder): string => {
     hall.set(x, y, PLINTH);
     hall.place({ id: `plinth_${i + 1}`, type: 'plinth_crate', x, y, props: { lot: i + 1 } });
   });
+
+  // The Last Lot stand, a fifth plinth in the middle of the dock (M2).
+  hall.set(21, 18, PLINTH);
+  hall.place({ id: 'last_lot_stand', type: 'last_lot_stand', x: 21, y: 18 });
+  // Steady dust over the dock floor (content.md, Particles).
+  for (const x of [12, 21, 30]) hall.place({ id: `dust_${x}`, type: 'emitter', x, y: 23, props: { particles: 'crate-night:p_dust' } });
 
   // Pawn counter (x 40, y 16-20) with Penhallow's nook behind it, pawn tiles in front (x 39).
   hall.rect(40, 15, 3, 1, WALL).rect(40, 21, 3, 1, WALL);
@@ -82,11 +97,9 @@ export default (b: MapBuilder): string => {
   hall.rect(1, 15, 3, 1, WALL).rect(1, 21, 3, 1, WALL);
   hall.rect(3, 16, 1, 5, TABLE).rect(4, 16, 1, 5, COLLECTOR);
 
-  // Signing table (M1 and M2): eight pads at x 18-25, y 27.
-  hall.rect(18, 27, 8, 1, SIGN);
-  // The door to the quay (closed until M3).
+  // The door to the quay: closed (it blocks) until the auction module opens it at Closing (R6).
   hall.set(21, 31, DOOR).set(22, 31, DOOR);
 
   hall.place({ id: 'start', type: 'spawn_point', x: 21, y: 24 });
-  return 'Built the Customs Hall: stage, rail, 8 booths, dock floor with 4 plinths, pawn counter, collector, signing table.';
+  return 'Built the Customs Hall: stage, rail, 8 booths, dock floor with 4 plinths, pawn counter, collector, the door.';
 };

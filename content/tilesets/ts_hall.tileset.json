@@ -1,17 +1,63 @@
 {
   "image": "hall-placeholder.png",
   "columns": 4,
-  "count": 13,
+  "count": 14,
   "tiles": {
-    "1": { "blocksMove": true, "blocksSight": true },
-    "3": { "blocksMove": true },
-    "4": { "tags": ["pad"] },
-    "5": { "tags": ["booth_back"] },
-    "6": { "blocksMove": true, "blocksSight": true },
-    "7": { "blocksMove": true, "blocksSight": true },
-    "8": { "blocksMove": true, "blocksSight": true },
-    "9": { "tags": ["pawn"] },
-    "10": { "tags": ["collector"] },
-    "11": { "tags": ["sign"] }
+    "1": {
+      "blocksMove": true,
+      "blocksSight": true
+    },
+    "3": {
+      "blocksMove": true
+    },
+    "4": {
+      "tags": [
+        "pad"
+      ]
+    },
+    "5": {
+      "tags": [
+        "booth_back"
+      ]
+    },
+    "6": {
+      "blocksMove": true,
+      "blocksSight": true
+    },
+    "7": {
+      "blocksMove": true,
+      "blocksSight": true
+    },
+    "8": {
+      "blocksMove": true,
+      "blocksSight": true
+    },
+    "9": {
+      "tags": [
+        "pawn"
+      ]
+    },
+    "10": {
+      "tags": [
+        "collector"
+      ]
+    },
+    "11": {
+      "tags": [
+        "sign"
+      ]
+    },
+    "12": {
+      "blocksMove": true,
+      "blocksSight": true,
+      "tags": [
+        "door_closed"
+      ]
+    },
+    "13": {
+      "tags": [
+        "door"
+      ]
+    }
   }
 }

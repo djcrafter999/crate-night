@@ -27,7 +27,9 @@ scenario('the hall has its areas where content.md puts them', async (t) => {
     expect(tags(4, y)).toContain('collector');
     expect(blocked(3, y)).toBe(true);
   }
-  for (let x = 18; x <= 25; x++) expect(tags(x, 27)).toContain('sign');
+  // No signing table in the hall since M3 (it is on the quay); the door is closed.
+  for (let x = 18; x <= 25; x++) expect(tags(x, 27)).not.toContain('sign');
+  expect([tags(21, 31), tags(22, 31)]).toEqual([['door_closed'], ['door_closed']]);
 });
 
 scenario('a bot on the hall floor cannot walk into a booth or across the rail', async (t) => {
