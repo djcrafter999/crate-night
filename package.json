@@ -43,5 +43,11 @@
     "@types/node": "^26.6.11",
     "typescript": "7.0.2",
     "vitest": "5.1.2"
+  },
+  "imports": {
+    "#auction": {
+      "browser": "./modules/auction/client.ts",
+      "default": "./modules/auction/server.ts"
+    }
   }
 }
