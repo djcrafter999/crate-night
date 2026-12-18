@@ -44,7 +44,8 @@ about 20 seconds, and the fun is reading the room.
   trading, no teams, no combat. The only interaction is bidding against
   each other, and chat.
 - **First 10 minutes:** a new player arrives on Gullet Quay, reads the
-  one-card rules on the notice board, and stands on a signing pad. When
+  one-card rules (R; the notice board points to it) or hears them from
+  Minnow, and stands on a signing pad. When
   the table fills they are moved into a copy of the Customs Hall,
   handed 300 coin, and walk the dock floor looking at four crates. They
   click one and lean in to hear it rattle. The rail moves them into
@@ -83,7 +84,8 @@ anything else.
 
 ### Rules card
 
-The notice board on the quay opens the rules card (also the R key); Minnow
+The R key opens the rules card (the notice board on the quay opens the
+Logbook panel, which names the key); Minnow
 beside it says the same rules as five tips, in order. The card's lines
 (`content/lines/lines_rules_card.json`; a test keeps them equal):
 
@@ -375,8 +377,8 @@ Saved per character: matches, wins, best night, best lot profit, sets
 sold, notes found, ledger read, chosen title (R37 to R39, R41). The
 auction module hands it each human seat's result at Closing; a player
 who is gone by then gets it at their next login. The
-best-nights board is kept in the module's key-value store (R40). The `/logbook` command and
-the notice board on the quay open the Logbook panel.
+best-nights board is kept in the module's key-value store (R40). The `/logbook-open` command, the L key
+and the notice board on the quay open the Logbook panel.
 
 ## Progression and economy
 
@@ -443,15 +445,18 @@ nights). Settings are in `docs/engine-notes.md`.
   buttons (keys - and =), a Bid button (key B), the seat's coin and own
   bid, a 15 s timer.
 - **Note reader** (popup when a note is found) and the **Logbook**
-  panel (`/logbook`, or the notice board).
+  panel (`/logbook-open`, the L key, or the notice board): matches,
+  wins, best night, best single lot, sets sold by name, the chosen
+  title, and a button per note found that opens it again in the note
+  reader.
 - **Collector's panel** (M4): the four sets, which items the player
   holds, and a Sell Set button.
 - **Engine panels:** the bag (I) for checking cargo; the shop window
   for the pawnbroker; chat, with the Hall tab (`/h`); the Sound window (O).
 - **Commands:** `/leave`, `/logbook`, `/title <name>`, `/rules`. Engine
   1.2.0 only lets a module add commands with its prefix, so until #98 is
-  fixed they are `/auction-leave` and so on, and each has a button or
-  key as well: the rules card opens from the notice board or R.
+  fixed they are `/auction-leave`, `/logbook-open` and so on, and each
+  has a button or key as well: L for the Logbook, R for the rules card.
 
 ## Out of scope
 

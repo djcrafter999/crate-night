@@ -25,8 +25,6 @@ import {
 const TICK_MS = 50;
 const QUAY = 'crate-night:quay';
 const HALL = 'crate-night:hall';
-/** The notice board on the quay (map-scripts/quay.ts). */
-const NOTICE_BOARD = { x: 20, y: 4 };
 /** The rules card's five lines (content/lines/lines_rules_card.json). */
 const RULES_CARD = 'crate-night:lines_rules_card';
 const BOX = 'background:rgba(20,22,30,0.88);border:1px solid #556;border-radius:6px;padding:6px 10px';
@@ -548,7 +546,7 @@ export const auction = defineClient(auctionModule, (ctx) => {
     } else bidPanel.close();
   });
 
-  // The rules card (design.md, Rules card): the rules in five short lines, from the notice board on the quay or the R key.
+  // The rules card (design.md, Rules card): the rules in five short lines, from the R key (the notice board opens the Logbook, which points here).
   const rulesCard = ctx.panel({
     id: 'auction:rules',
     title: 'The rules',
@@ -568,11 +566,6 @@ export const auction = defineClient(auctionModule, (ctx) => {
       }
       return undefined;
     },
-  });
-  ctx.onTileClick((tile, button) => {
-    if (button !== 'primary' || ctx.map()?.id !== QUAY || tile.x !== NOTICE_BOARD.x || tile.y !== NOTICE_BOARD.y) return false;
-    rulesCard.toggle();
-    return true;
   });
   ctx.bind('KeyR', 'The rules card', () => rulesCard.toggle());
 

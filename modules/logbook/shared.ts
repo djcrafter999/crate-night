@@ -1,5 +1,5 @@
-import { z } from '@flagstone-engine/schema';
-import { defineComponent, defineEvent, defineModule } from '@flagstone-engine/sim';
+import { type EntityId, z } from '@flagstone-engine/schema';
+import { defineComponent, defineEvent, defineIntent, defineModule } from '@flagstone-engine/sim';
 
 /** The module's config, given next to it in flagstone.config.ts: [logbook, { ... }]. */
 export const LogbookConfigSchema = z.strictObject({});
@@ -61,6 +61,24 @@ export const NoteFound = defineEvent({
   broadcast: false,
 });
 
+/** Asks for the Logbook panel: the notice board on the quay sends it (the `/logbook-open` command does the same). */
+export const OpenIntent = defineIntent({
+  name: 'logbook:open',
+  schema: z.strictObject({}),
+});
+
+const NoteTextSchema = z.strictObject({ number: z.number().int(), act: z.number().int(), text: z.string() });
+
+/** The Logbook panel's contents, to its owner only: the record (R38), the notes found to re-read (R37) and the sets sold by name. */
+const LogbookViewSchema = z.strictObject({
+  name: z.string(),
+  record: RecordSchema,
+  notes: z.array(NoteTextSchema),
+  sets: z.array(z.strictObject({ name: z.string(), times: z.number().int() })),
+});
+export type LogbookView = z.output<typeof LogbookViewSchema>;
+export const LogbookEvent = defineEvent({ name: 'logbook:show', schema: LogbookViewSchema, broadcast: false });
+
 export const logbookModule = defineModule({
   id: 'logbook',
   version: '0.1.0',
@@ -69,7 +87,8 @@ export const logbookModule = defineModule({
   contentTypes: { note: NoteSchema },
   serverOnlyContent: ['note'],
   components: { Record },
-  events: { NoteFound },
+  intents: { OpenIntent },
+  events: { NoteFound, LogbookEvent },
 });
 
 /** What other modules and scripts get from ctx.use('logbook'). */
@@ -88,6 +107,10 @@ export interface LogbookApi {
    * their note reader. With all 12 logged, a blank page (null).
    */
   foundNote(character: string): number | null;
+  /** Opens the Logbook panel for a player in the world (R38): `/logbook-open` and the notice board. */
+  show(player: EntityId): void;
+  /** How the panel names a set sold (by its content ID): the module that owns the sets gives this once at start. */
+  nameSets(lookup: (id: string) => string): void;
 }
 
 declare module '@flagstone-engine/sim' {

@@ -1,8 +1,8 @@
 import type {} from '@flagstone-engine/audio/shared';
 import { defineServer } from '@flagstone-engine/server';
 import type { EntityId } from '@flagstone-engine/schema';
-import { type MapInstance, PlayerControlled } from '@flagstone-engine/sim';
-import { EMPTY_RECORD, type LogbookApi, type LogbookRecord, logbookModule, type MatchResult, NoteFound, Record } from './shared.ts';
+import { type MapInstance, OK, PlayerControlled } from '@flagstone-engine/sim';
+import { EMPTY_RECORD, type LogbookApi, LogbookEvent, type LogbookRecord, logbookModule, type MatchResult, NoteFound, OpenIntent, Record } from './shared.ts';
 
 /** A change waiting for a character who is not in the world: a match (R38) or a note found (R37). */
 type Pending = { match: MatchResult } | { note: number };
@@ -66,8 +66,50 @@ export const logbook = defineServer(logbookModule, (ctx): LogbookApi => {
     ctx.store.delete(pendingKey(character));
   });
 
+  /** Set names for the panel: the auction module, which owns the sets, names them (nameSets). */
+  let setName = (id: string): string => id;
+  /** R38: the Logbook panel, to one player in the world. */
+  const show = (player: EntityId): void => {
+    const instance = world.instanceOf(player);
+    const pc = instance?.entities.get(player, PlayerControlled);
+    if (instance === undefined || pc === undefined) return;
+    const r = record(pc.characterId);
+    ctx.notify(
+      LogbookEvent,
+      {
+        name: ctx.players().find((p) => p.entity === player)?.name ?? '',
+        record: r,
+        notes: r.notes.flatMap((n) => notes.filter((x) => x.number === n).map((x) => ({ number: x.number, act: x.act, text: x.text }))),
+        sets: Object.entries(r.sets)
+          .map(([id, times]) => ({ name: setName(id), times }))
+          .sort((a, b) => a.name.localeCompare(b.name)),
+      },
+      [player],
+    );
+  };
+  ctx.intent(OpenIntent, (_instance, player) => {
+    show(player);
+    return OK;
+  });
+  ctx.command({
+    name: 'logbook-open',
+    role: 'player',
+    usage: '',
+    description: 'Open your Logbook: matches, wins, best night, best lot, sets sold and the crate notes found (R38).',
+    run: (_args, actor) => {
+      const player = ctx.players().find((p) => p.online && p.account === actor.name);
+      if (player === undefined) return { ok: false, output: 'You are not in the world.' };
+      show(player.entity);
+      return { ok: true, output: 'You open your logbook.' };
+    },
+  });
+
   return {
     config: ctx.config,
+    show,
+    nameSets(lookup) {
+      setName = lookup;
+    },
     record,
     addMatch(character, result) {
       change(character, { match: result });
