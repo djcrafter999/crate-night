@@ -1,0 +1,10 @@
+{
+  "name": "Spice Rack",
+  "items": [
+    "crate-night:pepper_sack",
+    "crate-night:cinnamon_bundle",
+    "crate-night:star_anise_jar",
+    "crate-night:saffron_tin"
+  ],
+  "bonus": 80
+}

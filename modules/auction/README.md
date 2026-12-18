@@ -46,6 +46,7 @@ Every time is in ms and counted in ticks by the server. Tests shorten them.
 | `lines` | A figure's lines, each with an optional cue; `inOrder` says them from the first | yes |
 | `regular` | A house regular: name, figure sprite, strategy (`steady`, `nose`, `gambler`, `miser`), lines, seating order (R3, R32) | yes |
 | `banter` | The auctioneer's lines for one cue | yes |
+| `set` | A collector's set: name, one of each of its items, bonus (R34); its items carry the set's id as a tag | yes |
 
 ## Placed entity types
 

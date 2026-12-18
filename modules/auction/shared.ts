@@ -109,6 +109,14 @@ export const BanterSchema = z.strictObject({
 });
 export type Banter = z.output<typeof BanterSchema>;
 
+/** `content/set/<name>.json`: a collector's set (R34): one of each item sells for their values plus the bonus. */
+export const SetSchema = z.strictObject({
+  name: z.string().min(1).describe('Shown on the collector\'s panel.'),
+  items: z.array(z.string().min(1)).min(2).describe('Item IDs, one of each needed.'),
+  bonus: z.number().int().positive().describe('Paid on top of the items\' values.'),
+});
+export type GameSet = z.output<typeof SetSchema>;
+
 /** The house regulars' strategies (content.md, Regulars; R32). */
 export const STRATEGIES = ['steady', 'nose', 'gambler', 'miser'] as const;
 export type StrategyId = (typeof STRATEGIES)[number];
@@ -353,6 +361,7 @@ export const auctionModule = defineModule({
     lines: LinesSchema,
     banter: BanterSchema,
     regular: RegularSchema,
+    set: SetSchema,
   },
   serverOnlyContent: ['origin', 'lot_draw', 'quiet_crate'],
   entityTypes: { figure: FigureProps, plinth_crate: PlinthCrateProps, last_lot_stand: LastLotStandProps, stage_crate: StageCrateProps },

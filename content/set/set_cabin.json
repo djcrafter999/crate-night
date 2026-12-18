@@ -1,0 +1,10 @@
+{
+  "name": "Captain's Cabin",
+  "items": [
+    "crate-night:ship_lantern",
+    "crate-night:pocket_watch",
+    "crate-night:brass_sextant",
+    "crate-night:ship_in_bottle"
+  ],
+  "bonus": 150
+}

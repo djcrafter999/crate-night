@@ -183,6 +183,8 @@ export const auction = defineServer(auctionModule, (ctx): AuctionApi => {
   });
 
   const matchOf = (player: EntityId): Running | undefined => runningIn(world.instanceOf(player));
+  // R34: Oyelaran's table opens in the selling phases (the panel and her hints come with it); until then she says it is closed.
+  figs.voice('fig_oyelaran', (figure, player) => figs.line('crate-night:lines_oyelaran', figure, player, 'closed') ?? { reject: 'nothing_to_say' });
   // Penhallow greets during selling phases and says the counter is closed otherwise.
   figs.voice('fig_penhallow', (figure, player) =>
     figs.line('crate-night:lines_penhallow', figure, player, matchOf(player)?.counters.selling() === true ? 'greeting' : 'closed') ?? { reject: 'nothing_to_say' },

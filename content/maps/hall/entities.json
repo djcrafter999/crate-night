@@ -11,5 +11,6 @@
   {"id":"dust_21","type":"emitter","x":21,"y":23,"props":{"particles":"crate-night:p_dust"}},
   {"id":"dust_30","type":"emitter","x":30,"y":23,"props":{"particles":"crate-night:p_dust"}},
   {"id":"fig_penhallow","type":"figure","x":41,"y":18,"props":{"name":"Gus Penhallow","sprite":"crate-night:spr_figures","animation":"penhallow","lines":"crate-night:lines_penhallow"}},
+  {"id":"fig_oyelaran","type":"figure","x":2,"y":18,"props":{"name":"Madame Ines Oyelaran","sprite":"crate-night:spr_figures","animation":"oyelaran","lines":"crate-night:lines_oyelaran"}},
   {"id":"start","type":"spawn_point","x":21,"y":24}
 ]

@@ -1,0 +1,10 @@
+{
+  "name": "Dinner Service",
+  "items": [
+    "crate-night:porcelain_plate",
+    "crate-night:crystal_decanter",
+    "crate-night:coffee_pot",
+    "crate-night:silver_cutlery"
+  ],
+  "bonus": 120
+}

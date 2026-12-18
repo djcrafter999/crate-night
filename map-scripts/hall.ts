@@ -96,6 +96,13 @@ export default (b: MapBuilder): string => {
   // Collector's table (x 3, y 16-20) with Oyelaran's nook, collector tiles in front (x 4).
   hall.rect(1, 15, 3, 1, WALL).rect(1, 21, 3, 1, WALL);
   hall.rect(3, 16, 1, 5, TABLE).rect(4, 16, 1, 5, COLLECTOR);
+  hall.place({
+    id: 'fig_oyelaran',
+    type: 'figure',
+    x: 2,
+    y: 18,
+    props: { name: 'Madame Ines Oyelaran', sprite: 'crate-night:spr_figures', animation: 'oyelaran', lines: 'crate-night:lines_oyelaran' },
+  });
 
   // The door to the quay: closed (it blocks) until the auction module opens it at Closing (R6).
   hall.set(21, 31, DOOR).set(22, 31, DOOR);
