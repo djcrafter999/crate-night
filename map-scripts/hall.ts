@@ -47,6 +47,13 @@ export default (b: MapBuilder): string => {
   hall.rect(14, 1, 16, 7, STAGE);
   hall.rect(13, 1, 1, 7, WALL).rect(30, 1, 1, 7, WALL);
   hall.place({ id: 'lot_stand', type: 'stage_crate', x: 21, y: 5 });
+  hall.place({
+    id: 'fig_vole',
+    type: 'figure',
+    x: 21,
+    y: 3,
+    props: { name: 'Augustin Vole', sprite: 'crate-night:spr_figures', animation: 'vole', lines: 'crate-night:lines_vole_tips' },
+  });
 
   // The rail (y 8) and the eight booths behind it (y 9-10), back wall on y 11.
   hall.rect(13, 8, 18, 1, RAIL);
@@ -62,6 +69,13 @@ export default (b: MapBuilder): string => {
   // Pawn counter (x 40, y 16-20) with Penhallow's nook behind it, pawn tiles in front (x 39).
   hall.rect(40, 15, 3, 1, WALL).rect(40, 21, 3, 1, WALL);
   hall.rect(40, 16, 1, 5, COUNTER).rect(39, 16, 1, 5, PAWN);
+  hall.place({
+    id: 'fig_penhallow',
+    type: 'figure',
+    x: 41,
+    y: 18,
+    props: { name: 'Gus Penhallow', sprite: 'crate-night:spr_figures', animation: 'penhallow', lines: 'crate-night:lines_penhallow' },
+  });
   // Collector's table (x 3, y 16-20) with Oyelaran's nook, collector tiles in front (x 4).
   hall.rect(1, 15, 3, 1, WALL).rect(1, 21, 3, 1, WALL);
   hall.rect(3, 16, 1, 5, TABLE).rect(4, 16, 1, 5, COLLECTOR);

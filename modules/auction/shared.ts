@@ -1,5 +1,5 @@
 import { ref, z } from '@flagstone-engine/schema';
-import { defineModule } from '@flagstone-engine/sim';
+import { defineComponent, defineIntent, defineModule } from '@flagstone-engine/sim';
 
 const ms = (fallback: number, what: string) => z.number().int().min(50).default(fallback).describe(what);
 
@@ -102,6 +102,21 @@ export const PlinthCrateProps = z.strictObject({ lot: z.number().int().min(1).ma
 /** Placed `stage_crate`: the lot stand, where the current lot's crate sits. */
 export const StageCrateProps = z.strictObject({});
 
+/** A figure standing in the hall: which line set clicking it draws from (null: none). */
+export const FigureTag = defineComponent({
+  id: 'auction:figure',
+  schema: z.strictObject({ figure: z.string(), lines: z.string().nullable() }),
+  version: 1,
+  persist: false,
+  sync: 'observers',
+});
+
+/** Click a figure: it answers with one line, as a system line to the clicker only. */
+export const TalkIntent = defineIntent({
+  name: 'auction:talk',
+  schema: z.strictObject({ entity: z.number().int().positive() }),
+});
+
 export const auctionModule = defineModule({
   id: 'auction',
   version: '0.1.0',
@@ -116,6 +131,8 @@ export const auctionModule = defineModule({
   },
   serverOnlyContent: ['origin', 'lot_draw'],
   entityTypes: { figure: FigureProps, plinth_crate: PlinthCrateProps, stage_crate: StageCrateProps },
+  components: { FigureTag },
+  intents: { TalkIntent },
 });
 
 /** What other modules and scripts get from ctx.use('auction'). */

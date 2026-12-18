@@ -10,6 +10,8 @@ export default defineGame({
   version: '0.1.0',
   tileSize: 32,
   allowDiagonal: false,
+  // The whole hall (44 x 32) is in view from anywhere in it: standings, pads and the stage are public (R24).
+  viewRadius: 44,
   startMap: 'crate-night:hall',
   startPosition: { x: 21, y: 24 },
   player: { sprite: 'crate-night:character', speedMs: 200 },
