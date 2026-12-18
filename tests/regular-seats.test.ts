@@ -1,7 +1,7 @@
 import { scenario } from '@flagstone-engine/testkit';
 import { expect } from 'vitest';
 import { game } from './support/game-copy.ts';
-import { bots, sign } from './support/hall.ts';
+import { bots, sign, untilPhase } from './support/hall.ts';
 
 const TICKS_PER_S = 20;
 
@@ -40,7 +40,12 @@ for (const [humans, regulars] of [
       expect(fig, name).toBeDefined();
       expect([fig!.x, fig!.y]).toEqual([14 + 2 * (humans + i), 10]);
     }
-  }, 60_000);
+    // The match plays through to Closing with every seat in the standings (milestones.md, M3).
+    await untilPhase(world, 'closing', undefined, undefined, 40_000);
+    await world.advance({ ticks: 2 });
+    const closing = players[0]!.events().find((e) => e.name === 'auction:closing')?.data as { standings: { name: string }[] };
+    expect(closing.standings.map((s) => s.name).sort()).toEqual([...players.map((b) => b.self().name!), ...regulars].sort());
+  }, 120_000);
 }
 
 scenario('R3: a human who signs during the regulars\' countdown takes a regular\'s seat', async (t) => {
