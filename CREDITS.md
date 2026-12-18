@@ -6,6 +6,7 @@ its license. Add a line whenever you import something.
 | What | Files in `content/` | Source | License |
 |------|---------------------|--------|---------|
 | Placeholder tiles and sprites | `tilesets/placeholder-tileset.png`, `sprites/placeholder-*.png` | Flagstone template | MIT |
+| Placeholder hall tiles | `tilesets/hall-placeholder.png` | Made for this game by `tools/make-hall-tiles.py` from the template's placeholder tiles | MIT |
 
 A pack you paid for usually lets you ship it in a game but not share its
 files. If this repository holds such art, keep it private.
