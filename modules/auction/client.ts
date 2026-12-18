@@ -142,10 +142,10 @@ export const auction = defineClient(auctionModule, (ctx) => {
       ctx.onFrame(() => {
         const p = phase;
         if (p === null || !inHall()) {
-          el.hidden = true;
+          el.style.display = 'none';
           return;
         }
-        el.hidden = false;
+        el.style.display = 'flex';
         el.dataset.phase = p.phase;
         const left = secondsTo(p.endsAt);
         const title = p.round === 0 ? 'Crate Night' : p.round > ctx.config.rounds ? 'The Last Lot' : `Round ${p.round} of ${ctx.config.rounds}${p.lot > 0 ? `, lot ${p.lot}` : ''}`;

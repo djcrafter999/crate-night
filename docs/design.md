@@ -124,7 +124,8 @@ beside it says the same rules as five tips, in order. The card's lines
   to 4; after round 5 the Last Lot (Preview 20 s, sealed bidding 15 s,
   Reveal 8 s); Last Call 40 s; Closing 15 s; then every seat goes back
   to where the match was signed (the hall floor in M1 and M2, the quay
-  from M3).
+  beside its table from M3). The hall door opens at Closing: a seat
+  that steps through it goes back to the quay at once.
 - **R7. Who wins.** At Closing the seat with the most coin wins. A tie
   goes to the seat that won more lots; still tied, they share the win.
   Anything left in a bag is removed and counts for nothing.
@@ -396,7 +397,7 @@ the notice board on the quay open the Logbook panel.
 
 | Map | Floors | What it is | Instance policy | Connects to |
 |-----|--------|------------|-----------------|-------------|
-| `crate-night:hall` | 1 | The Customs Hall: stage, lot stand, rail of 8 booths, dock floor with 4 plinths, pawn counter, collector's table, a signing table (M1 and M2 only) | `shared` in M1 and M2; `perMatch` from M3 | The quay (door, only during Closing and after) |
+| `crate-night:hall` | 1 | The Customs Hall: stage, lot stand, rail of 8 booths, dock floor with 4 plinths and the Last Lot stand, pawn counter, collector's table, the door (a signing table in M1 and M2 only) | `shared` in M1 and M2; `perMatch` from M3 | The quay (the door, open only at Closing) |
 | `crate-night:quay` | 1 | Gullet Quay: spawn point, two signing tables (16 pads), notice board with rules and best nights, the Customs House doors | `shared` | The hall (the auction module moves seated players in) |
 
 ## Modules

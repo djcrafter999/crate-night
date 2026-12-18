@@ -28,9 +28,8 @@ wall, both from 0. A brick wall runs round the edge.
 | Dock floor | x 5-38, y 13-29 | Open floor. Four plinths (block walking) at (12, 18), (18, 18), (25, 18), (31, 18), numbered 1-4 for the round's lots, and the Last Lot stand, a fifth plinth at (21, 18) (`last_lot_stand`, M2), where the Quiet Crate stands for its Preview. Steady dust emitters over the floor. |
 | Pawn counter | Counter x 40, y 16-20; keeper at (41, 18) | Counter tiles block walking; `crate-night:fig_penhallow` behind, in a nook walled at y 15 and 21 (x 40-42). Five trigger tiles at x 39, y 16-20, tagged `pawn`. |
 | Collector's table | Table x 3, y 16-20; keeper at (2, 18) | Table tiles block walking; `crate-night:fig_oyelaran`, in a nook walled at y 15 and 21 (x 1-3). Five trigger tiles at x 4, y 16-20, tagged `collector` (do nothing before M4). |
-| Signing table (M1-M2) | Pads at x 18-25, y 27 | Eight pads tagged `sign`. Removed from the hall in M3. |
-| Gathering spot | Around (21, 24) | Where seats appear at match start (M3) and the hall start position (M1-M2). |
-| Door | (21-22, 31) | Portal to the quay at (20, 14); open only during Closing and outside matches (M3). |
+| Gathering spot | Around (21, 24) | Where seats appear in their hall copy at match start. (M1 and M2 also had a signing table at x 18-25, y 27; it moved to the quay in M3.) |
+| Door | (21-22, 31) | Closed (blocks, tag `door_closed`) through a match; the auction module opens it at Closing (tag `door`), and a seat stepping on it goes back to the quay beside its table (R6). |
 
 ### Quay layout
 
@@ -394,7 +393,7 @@ reader when found and in the Logbook afterwards.
 
 | Id | What | Milestone |
 |----|------|-----------|
-| `crate-night:ts_hall` | Hall tileset over the scaffold's placeholder sheet at first: floor, brick wall, stage floor, rail (blocks walking, not sight), pad (tag `pad`), booth back (tag `booth_back`), plinth (blocks), counter and table (block), pawn tile (tag `pawn`), collector tile (tag `collector`), signing pad (tag `sign`), door | M1 |
+| `crate-night:ts_hall` | Hall tileset over the scaffold's placeholder sheet at first: floor, brick wall, stage floor, rail (blocks walking, not sight), pad (tag `pad`), booth back (tag `booth_back`), plinth (blocks), counter and table (block), pawn tile (tag `pawn`), collector tile (tag `collector`), signing pad (tag `sign`, unused since M3), door closed (blocks, tag `door_closed`) and open (tag `door`) | M1 |
 | `crate-night:ts_quay` | Quay tileset over placeholder cells at first (`tools/make-quay-tiles.py`): cobbles, brick front and doors (block), water (blocks), edge stones, bollard (blocks), crate stack (blocks), rope coil and bench (block), lamp post (blocks), signing pads of table A (tags `sign`, `table_a`) and table B (tags `sign`, `table_b`), signing table and notice board (block) | M3 |
 | `crate-night:spr_crate_small`, `crate-night:spr_crate_large` | Crate sprites, idle and crack animations | M1 |
 | `crate-night:spr_figures` | One sheet with the 9 figures, idle | M1 (placeholder), M5 (final) |

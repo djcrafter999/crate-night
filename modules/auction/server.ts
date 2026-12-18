@@ -6,6 +6,7 @@ import { ItemSold } from '@flagstone-engine/shops/shared';
 import { defineSystem, type MapInstance, PlayerControlled, reject } from '@flagstone-engine/sim';
 import { boothsPart } from './booths.ts';
 import { clockPart } from './clock.ts';
+import { doorPart } from './door.ts';
 import { countersPart } from './counters.ts';
 import { figures } from './figures.ts';
 import { BURSTS, CROWD, effects } from './fx.ts';
@@ -116,6 +117,7 @@ export const auction = defineServer(auctionModule, (ctx): AuctionApi => {
         payment,
         reveal,
         counters,
+        doorPart(hall, { map: QUAY, ...table.back }),
         {
           closed: (m, winners) => {
             const list = names(winners.map((w) => w.name));
