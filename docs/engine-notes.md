@@ -40,7 +40,7 @@ v1.2.0 server API (`ServerContext` in `@flagstone-engine/server`).
 
 | Module | On? | Config that matters (in words) | Why |
 |--------|-----|--------------------------------|-----|
-| inventory | Yes (M1) | Bag of 30 slots; equipment slots left at default but unused; currency is the counter named "coin"; ownership and decay of ground items at defaults (the game's own guard decides who may pick up, R27). | Cargo, coin, overflow on the ground (R5, R21). |
+| inventory | Yes (M1) | Bag of 30 slots; equipment slots left at default but unused; currency is the counter named "coin"; ground-item decay at the default 120 s, ownership raised to 600 s so a winner's overflow stays theirs until it decays (R21, R27); the auction module's `ctx.guard` refuses `inventory:drop` in the hall. | Cargo, coin, overflow on the ground (R5, R21). |
 | shops | Yes (M1) | One shop, `crate-night:pawnbroker`: no stock, buys items tagged `cargo`, sell rate 1, buy-back 6 slots. Opened from the auction module without a keeper, so the shops range setting does not matter. | Selling at full value (R25, R26). |
 | chat | Yes (M1) | Defaults for local, global and whisper; the auction module adds the `hall` channel; flood limit at default; `/leave`, `/rules`, `/logbook` and `/title` registered as commands by the game modules. | Trash talk, banter, hall isolation (R23, R33). |
 | particles | Yes (M2) | Default maximum of 2,000 particles. | Reveal bursts, pad glow, inspect ring, dust (R23). |

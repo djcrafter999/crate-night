@@ -17,7 +17,17 @@ export default defineGame({
   player: { sprite: 'crate-night:character', speedMs: 200 },
   // Listed one by one (docs/engine-notes.md, Modules): no kit-rpg preset.
   modules: [
-    [inventory, { bagSlots: 30, currency: { name: 'coin', sprite: 'crate-night:items' }, groundSprite: 'crate-night:items' }],
+    [
+      inventory,
+      {
+        bagSlots: 30,
+        currency: { name: 'coin', sprite: 'crate-night:items' },
+        groundSprite: 'crate-night:items',
+        // R21, R27: a winner's overflow is theirs alone for as long as it lies there (decay stays at 120 s).
+        ownershipMs: 600_000,
+        decayMs: 120_000,
+      },
+    ],
     // Opened by the auction module from the pawn tiles, without a keeper, so `range` does not matter.
     [shops, { buyBackSlots: 6 }],
     [chat, {}],
