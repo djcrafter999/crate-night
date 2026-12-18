@@ -3,6 +3,7 @@ import { Bag, type InventoryApi } from '@flagstone-engine/inventory/shared';
 import type { EntityId } from '@flagstone-engine/schema';
 import type { ServerContext } from '@flagstone-engine/server';
 import { type MapInstance, Name, PlayerControlled } from '@flagstone-engine/sim';
+import type { Lot } from './lots.ts';
 import { type auctionModule, ClosingEvent, type MatchView, type Phase, PhaseEvent } from './shared.ts';
 
 type Ctx = ServerContext<typeof auctionModule>;
@@ -44,11 +45,13 @@ export class Match {
   phaseAt = 0;
   endsAt: number | null = null;
   over = false;
+  /** This round's lots (drawn at its Preview). */
+  lots: Lot[] = [];
   readonly instance: MapInstance;
   private readonly ctx: Ctx;
-  private readonly parts: MatchParts;
+  private readonly parts: readonly MatchParts[];
 
-  constructor(ctx: Ctx, instance: MapInstance, players: readonly EntityId[], parts: MatchParts) {
+  constructor(ctx: Ctx, instance: MapInstance, players: readonly EntityId[], parts: readonly MatchParts[]) {
     this.ctx = ctx;
     this.instance = instance;
     this.parts = parts;
@@ -66,6 +69,11 @@ export class Match {
       inventory.addCurrency(s.entity, ctx.config.stake - inventory.currency(s.entity));
     }
     this.enter('gathering', ctx.config.gatheringMs);
+  }
+
+  /** The lot being called, bid on or revealed. */
+  currentLot(): Lot | undefined {
+    return this.lot === 0 ? undefined : this.lots[this.lot - 1];
   }
 
   private get inventory(): InventoryApi {
@@ -91,7 +99,7 @@ export class Match {
     const to = this.audience();
     if (to.length > 0)
       this.ctx.notify(PhaseEvent, { phase, round: this.round, lot: this.lot, at: this.phaseAt, endsAt: this.endsAt }, to);
-    this.parts.entered?.(this, phase);
+    for (const p of this.parts) p.entered?.(this, phase);
   }
 
   /** Runs every tick of the hall. */
@@ -99,7 +107,8 @@ export class Match {
     if (this.over) return;
     const { world, config } = this.ctx;
     if (this.phase === 'clock') {
-      if (this.parts.clockTick?.(this) ?? true) this.enter('reveal', config.revealMs);
+      const tick = this.parts.find((p) => p.clockTick !== undefined)?.clockTick;
+      if (tick === undefined || tick(this)) this.enter('reveal', config.revealMs);
       return;
     }
     if (this.endsAt === null || world.tick < this.endsAt) return;
@@ -115,7 +124,7 @@ export class Match {
         this.enter('call', config.callMs);
         break;
       case 'call':
-        if (this.parts.callEnded?.(this) ?? false) this.enter('clock', null);
+        if (this.parts.some((p) => p.callEnded?.(this) === true)) this.enter('clock', null);
         else this.enter('reveal', config.revealMs);
         break;
       case 'reveal':
@@ -149,12 +158,12 @@ export class Match {
     this.enter('closing', this.ctx.config.closingMs);
     const to = this.audience();
     if (to.length > 0) this.ctx.notify(ClosingEvent, { winners: winners.map((w) => w.name), standings }, to);
-    this.parts.closed?.(this, winners);
+    for (const p of this.parts) p.closed?.(this, winners);
   }
 
   private end(): void {
     this.over = true;
-    this.parts.ended?.(this);
+    for (const p of this.parts) p.ended?.(this);
   }
 
   view(): MatchView {

@@ -1,5 +1,5 @@
 import { defineClient } from '@flagstone-engine/client';
-import { auctionModule, FigureTag, type Phase, PhaseEvent, TableEvent, TalkIntent } from './shared.ts';
+import { auctionModule, CrateTag, FigureTag, type Phase, PhaseEvent, TableEvent, TalkIntent } from './shared.ts';
 
 const TICK_MS = 50;
 
@@ -10,6 +10,61 @@ export const auction = defineClient(auctionModule, (ctx) => {
     const tag = ctx.entity(id)?.get(FigureTag);
     if (tag === undefined || tag.lines === null) return false;
     void ctx.send(TalkIntent, { entity: id });
+    return true;
+  }, 5);
+
+  // The hint card (R10 to R12): clicking a crate shows its public hints.
+  const SMELL_TEXT: Record<string, string> = {
+    rot: 'rot',
+    fish: 'fish',
+    spice: 'spice',
+    perfume: 'perfume',
+    tar: 'tar',
+    none: 'nothing at all',
+  };
+  let card: number | null = null;
+  const hintCard = ctx.panel({
+    id: 'auction:hint',
+    title: 'Hint card',
+    position: 'bottom-right',
+    mount(el) {
+      el.style.cssText = 'min-width:220px';
+      let last = '';
+      ctx.onFrame(() => {
+        const h = card === null ? undefined : ctx.entity(card)?.get(CrateTag);
+        if (h === undefined && card !== null) {
+          card = null;
+          hintCard.close();
+        }
+        const lines =
+          h === undefined
+            ? []
+            : [
+                `Lot ${h.lot} of round ${h.round}`,
+                `${h.size === 'large' ? 'Large' : 'Small'} crate, ${h.stencil === 'no stencil' ? 'no stencil' : `${h.stencil} stencil`}`,
+                `Weight: ${h.weight} kg exactly`,
+                `Smells of ${SMELL_TEXT[h.smell] ?? h.smell}`,
+                `Opening price: ${h.opening}`,
+              ];
+        const key = lines.join('\n');
+        if (key === last) return;
+        last = key;
+        el.replaceChildren(
+          ...lines.map((line, i) => {
+            const d = document.createElement('div');
+            d.textContent = line;
+            if (i === 0) d.style.cssText = 'font-weight:bold;color:#ffd479';
+            return d;
+          }),
+        );
+      });
+      return undefined;
+    },
+  });
+  ctx.onEntityClick((id) => {
+    if (ctx.entity(id)?.get(CrateTag) === undefined) return false;
+    card = id;
+    hintCard.open();
     return true;
   }, 5);
 

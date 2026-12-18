@@ -4,6 +4,7 @@ import type { EntityId, MapId } from '@flagstone-engine/schema';
 import { defineServer } from '@flagstone-engine/server';
 import { defineSystem } from '@flagstone-engine/sim';
 import { figures } from './figures.ts';
+import { lotsPart } from './lots-part.ts';
 import { Match } from './match.ts';
 import { type AuctionApi, auctionModule } from './shared.ts';
 import { signingTable } from './table.ts';
@@ -22,8 +23,9 @@ export const auction = defineServer(auctionModule, (ctx): AuctionApi => {
   if (hall === undefined) throw new Error(`The auction module needs the map ${HALL}.`);
 
   let match: Match | null = null;
+  const lots = lotsPart(ctx, hall);
   const startMatch = (players: EntityId[]): void => {
-    match = new Match(ctx, hall, players, {
+    match = new Match(ctx, hall, players, [lots, {
       closed: (m, winners) => {
         const names = winners.map((w) => w.name).join(' and ');
         chat.system(`Closing time! ${names} ${winners.length > 1 ? 'share' : 'takes'} the night with ${m.coin(winners[0]!)} coin.`, m.audience());
@@ -33,7 +35,7 @@ export const auction = defineServer(auctionModule, (ctx): AuctionApi => {
           if (hall.entities.exists(s.entity)) hall.requestTransfer(s.entity, { map: HALL, ...GATHERING, floor: 0 });
         match = null;
       },
-    });
+    }]);
   };
   const table = signingTable(ctx, hall, { busy: () => match !== null, start: startMatch });
 
@@ -58,5 +60,6 @@ export const auction = defineServer(auctionModule, (ctx): AuctionApi => {
       return { signed: [...s.onPad.entries()].sort((a, b) => a[0] - b[0]).map(([, id]) => id), startsAt: s.startsAt };
     },
     match: () => match?.view() ?? null,
+    lots: () => (match?.lots ?? []).map((l) => ({ ...l, contents: new Map(l.contents) })),
   };
 });
