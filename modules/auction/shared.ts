@@ -95,6 +95,7 @@ export const LinesSchema = z.strictObject({
     .array(z.strictObject({ text: z.string().min(1), cue: z.string().optional() }))
     .min(1)
     .describe('Lines, each with an optional cue (greeting, closed, ...).'),
+  inOrder: z.boolean().default(false).describe('Said in order from the first line, cycling (Minnow); otherwise from a seeded place.'),
 });
 export type Lines = z.output<typeof LinesSchema>;
 

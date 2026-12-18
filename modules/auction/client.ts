@@ -21,6 +21,11 @@ import {
 } from './shared.ts';
 
 const TICK_MS = 50;
+const QUAY = 'crate-night:quay';
+/** The notice board on the quay (map-scripts/quay.ts). */
+const NOTICE_BOARD = { x: 20, y: 4 };
+/** The rules card's five lines (content/lines/lines_rules_card.json). */
+const RULES_CARD = 'crate-night:lines_rules_card';
 const BOX = 'background:rgba(20,22,30,0.88);border:1px solid #556;border-radius:6px;padding:6px 10px';
 const GOLD = '#ffd479';
 
@@ -442,6 +447,34 @@ export const auction = defineClient(auctionModule, (ctx) => {
       if (field !== null) field.value = '20';
     } else bidPanel.close();
   });
+
+  // The rules card (design.md, Rules card): the rules in five short lines, from the notice board on the quay or the R key.
+  const rulesCard = ctx.panel({
+    id: 'auction:rules',
+    title: 'The rules',
+    position: 'center',
+    mount(el) {
+      el.style.cssText = 'max-width:420px;line-height:1.45';
+      const card = ctx.content('lines').get(RULES_CARD);
+      for (const l of card?.lines ?? []) {
+        const row = document.createElement('p');
+        row.style.cssText = 'margin:0 0 8px';
+        const [head, ...rest] = l.text.split(': ');
+        const b = document.createElement('b');
+        b.style.color = GOLD;
+        b.textContent = `${head}: `;
+        row.append(b, rest.join(': '));
+        el.append(row);
+      }
+      return undefined;
+    },
+  });
+  ctx.onTileClick((tile, button) => {
+    if (button !== 'primary' || ctx.map()?.id !== QUAY || tile.x !== NOTICE_BOARD.x || tile.y !== NOTICE_BOARD.y) return false;
+    rulesCard.toggle();
+    return true;
+  });
+  ctx.bind('KeyR', 'The rules card', () => rulesCard.toggle());
 
   // The signing table (R1, R2): who is signed and the countdown. Hidden while a match runs.
   ctx.panel({

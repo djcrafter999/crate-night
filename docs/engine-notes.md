@@ -181,3 +181,17 @@ approach fails a test._
 - **Workaround in the game:** the auction module closes the shop when
   the seat leaves a `pawn` tile or the phase ends (R25). No engine
   issue needed.
+
+### Player commands without a prefix
+
+- **Needed for:** `/rules` (M3), `/leave` (R31, M3), `/logbook` and
+  `/title` (M4, M5).
+- **In v1.2.0:** `ctx.command` names must start with `<module>:` or
+  `<module>-`; the chat window runs any other `/word` as a command line,
+  and the client has no slash hook but `chat.channel({ slash })`, which
+  adds a tab.
+- **What the game does:** the commands carry the prefix
+  (`/auction-leave`), and each has a button or key as the main way in:
+  the notice board and R open the rules card. Tracked in #98.
+- **Engine issue draft:** "Let a module add player commands without its
+  prefix" (text in #98).

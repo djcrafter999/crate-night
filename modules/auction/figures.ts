@@ -32,14 +32,14 @@ export function figures(ctx: Ctx, chat: ChatApi) {
   for (const instance of ctx.world.instances.list()) spawnIn(instance);
   ctx.onInstanceCreated(spawnIn);
 
-  /** The next line in order for this player, starting at a seeded place (tips cycle, never repeating back to back). */
+  /** The next line in order for this player, starting at a seeded place, or at the first for a set said in order (tips cycle, never repeating back to back). */
   const nextLine = (figure: string, player: EntityId, set: Lines, cue?: string): string | undefined => {
     const pool = set.lines.filter((l) => cue === undefined || l.cue === cue);
     if (pool.length === 0) return undefined;
     const character = ctx.world.instanceOf(player)?.entities.get(player, PlayerControlled)?.characterId ?? String(player);
     const key = `${character}/${figure}/${cue ?? ''}`;
     const last = told.get(key);
-    const next = last === undefined ? ctx.world.rng.int(0, pool.length - 1) : (last + 1) % pool.length;
+    const next = last === undefined ? (set.inOrder ? 0 : ctx.world.rng.int(0, pool.length - 1)) : (last + 1) % pool.length;
     told.set(key, next);
     return pool[next]?.text;
   };
