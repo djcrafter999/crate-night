@@ -400,8 +400,8 @@ reader when found and in the Logbook afterwards.
 |----|------|-----------|
 | `crate-night:ts_hall` | Hall tileset, drawn by `art-scripts/hall.mjs`: floor, brick wall, stage floor, rail (blocks walking, not sight), pad (tag `pad`), booth back (tag `booth_back`), plinth (blocks), counter and table (block), pawn tile (tag `pawn`), collector tile (tag `collector`), signing pad (tag `sign`, unused since M3), door closed (blocks, tag `door_closed`) and open (tag `door`) | M1 |
 | `crate-night:ts_quay` | Quay tileset, drawn by `art-scripts/quay.mjs` (lamp and water animated): cobbles, brick front and doors (block), water (blocks), edge stones, bollard (blocks), crate stack (blocks), rope coil and bench (block), lamp post (blocks), signing pads of table A (tags `sign`, `table_a`) and table B (tags `sign`, `table_b`), signing table and notice board (block) | M3 |
-| `crate-night:spr_crate_small`, `crate-night:spr_crate_large` | Crate sprites, idle and crack animations | M1 |
-| `crate-night:spr_figures` | One sheet with the 9 figures, idle | M1 (placeholder), M5 (final) |
+| `crate-night:spr_crate_small`, `crate-night:spr_crate_large` | Crate sprites, idle and a four-frame crack (`art-scripts/figures.mjs`) | M1, M5 (final) |
+| `crate-night:spr_figures` | One sheet with the 9 figures, two idle frames each (`art-scripts/figures.mjs`) | M1 (placeholder), M5 (final) |
 | `crate-night:spr_items` | One sheet with the 42 item icons as named animations | M1 (placeholder), M5 (final) |
 
 ### Particles (particles module)
