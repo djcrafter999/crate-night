@@ -157,6 +157,24 @@ approach fails a test._
   decides at the moment the note is won (R37). No engine issue needed
   for this game.
 
+### Choosing the chat window's default tab
+
+- **Needed for:** R33, M2 ("make the hall channel the default tab in
+  the hall").
+- **In v1.2.0:** the chat client's `channel({ channel, label, slash,
+  color })` adds a tab, but the window always opens on All, and plain
+  lines typed under All go to `local`. Nothing lets a module pick the
+  open tab or where All's lines go.
+- **What the game does:** the `auction:hall` channel has its own Hall
+  tab and `/h` from any tab; in M1 and M2 the hall is the only map and
+  local chat (12 tiles) covers most of the dock floor. No workaround
+  that reaches into the chat window's DOM.
+- **Engine issue draft:** "Let a module choose the chat window's open
+  tab per map." A game with a channel per place (a hall, a party room)
+  wants it to be where typing goes while the player is there. A client
+  API such as `chat.select(channel)` (or a `default: true` on
+  `channel(...)` with a map filter) would cover it.
+
 ### Shops opened without a keeper do not close on distance
 
 - **Needed for:** the pawn counter, M1.

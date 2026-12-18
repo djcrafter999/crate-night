@@ -1,4 +1,5 @@
 import { defineClient } from '@flagstone-engine/client';
+import type {} from '@flagstone-engine/chat/client';
 import { Name } from '@flagstone-engine/sim';
 import {
   auctionModule,
@@ -63,6 +64,9 @@ const signed = (n: number) => (n > 0 ? `+${n}` : String(n));
 /** The auction module's browser part: figures, the signing table, the clock board, lot board, standings and hint card. */
 export const auction = defineClient(auctionModule, (ctx) => {
   const secondsTo = (tick: number | null) => (tick === null ? null : Math.max(0, Math.ceil((tick * TICK_MS - ctx.clock()) / 1000)));
+
+  // R33: the hall's own chat tab (/h from any tab); auctioneer lines arrive as system lines.
+  if (ctx.has('chat')) ctx.use('chat').channel({ channel: 'auction:hall', label: 'Hall', slash: 'h', color: '#f3d9a4' });
 
   // Clicking a figure asks it for a line (a tip from Vole, a word from Penhallow).
   ctx.onEntityClick((id) => {
