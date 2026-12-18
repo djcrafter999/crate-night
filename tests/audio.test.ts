@@ -1,0 +1,60 @@
+import { existsSync, readFileSync } from 'node:fs';
+import { scenario } from '@flagstone-engine/testkit';
+import { expect, test } from 'vitest';
+import { game } from './support/game-copy.ts';
+import { type Bot, bots, startMatch, stepOff, stepOn, toCall, untilPhase } from './support/hall.ts';
+
+const sounds = (bot: Bot, id: string) => bot.events().filter((e) => e.name === 'audio:play' && (e.data as { id: string }).id === `crate-night:${id}`);
+
+test('every M2 sound in content.md has its JSON and its file', () => {
+  const doc = readFileSync(`${game}/docs/content.md`, 'utf8');
+  const ids = [...doc.matchAll(/`crate-night:(snd_\w+)`/g)].map((m) => m[1]!);
+  const m2 = doc.split('\n').filter((l) => l.includes('| M2 |') && l.includes('snd_'));
+  const due = [...new Set(m2.flatMap((l) => [...l.matchAll(/`crate-night:(snd_\w+)`/g)].map((m) => m[1]!)))];
+  expect(due.length).toBe(11);
+  expect(ids).toEqual(expect.arrayContaining(due));
+  for (const id of due) {
+    const def = JSON.parse(readFileSync(`${game}/content/sounds/${id}.json`, 'utf8')) as { file: string };
+    expect(existsSync(`${game}/content/sounds/${def.file}`), def.file).toBe(true);
+  }
+});
+
+scenario('a knock-down plays the gavel to the match\'s seats only; the Call rings the bell; steps tick and stepping off creaks', async (t) => {
+  const world = await t.startGame(game, { seed: 3 });
+  const players = await bots(world, 4);
+  const [p1, p2, , p4] = players as [Bot, Bot, Bot, Bot];
+  const onlooker = await world.bot('onlooker');
+  await startMatch(world, players);
+  await toCall(world, 1, 1);
+  for (const b of players) expect(sounds(b, 'snd_call_bell').length).toBe(1);
+  await stepOn(world, [p1, p2]);
+  await untilPhase(world, 'clock', 1, 1);
+  await world.advance({ seconds: 2 });
+  expect(sounds(p4, 'snd_tick').length).toBeGreaterThanOrEqual(3);
+  await stepOff(world, [p2]);
+  await world.advance({ ticks: 2 });
+  for (const b of players) expect(sounds(b, 'snd_step_out').length, b.self().name).toBe(1);
+  await untilPhase(world, 'reveal', 1, 1);
+  await world.advance({ ticks: 2 });
+  for (const b of players) {
+    expect(sounds(b, 'snd_gavel').length, b.self().name).toBe(1);
+    expect(sounds(b, 'snd_crack').length, b.self().name).toBe(1);
+  }
+  // Someone in the hall who is not seated hears none of the match's sounds.
+  for (const id of ['snd_call_bell', 'snd_tick', 'snd_step_out', 'snd_gavel', 'snd_crack']) expect(sounds(onlooker, id), id).toEqual([]);
+}, 60_000);
+
+scenario('the inspect rattle reaches only the inspector', async (t) => {
+  const world = await t.startGame(game, { seed: 4 });
+  const players = await bots(world, 4);
+  await startMatch(world, players);
+  await untilPhase(world, 'preview', 1);
+  await world.advance({ ticks: 2 });
+  const p1 = players[0]!;
+  const crate = p1.entities().find((e) => (e.components['auction:crate'] as { lot: number } | undefined)?.lot === 2)!;
+  expect((await p1.moveTo(18, 19)).ok).toBe(true);
+  await p1.intent('auction:inspect', { entity: crate.id });
+  await world.advance({ ms: 2100 });
+  expect(sounds(p1, 'snd_inspect')).toHaveLength(1);
+  for (const b of players.slice(1)) expect(sounds(b, 'snd_inspect')).toEqual([]);
+}, 60_000);

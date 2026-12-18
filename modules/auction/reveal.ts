@@ -55,7 +55,7 @@ export function revealPart(
   ctx: Ctx,
   chat: ChatApi,
   sealedBids: () => ReadonlyMap<EntityId, number> = () => new Map(),
-  burst: (band: Band) => void = () => undefined,
+  revealed: (m: Match, band: Band) => void = () => undefined,
 ): MatchParts & { say(m: Match, cue: string, values?: Record<string, string | number>): string | undefined } {
   const inventory = ctx.use('inventory');
   const banter = ctx.content('banter');
@@ -163,8 +163,8 @@ export function revealPart(
           );
           if (bids !== undefined)
             chat.system(bids.length === 0 ? 'Sealed bids: none.' : `Sealed bids: ${bids.map((b) => `${b.name} ${b.amount}`).join(', ')}.`, seatsOf(m));
-          // R23: the burst over the cracked crate follows the band.
-          burst(band);
+          // R23: the burst over the cracked crate, and the crowd, follow the band.
+          revealed(m, band);
           // R23: Vole's line from the band.
           say(m, band, {
             winner: winner?.name ?? '',

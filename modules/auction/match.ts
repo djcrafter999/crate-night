@@ -94,6 +94,10 @@ export class Match {
   audience(): EntityId[] {
     return this.instance.entities.with(PlayerControlled);
   }
+  /** The seats' entities that are in the hall now: who the match's own lines and sounds go to. */
+  present(): EntityId[] {
+    return this.seats.map((s) => s.entity).filter((e) => this.instance.entities.exists(e));
+  }
   seatOf(entity: EntityId): Seat | undefined {
     return this.seats.find((s) => s.entity === entity);
   }
