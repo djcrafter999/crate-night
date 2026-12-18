@@ -1,0 +1,165 @@
+# Crate Night: engine notes
+
+- **Targets:** Flagstone v1.2.0 (the packet was written for v1.1.1;
+  see "Changes since v1.1.1" below)
+- **Packet made:** 2026-12-16, Game Studio round 2026-12-v1.1.1-r6
+- **Engine versions are pinned exactly** in `package.json`. The engine
+  is updated often: at the start of each milestone, read the CHANGELOG
+  since the pinned version and upgrade in its own pull request.
+
+## Changes since v1.1.1
+
+Checked against the engine CHANGELOG for 1.1.2, 1.1.3 and 1.2.0 and the
+v1.2.0 server API (`ServerContext` in `@flagstone-engine/server`).
+
+- **1.2.0 `flagstone capture`** drives one player in the real browser
+  client with bots as the others and saves PNG stills and GIFs; a failed
+  check exits 1. Use it for every milestone's headless screenshot check
+  and for playtest clips (M1 "Done when", the M6 launch clips).
+- **1.2.0 guild plots, 1.1.3 npc, combat and map-render fixes:** these
+  modules are off in this game; nothing changes.
+- **1.1.2 Node 24 exit fix:** the dev machine and CI need Node 24.11 or
+  newer (`.nvmrc` from the scaffold says 26).
+- **Intent guards already exist** (`ctx.guard(check)` runs before every
+  intent of any module and returns a refusal code). So the first gap
+  below is mostly covered: the auction module guards `inventory:drop` in
+  hall maps directly, and the pallet workaround is not needed for drops.
+  The guard is given only the intent's name, not its payload, so it
+  cannot tell which ground item a `pickUp` targets. Ground items the
+  game itself puts down use `inventory.spawnGround(..., owners)` with
+  the seat's character as the only owner and `ownershipMs` raised to
+  cover a match, which gives R27's "only the seat it was dropped for".
+- **Instance policies exist** (`instancePolicies` in the module and
+  `ctx.instancePolicy(name, resolve)`). The `perMatch` policy needs no
+  instances module, as planned.
+- **Still open:** moving a spawned entity from server code (no API in
+  1.2.0; keep the despawn and respawn workaround) and per-copy item
+  data (the logbook workaround stands).
+
+## Modules
+
+| Module | On? | Config that matters (in words) | Why |
+|--------|-----|--------------------------------|-----|
+| inventory | Yes (M1) | Bag of 30 slots; equipment slots left at default but unused; currency is the counter named "coin"; ownership and decay of ground items at defaults (the game's own guard decides who may pick up, R27). | Cargo, coin, overflow on the ground (R5, R21). |
+| shops | Yes (M1) | One shop, `crate-night:pawnbroker`: no stock, buys items tagged `cargo`, sell rate 1, buy-back 6 slots. Opened from the auction module without a keeper, so the shops range setting does not matter. | Selling at full value (R25, R26). |
+| chat | Yes (M1) | Defaults for local, global and whisper; the auction module adds the `hall` channel; flood limit at default; `/leave`, `/rules`, `/logbook` and `/title` registered as commands by the game modules. | Trash talk, banter, hall isolation (R23, R33). |
+| particles | Yes (M2) | Default maximum of 2,000 particles. | Reveal bursts, pad glow, inspect ring, dust (R23). |
+| audio | Yes (M2) | Music volume 0.4; hall music `crate-night:mus_hall`, quay music `crate-night:mus_quay` (M5). | Bell, ticks, gavel, crowd (content.md). |
+| instances | Only if needed (M3) | If the `perMatch` policy is provided by the auction module through the engine's policy hook it needs no module; turn instances on only if the fallback in M3's risks is used. | Hall copies (R4). |
+| stats, flags, combat, npc, quests, dialogue, skills, trade, parties, guilds, pvp, building, lighting, weather | No | | No health, levels, combat, NPC behaviours, quests, dialogue trees or trading by design; flags are replaced by the logbook module's saved record. |
+
+List the modules one by one in the game config; do not use the kit-rpg
+preset (it would bring 11 modules the game does not want, including
+trade, which would break R27). Project settings: tile size 32,
+diagonal walking off, player walking time 200 ms per tile, start map
+`crate-night:hall` in M1 and M2 and `crate-night:quay` from M3.
+
+## Game-local modules
+
+| Id | What it does | Depends on | Milestone |
+|----|--------------|------------|-----------|
+| `auction` | Content types `crate_size`, `origin` (hidden), `lot_draw` (hidden), `quiet_crate` (hidden), `strongbox_table` (hidden), `set`, `twist`, `regular`, `lines`, `banter`, and the placed entities `figure`, `plinth_crate`, `stage_crate`. Seating, the `perMatch` instance policy, match phases, lot rolling and hints, inspect, booths and the clock, sealed bids, payment and reveal, counters, collector, twists, regulars, disconnects and `/leave`, the `hall` chat channel, the guards of R27. Client: clock board, lot board, standings, hint card, bid panel, collector's panel, rules card. | inventory, shops, chat; particles and audio by event cues only | M1 (grows through M4) |
+| `logbook` | Content types `note` (hidden) and `title`; the saved per-character record; note discovery and the note reader; titles and `/title`; best nights in its key-value store; the ending beat; the Logbook panel and `/logbook`. | inventory, chat, auction | M4 (titles, board, ending in M5) |
+
+## Hooks and scripts
+
+- **Formula hooks:** none (no combat, no XP).
+- **Instance policy:** `perMatch`, declared by the auction module and
+  provided with the engine's instance-policy hook: given a transfer
+  request for a seated player, it returns the key of that player's
+  match (`match-<n>`); anyone else gets no copy (refused). At most 12
+  keys live at once (R4).
+- **Moving players:** the map instance's transfer request (the
+  mechanism portals use) moves seats into and out of booths and
+  between the quay and a hall copy.
+- **Tile tags claimed:** `pad` with a booth number, `booth_back`,
+  `pawn`, `collector`, `sign` with a table letter (quay). The auction
+  module reads seats' tiles each tick; no trigger scripts are needed,
+  though `onEnter` triggers may be used for the counters.
+- **Intent guards:** the auction module refuses `inventory:drop` from
+  players in hall maps and `inventory:pickUp` of a ground item by
+  anyone but the seat it was dropped for (R27). See Engine gaps if the
+  engine offers no guard.
+- **Hidden content:** `origin`, `lot_draw`, `quiet_crate`,
+  `strongbox_table` and `note` are `serverOnlyContent`. Rolled contents
+  and sealed bids live only in server memory until their Reveal.
+- **Item scripts:** `crate-night:use_strongbox` (item `onUse`).
+- **Chat channel:** `hall`, audience the players in the sender's hall
+  copy; banter through system lines to the match's seats.
+- **Audio and particles:** server `play` and `burst` calls addressed to
+  the match's seats or hall copy, never map-wide.
+- **Determinism:** every draw (lots, rolls, tie-breaks, banter lines,
+  twists, the Gambler regular, strongbox payouts) uses the world's
+  seeded RNG; phase times are counted in ticks; best nights store a
+  match number, never a wall-clock date.
+- **Admin commands the game relies on:** `chat:mute`, `chat:announce`,
+  `instances:list` and `instances:close` (if the instances module is
+  on), kick. The auction module adds `auction:matches` (moderator: list
+  running matches with seats and phase) and `auction:end <match>`
+  (admin: end a match without records).
+
+## Performance budget
+
+- **Players:** up to 96 at once (12 matches of 8), under the engine's
+  measured 100. Most of the time players stand still in booths, so
+  movement traffic is low.
+- **Entities:** per hall copy 4 plinth crates, 1 stage crate, up to 5
+  figures and up to 4 regular figures; about 140 server entities
+  across 12 copies, far below the 1,000-NPC measurement. No NPC
+  thinking at all.
+- **Tick work:** per match per tick, one check of up to 8 seats'
+  tiles; per step, one price update to up to 8 players. Clock updates
+  are small events, 2 per second per match.
+- **Bandwidth:** expect well under the measured 11.5 KB/s down per
+  player; the M6 load test confirms tick p99 under 50 ms on 2 cores.
+- **Particles:** under 100 alive in a busy Reveal.
+
+## Engine gaps
+
+### Guarding inventory drop and pick-up
+
+_Status in v1.2.0: covered by `ctx.guard` and ground-item owners (see
+"Changes since v1.1.1"). No engine issue needed unless the ownership
+approach fails a test._
+
+- **Needed for:** R27 (no transfers between players), M1.
+- **Workaround in the game:** if the engine lets a module guard an
+  intent (the way a game can guard `skills:use`), guard
+  `inventory:drop` and `inventory:pickUp` in the auction module. If
+  not: bag of 30 slots so overflow is rare, and overflow goes into a
+  per-seat "pallet" list in the auction module that is paid out at the
+  next Sell break at full value instead of being dropped; hide the bag
+  window's drop zone with the theme.
+- **Engine issue draft:** "Let modules veto inventory drop and pick-up."
+  Games that run their own economies need to stop players handing
+  items to each other through the ground. A hook that lets a module
+  refuse `inventory:drop` and `inventory:pickUp` (with a refusal code)
+  per player and per map would cover it, the same way modules can
+  already refuse attacks with combat rules.
+
+### Moving a figure without the npc module
+
+- **Needed for:** regulars stepping on and off their pads, M3.
+- **Workaround in the game:** despawn the figure and spawn it again
+  one tile over (the brief's documented workaround for moving placed
+  objects); the change is a single step and reads fine.
+- **Engine issue draft:** "Move a spawned entity one tile from server
+  code." Games without the npc module still need to move entities
+  they spawned (figures, crates, carts). A server API to step a spawned
+  entity to an adjacent free tile, with the normal movement broadcast,
+  would avoid despawn and respawn flicker.
+
+### Per-copy item data
+
+- **Needed for:** crate notes, M4.
+- **Workaround in the game:** one item id, `crate-night:crate_note`,
+  for every note; which note it is lives in the logbook module, which
+  decides at the moment the note is won (R37). No engine issue needed
+  for this game.
+
+### Shops opened without a keeper do not close on distance
+
+- **Needed for:** the pawn counter, M1.
+- **Workaround in the game:** the auction module closes the shop when
+  the seat leaves a `pawn` tile or the phase ends (R25). No engine
+  issue needed.
