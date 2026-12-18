@@ -65,5 +65,5 @@ scenario('origin and lot_draw content never reach the browser', async (t) => {
   expect(sent).not.toContain('ex_port');
   expect(sent).not.toContain('ex_draw');
   expect(sent).not.toContain('EXAMPLE');
-  for (const secret of ['origin_northfold', 'NORTHFOLD', 'SAFFRA', 'KETTLEMOUTH', 'lot_draw']) expect(sent).not.toContain(secret);
+  for (const secret of ['origin_northfold', 'origin_unmarked', 'NORTHFOLD', 'SAFFRA', 'KETTLEMOUTH', 'LISLE', 'GULLROCK', 'lot_draw']) expect(sent).not.toContain(secret);
 });

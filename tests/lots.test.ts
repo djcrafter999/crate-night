@@ -1,6 +1,7 @@
 import { Rng } from '@flagstone-engine/sim';
 import { scenario } from '@flagstone-engine/testkit';
 import { expect, test } from 'vitest';
+import { readFileSync } from 'node:fs';
 import { drawRound, rollContents, SMELLS } from '../modules/auction/lots.ts';
 import type { LotDraw, Origin } from '../modules/auction/shared.ts';
 import { game } from './support/game-copy.ts';
@@ -38,6 +39,23 @@ test('R8: no round draws a second lot past its maxPerRound (1,000 rounds)', () =
   expect(seen).toBeGreaterThan(900);
 });
 
+test('R8: the real lot draw gives Unmarked lots, never two in a round (2,000 rounds)', () => {
+  const draw = JSON.parse(readFileSync(`${game}/content/lot_draw/lot_draw.json`, 'utf8')) as LotDraw;
+  expect(draw.origins.map((o) => o.origin.replace('crate-night:origin_', '')).sort()).toEqual(
+    ['gullrock', 'kettlemouth', 'lisle', 'northfold', 'saffra', 'unmarked'],
+  );
+  const rng = new Rng(3);
+  const seen = new Map<string, number>();
+  for (let i = 0; i < 2000; i++) {
+    const round = drawRound(rng, draw, 4);
+    expect(round.filter((l) => l.origin === 'crate-night:origin_unmarked').length).toBeLessThanOrEqual(1);
+    for (const l of round) seen.set(l.origin, (seen.get(l.origin) ?? 0) + 1);
+  }
+  // Every port turns up; Unmarked (weight 10 of 100, at most one a round) in roughly a third of rounds.
+  expect(seen.size).toBe(6);
+  expect(seen.get('crate-night:origin_unmarked')).toBeGreaterThan(400);
+});
+
 for (const seed of [1, 2, 3]) {
   scenario(`R9 to R12: each lot's hints are true to its contents (seed ${seed})`, async (t) => {
     const world = await t.startGame(game, { seed });
@@ -49,11 +67,15 @@ for (const seed of [1, 2, 3]) {
       'crate-night:origin_northfold': 'NORTHFOLD',
       'crate-night:origin_saffra': 'SAFFRA',
       'crate-night:origin_kettlemouth': 'KETTLEMOUTH',
+      'crate-night:origin_lisle': 'LISLE',
+      'crate-night:origin_gullrock': 'GULLROCK',
+      'crate-night:origin_unmarked': 'no stencil',
     };
     for (let round = 1; round <= 5; round++) {
       await untilPhase(world, 'preview', round);
       const lots = auction.lots();
       expect(lots).toHaveLength(4);
+      expect(lots.filter((l) => l.origin === 'crate-night:origin_unmarked').length).toBeLessThanOrEqual(1);
       for (const lot of lots) {
         const h = lot.hints;
         const rolls = h.size === 'small' ? 2 : 4;
