@@ -38,7 +38,7 @@ export function clockPart(
   /** Seats glowing on their pads: the ones in the lot while the clock runs (content.md, Particles). */
   const glowing = new Set<EntityId>();
   const glow = (m: Match): void => {
-    const want = new Set(m.result === null ? inLot.map((s) => s.entity) : []);
+    const want = new Set(m.result === null ? inLot.map((s) => s.body ?? s.entity) : []);
     for (const e of [...glowing]) if (!want.has(e)) {
       glowing.delete(e);
       if (hall.entities.exists(e)) fx?.detach(e, GLOW);

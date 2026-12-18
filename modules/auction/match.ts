@@ -4,6 +4,7 @@ import type { EntityId } from '@flagstone-engine/schema';
 import type { ServerContext } from '@flagstone-engine/server';
 import { type MapInstance, Name, PlayerControlled } from '@flagstone-engine/sim';
 import type { Lot } from './lots.ts';
+import type { Regular } from './shared.ts';
 import { type auctionModule, ClosingEvent, type MatchView, type Phase, PhaseEvent } from './shared.ts';
 
 type Ctx = ServerContext<typeof auctionModule>;
@@ -15,6 +16,12 @@ export interface Seat {
   /** Booth 1 to 8 (R14). */
   readonly booth: number;
   lotsWon: number;
+  /** A house regular's seat (R32): its content and its figure, which stands on the pad (`pad`) or the back tile. */
+  readonly regular?: { readonly id: string; readonly def: Regular };
+  /** A regular's seat only: whether its figure is on the pad (in the lot). */
+  pad?: boolean;
+  /** A regular's seat only: its figure, what the pad glow attaches to. */
+  body?: EntityId;
 }
 
 /** What the rest of the module plugs into the phase runner (lots, booths, clock, reveal, counters). */
@@ -73,7 +80,13 @@ export class Match {
    * Seats the players (wherever they stand now: the quay) at the table of a
    * hall copy. The match begins with `begin()` once they are in the copy.
    */
-  constructor(ctx: Ctx, instance: MapInstance, players: readonly EntityId[], parts: readonly MatchParts[], where: { key: string; table: string }) {
+  constructor(
+    ctx: Ctx,
+    instance: MapInstance,
+    players: readonly EntityId[],
+    parts: readonly MatchParts[],
+    where: { key: string; table: string; regulars?: ReadonlyMap<EntityId, { id: string; def: Regular }> },
+  ) {
     this.ctx = ctx;
     this.instance = instance;
     this.parts = parts;
@@ -86,6 +99,7 @@ export class Match {
       name: ctx.world.instanceOf(entity)?.entities.get(entity, Name)?.name ?? `#${entity}`,
       booth: i + 1,
       lotsWon: 0,
+      ...(where.regulars?.has(entity) === true ? { regular: where.regulars.get(entity)!, pad: false } : {}),
     }));
     // R5: exactly the stake and an empty bag, whatever they had before.
     for (const s of this.seats) {
@@ -125,9 +139,9 @@ export class Match {
   audience(): EntityId[] {
     return this.instance.entities.with(PlayerControlled);
   }
-  /** The seats' entities that are in the hall now: who the match's own lines and sounds go to. */
+  /** The human seats that are in the hall now: who the match's own lines and sounds go to. */
   present(): EntityId[] {
-    return this.seats.map((s) => s.entity).filter((e) => this.instance.entities.exists(e));
+    return this.seats.map((s) => s.entity).filter((e) => this.instance.entities.has(e, PlayerControlled));
   }
   seatOf(entity: EntityId): Seat | undefined {
     return this.seats.find((s) => s.entity === entity);

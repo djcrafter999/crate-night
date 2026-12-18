@@ -14,6 +14,8 @@ export interface TableState {
   readonly startsAt: number | null;
   /** Every hall copy is in use: the countdown waits (R4). */
   readonly full: boolean;
+  /** House regulars taking the empty seats up to `minSeats` (R3), in seating order. */
+  readonly regulars: readonly string[];
 }
 
 /**
@@ -27,13 +29,25 @@ export interface TableState {
 export function signingTable(
   ctx: Ctx,
   instance: MapInstance,
-  options: { name: string; tag: string; full: () => boolean; start: (players: EntityId[]) => void },
+  options: {
+    name: string;
+    tag: string;
+    full: () => boolean;
+    /** The house regulars in seating order (R3): content ID and name. */
+    regulars: readonly { id: string; name: string }[];
+    start: (players: EntityId[], regulars: string[]) => void;
+  },
 ) {
   const { config, world } = ctx;
   const pads = cellsTagged(instance, options.tag).slice(0, config.maxSeats);
   let onPad = new Map<number, EntityId>();
   let startsAt: number | null = null;
+  /** Since when 2 or 3 players have been signed without a countdown (R3). */
+  let shortSince: number | null = null;
+  /** How many regulars hold seats in the countdown (R3). */
+  let regularSeats = 0;
   let lastSent = '';
+  const regularNames = (): string[] => options.regulars.slice(0, regularSeats).map((r) => r.name);
 
   const nameOf = (id: EntityId): string => instance.entities.get(id, Name)?.name ?? `#${id}`;
   const quayPlayers = (): EntityId[] => instance.entities.with(PlayerControlled);
@@ -45,6 +59,7 @@ export function signingTable(
     pads: pads.length,
     startsAt,
     full: full(),
+    regulars: regularNames(),
   });
   const send = (to: readonly EntityId[] | null = null): void => {
     const v = view();
@@ -65,17 +80,38 @@ export function signingTable(
     }
     onPad = next;
     const n = onPad.size;
-    if (n < config.minSeats) startsAt = null;
-    else {
+    const short = n >= 2 && n < config.minSeats && options.regulars.length > 0;
+    if (n >= config.minSeats) {
+      // R2 (and R3: a human who signs during a regulars' countdown takes a regular's seat).
+      regularSeats = 0;
+      shortSince = null;
       startsAt ??= world.tick + world.ticksFor(config.countdownMs);
       if (n >= pads.length) startsAt = Math.min(startsAt, world.tick + world.ticksFor(config.fullCountdownMs));
+    } else if (short && regularSeats > 0) {
+      // R3: the regulars' countdown runs on; the regulars fill whatever seats are short of minSeats.
+      regularSeats = Math.min(config.minSeats - n, options.regulars.length);
+    } else if (short) {
+      // R3: 2 or 3 signed for regularsAfterMs without a countdown: regulars take the empty seats and the countdown starts.
+      shortSince ??= world.tick;
+      startsAt = null;
+      if (world.tick - shortSince >= world.ticksFor(config.regularsAfterMs)) {
+        regularSeats = Math.min(config.minSeats - n, options.regulars.length);
+        startsAt = world.tick + world.ticksFor(config.countdownMs);
+      }
+    } else {
+      regularSeats = 0;
+      shortSince = null;
+      startsAt = null;
     }
     // R4: with every hall copy in use the countdown holds at its end until one is free.
     if (startsAt !== null && world.tick >= startsAt && !options.full()) {
       const players = [...onPad.entries()].sort((a, b) => a[0] - b[0]).map(([, id]) => id);
+      const regulars = options.regulars.slice(0, regularSeats).map((r) => r.id);
       startsAt = null;
+      shortSince = null;
+      regularSeats = 0;
       onPad = new Map();
-      options.start(players);
+      options.start(players, regulars);
     }
     send();
   };
@@ -86,6 +122,6 @@ export function signingTable(
     update,
     /** Sends the table to a player who just arrived on the quay. */
     show: (player: EntityId) => send([player]),
-    state: (): TableState => ({ onPad, startsAt, full: full() }),
+    state: (): TableState => ({ onPad, startsAt, full: full(), regulars: regularNames() }),
   };
 }

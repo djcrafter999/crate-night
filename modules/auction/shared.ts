@@ -10,6 +10,7 @@ export const AuctionConfigSchema = z.strictObject({
   maxSeats: z.number().int().min(1).max(8).default(8).describe('Signing pads and booths per table (R1).'),
   stake: z.number().int().min(0).default(300).describe('Coin every seat has when a match starts (R5).'),
   maxHalls: z.number().int().min(1).default(12).describe('Hall copies (matches) that may run at once (R4).'),
+  regularsAfterMs: ms(60_000, 'How long 2 or 3 players stay signed without a countdown before regulars fill the table (R3).'),
   countdownMs: ms(20_000, 'Starting countdown once minSeats are signed (R2).'),
   fullCountdownMs: ms(5_000, 'Countdown once every pad is taken, if sooner (R2).'),
   gatheringMs: ms(20_000, 'Gathering before round 1 (R6).'),
@@ -197,6 +198,8 @@ export const TableEvent = defineEvent({
     startsAt: z.number().int().nullable(),
     /** Every hall copy is in use: the table waits for one to end (R4). */
     full: z.boolean(),
+    /** House regulars taking the empty seats (R3), in seating order. */
+    regulars: z.array(z.string()),
   }),
   broadcast: false,
 });
@@ -359,7 +362,7 @@ export const auctionModule = defineModule({
 export interface AuctionApi {
   readonly config: AuctionConfig;
   /** Who is signed at a quay table (A, the default, or B), in pad order, and when the countdown ends (tick, or null). */
-  table(name?: string): { signed: EntityId[]; startsAt: number | null; full: boolean };
+  table(name?: string): { signed: EntityId[]; startsAt: number | null; full: boolean; regulars: readonly string[] };
   /** A running match by its hall copy's key; without one, the match started last that still runs. Null if none. */
   match(key?: string): MatchView | null;
   /** Every running match, oldest first. */

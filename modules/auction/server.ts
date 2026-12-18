@@ -15,8 +15,10 @@ import { expectedValue } from './lots.ts';
 import { lotsPart } from './lots-part.ts';
 import { Match } from './match.ts';
 import { paymentPart } from './payment.ts';
+import { guideFrom } from './regulars.ts';
+import { createPurse, regularsPart } from './regulars-part.ts';
 import { names, revealPart } from './reveal.ts';
-import { type AuctionApi, auctionModule, BidIntent, InspectIntent } from './shared.ts';
+import { type AuctionApi, auctionModule, BidIntent, InspectIntent, type Regular } from './shared.ts';
 import { sealedPart } from './sealed.ts';
 import { signingTable } from './table.ts';
 
@@ -77,9 +79,19 @@ export const auction = defineServer(auctionModule, (ctx): AuctionApi => {
     return key !== undefined && running.has(key) ? key : null;
   });
 
-  const startMatch = (table: (typeof TABLES)[number], players: EntityId[]): void => {
+  // R32: the regulars read a lot's guide from its public hints; R3: they fill short tables in this order.
+  const regularGuide = guideFrom(inventory, ctx.content('origin'), ctx.content('crate_size'), [...ctx.content('quiet_crate').values()][0], config.rounds);
+  const regularDefs = [...ctx.content('regular').entries()].sort((a, b) => a[1].order - b[1].order).map(([id, def]) => ({ id, def }));
+
+  const startMatch = (table: (typeof TABLES)[number], players: EntityId[], regularIds: readonly string[] = []): void => {
     const key = `match-${nextKey++}`;
     const hall = world.instances.create(HALL, key);
+    // R3: each regular's seat is a purse in the hall copy (its figure is drawn by the regulars part).
+    const purses = new Map<EntityId, { id: string; def: Regular }>();
+    for (const id of regularIds) {
+      const r = regularDefs.find((x) => x.id === id);
+      if (r !== undefined) purses.set(createPurse(ctx, hall, r.def), r);
+    }
     let match: Match | null = null;
     const current = () => match;
     const lots = lotsPart(ctx, hall);
@@ -104,10 +116,16 @@ export const auction = defineServer(auctionModule, (ctx): AuctionApi => {
       done: (_m, seat) => fx.play('crate-night:snd_inspect', null, [seat.entity]),
     });
     const counters = countersPart(ctx, hall, chat, (player, cue) => figs.line('crate-night:lines_penhallow', 'fig_penhallow', player, cue), current);
+    const regulars = regularsPart(ctx, hall, chat, {
+      boothOf: booths.boothOf,
+      guide: regularGuide,
+      price: () => clock.state()?.price ?? null,
+      bid: (m, seat, amount) => void sealed.bid(m, seat, amount),
+    });
     match = new Match(
       ctx,
       hall,
-      players,
+      [...players, ...purses.keys()],
       [
         lots,
         inspect,
@@ -118,6 +136,8 @@ export const auction = defineServer(auctionModule, (ctx): AuctionApi => {
         reveal,
         counters,
         doorPart(hall, { map: QUAY, ...table.back }),
+        // After the sealed part, so a regular's sealed bid comes after the bids are cleared.
+        regulars,
         {
           closed: (m, winners) => {
             const list = names(winners.map((w) => w.name));
@@ -135,7 +155,7 @@ export const auction = defineServer(auctionModule, (ctx): AuctionApi => {
           },
         },
       ],
-      { key, table: table.name },
+      { key, table: table.name, regulars: purses },
     );
     running.set(key, { match, inspect, sealed, counters, here: new Set(players) });
     for (const entity of players) {
@@ -183,7 +203,13 @@ export const auction = defineServer(auctionModule, (ctx): AuctionApi => {
 
   // R1, R2, R4: the quay's two signing tables; a table waits while every hall copy is in use.
   const tables = TABLES.map((t) =>
-    signingTable(ctx, quay, { name: t.name, tag: t.tag, full: () => running.size >= config.maxHalls, start: (players) => startMatch(t, players) }),
+    signingTable(ctx, quay, {
+      name: t.name,
+      tag: t.tag,
+      full: () => running.size >= config.maxHalls,
+      regulars: regularDefs.map((r) => ({ id: r.id, name: r.def.name })),
+      start: (players, regs) => startMatch(t, players, regs),
+    }),
   );
 
   ctx.system(
@@ -226,7 +252,7 @@ export const auction = defineServer(auctionModule, (ctx): AuctionApi => {
       const t = tables.find((x) => x.name === name);
       if (t === undefined) throw new Error(`No signing table ${name}.`);
       const s = t.state();
-      return { signed: [...s.onPad.entries()].sort((a, b) => a[0] - b[0]).map(([, id]) => id), startsAt: s.startsAt, full: s.full };
+      return { signed: [...s.onPad.entries()].sort((a, b) => a[0] - b[0]).map(([, id]) => id), startsAt: s.startsAt, full: s.full, regulars: s.regulars };
     },
     match: (key) => pick(key)?.match.view() ?? null,
     matches: () => [...running.values()].map((r) => r.match.view()),

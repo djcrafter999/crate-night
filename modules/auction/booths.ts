@@ -28,6 +28,7 @@ export function boothsPart(hall: MapInstance): MatchParts & { booths: Booth[]; b
   const boothOf = (seat: Seat) => booths[seat.booth - 1];
   const move = (m: Match, where: 'back' | 'exit'): void => {
     for (const seat of m.seats) {
+      if (seat.regular !== undefined) continue; // a regular's figure stays in its booth (regulars-part.ts)
       const b = boothOf(seat);
       if (b !== undefined && hall.entities.exists(seat.entity)) hall.requestTransfer(seat.entity, { map: hall.mapId, ...b[where] });
     }
@@ -36,6 +37,7 @@ export function boothsPart(hall: MapInstance): MatchParts & { booths: Booth[]; b
     booths,
     boothOf,
     onPad(m, seat) {
+      if (seat.regular !== undefined) return seat.pad === true;
       const b = boothOf(seat);
       const p = hall.entities.get(seat.entity, PositionDef);
       return b !== undefined && p !== undefined && p.x === b.pad.x && p.y === b.pad.y && p.floor === b.pad.floor;

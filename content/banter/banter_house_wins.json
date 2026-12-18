@@ -1,0 +1,8 @@
+{
+  "cue": "house_wins",
+  "lines": [
+    "Closing time, and the house takes the night! {winner}, with {coin} coin. Better luck next month, my friends.",
+    "Well, well. {winner} wins Crate Night with {coin} coin. The regulars send their condolences. And their thanks.",
+    "The night goes to {winner}, with {coin} coin! Do not look so glum: the house has to win sometimes. Usually."
+  ]
+}
