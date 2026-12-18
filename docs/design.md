@@ -299,7 +299,10 @@ beside it says the same rules as five tips, in order. The card's lines
   Closing is named to its player in chat, and the Logbook lists them.
 - **R40. Best nights.** The notice board on the quay shows the 10
   highest final coin totals ever, with the character name and the
-  match number. Matches with regulars count.
+  match number. Matches with regulars count. Every human seat that did
+  not leave goes up at Closing; matches are numbered from 1 in the order
+  they close (a match ended early has no number), and on equal coin the
+  earlier night stays above.
 - **R41. The ending beat.** When a seat whose character has logged all
   12 notes wins a Quiet Crate holding the Marigold's ledger, the
   auctioneer reads its first page to the whole match (three lines),

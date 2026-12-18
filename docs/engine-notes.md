@@ -195,3 +195,10 @@ approach fails a test._
   the notice board and R open the rules card. Tracked in #98.
 - **Engine issue draft:** "Let a module add player commands without its
   prefix" (text in #98).
+
+### Center windows under the chat and HUD panels
+
+Engine 1.2.0 stacks the panel docks in the order they are first used, so
+the Logbook, the note reader and the rules card (center) can be drawn
+under the chat window and the signing table's HUD. The game leaves it as
+it is. Tracked in #121.

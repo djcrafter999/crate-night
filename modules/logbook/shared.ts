@@ -89,12 +89,25 @@ export const OpenIntent = defineIntent({
 const NoteTextSchema = z.strictObject({ number: z.number().int(), act: z.number().int(), text: z.string() });
 
 /** The Logbook panel's contents, to its owner only: the record (R38), the notes found to re-read (R37) and the sets sold by name. */
+/** R40: one line of the best-nights board. */
+export const BestNightSchema = z.strictObject({ name: z.string(), coin: z.number().int(), match: z.number().int().min(1) });
+export type BestNight = z.output<typeof BestNightSchema>;
+/** R40: the board keeps this many nights. */
+export const BEST_NIGHTS = 10;
+
+/** R40: the board with one match's nights added: highest coin first, an earlier night first on a tie, the top 10 kept. */
+export function withNights(board: readonly BestNight[], nights: readonly BestNight[]): BestNight[] {
+  return [...board, ...nights].sort((a, b) => b.coin - a.coin || a.match - b.match).slice(0, BEST_NIGHTS);
+}
+
 const LogbookViewSchema = z.strictObject({
   name: z.string(),
   record: RecordSchema,
   /** R39: the titles earned, in TITLES order. */
   titles: z.array(z.string()),
   notes: z.array(NoteTextSchema),
+  /** R40: the best-nights board. */
+  best: z.array(BestNightSchema),
   sets: z.array(z.strictObject({ name: z.string(), times: z.number().int() })),
 });
 export type LogbookView = z.output<typeof LogbookViewSchema>;
@@ -128,6 +141,14 @@ export interface LogbookApi {
    * their note reader. With all 12 logged, a blank page (null).
    */
   foundNote(character: string): number | null;
+  /**
+   * R40: a match closed (not ended early): its number (1 for the first)
+   * and each human seat that stayed (name and final coin) go on the
+   * best-nights board, which keeps the top 10. Returns the match number.
+   */
+  closeNight(seats: readonly { name: string; coin: number }[]): number;
+  /** R40: the best-nights board, highest first. */
+  bestNights(): BestNight[];
   /** Opens the Logbook panel for a player in the world (R38): `/logbook-open` and the notice board. */
   show(player: EntityId): void;
   /** The game's sets, by content ID and name, for the panel and the Collector title: the module that owns them gives them once at start. */
