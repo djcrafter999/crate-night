@@ -40,15 +40,15 @@ scenario("each strategy's ceiling for a sample lot follows content.md", async (t
   const sizes = load('crate_size', (v) => CrateSizeSchema.parse(v));
   const quiet = [...load('quiet_crate', (v) => QuietCrateSchema.parse(v)).values()][0];
   // R36: the strongbox counts at its average payout, as in the module's guide.
-  const guideOf = guideFrom(inventory, origins, sizes, quiet, 5, new Map([['crate-night:locked_strongbox', 66]]));
+  const guideOf = guideFrom(inventory, origins, sizes, quiet, 5, new Map([['crate-night:locked_strongbox', 119]]));
 
   // The guide comes from the public hints alone and equals the module's guide.
   const saffra = lot({});
   const g = guideOf(saffra);
   expect(g).toBeCloseTo(auction.guide('crate-night:origin_saffra', 'crate-night:size_large')!, 6);
   expect(guideOf(lot({ stencil: 'no stencil', sizeId: 'crate-night:size_small' }))).toBeCloseTo(auction.guide('crate-night:origin_unmarked', 'crate-night:size_small')!, 6);
-  // The Quiet Crate's guide is about 180.
-  expect(Math.abs(guideOf(lot({ round: 6, stencil: 'no stencil' })) - 180)).toBeLessThan(10);
+  // The Quiet Crate's guide is about 318.
+  expect(Math.abs(guideOf(lot({ round: 6, stencil: 'no stencil' })) - 318)).toBeLessThan(10);
 
   const rng = new Rng(7);
   expect(ceilingOf('steady', g, saffra, rng)).toBe(Math.floor(g * 0.85));

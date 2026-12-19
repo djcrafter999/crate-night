@@ -8,13 +8,13 @@ import { game } from './support/game-copy.ts';
 
 /** docs/content.md, Origin manifests: the planned expected value of each port's small and large crates. */
 const PLANNED: Record<string, [number, number]> = {
-  northfold: [42, 85],
-  saffra: [57, 115],
-  kettlemouth: [48, 96],
-  lisle: [69, 137],
-  gullrock: [40, 79],
+  northfold: [76, 153],
+  saffra: [103, 207],
+  kettlemouth: [86, 172],
+  lisle: [123, 247],
+  gullrock: [71, 143],
   // Planned with the M4 strongbox counted at its average payout.
-  unmarked: [85, 170],
+  unmarked: [154, 308],
 };
 
 scenario('the price guide and 2,000 rolled lots per origin and size match the planned values', async (t) => {

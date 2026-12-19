@@ -15,6 +15,8 @@ export const STRATEGIES: Readonly<Record<string, () => Strategy>> = {
   ev: () => expectedValue(1),
   inspect: () => expectedValue(1, true, true),
   cautious: () => expectedValue(0.8),
+  ev90: () => expectedValue(0.9),
+  inspect90: () => expectedValue(0.9, true, true),
   sets: setChaser,
   fixed40: () => fixedCeiling(40),
 };
@@ -22,9 +24,11 @@ export const STRATEGIES: Readonly<Record<string, () => Strategy>> = {
 /**
  * The game for a mix. With `regular` seats the regulars come after 5 s
  * instead of 60, so the match starts soon after the bots sign; matches
- * themselves keep the shipped timings.
+ * themselves keep the shipped timings. `config` adds auction config
+ * entries (`stake: 200, lotsPerRound: 3`) to try a tuning.
  */
-export const balanceGame = (mix: readonly string[]): string => gameWith(mix.includes('regular') ? '{ regularsAfterMs: 5000 }' : '{}');
+export const balanceGame = (mix: readonly string[], config = ''): string =>
+  gameWith(`{ ${[mix.includes('regular') ? 'regularsAfterMs: 5000' : '', config].filter((s) => s !== '').join(', ')} }`);
 
 /**
  * Plays one whole match on simulated time: one bot per strategy name in
@@ -42,7 +46,7 @@ export async function balanceMatch(t: ScenarioContext, game: string, seed: numbe
   const players = await Promise.all(names.map((_, i) => world.bot(`p${i + 1}`, { history: 1_000_000 })));
   await startMatch(world, players);
   const strategies = names.map((n) => STRATEGIES[n]!());
-  await playMatch(
+  const ledgers = await playMatch(
     world,
     players.map((bot, i) => ({ bot, strategy: strategies[i]! })),
   );
@@ -55,6 +59,7 @@ export async function balanceMatch(t: ScenarioContext, game: string, seed: numbe
     strategy: byName.get(s.name) ?? `regular ${s.name}`,
     coin: byName.has(s.name) ? inventory.currency(players.find((b) => b.self().name === s.name)!.self().id as EntityId) : s.coin,
     won: closing.winners.includes(s.name),
+    ...(ledgers.get(s.name)?.setsSold?.length ? { sets: ledgers.get(s.name)!.setsSold!.length, setCoin: ledgers.get(s.name)!.sets ?? 0 } : {}),
   }));
   const reveals = new Map<string, { winner: string | null }>();
   for (const e of events) {

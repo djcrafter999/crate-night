@@ -12,7 +12,7 @@ on:
         description: Matches to play
         default: '200'
       mix:
-        description: One strategy per seat (never, ev, inspect, cautious, sets, fixed40, regular)
+        description: One strategy per seat (never, ev, inspect, cautious, ev90, inspect90, sets, fixed40, regular)
         default: never,inspect,sets,ev
 
 jobs:

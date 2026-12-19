@@ -75,46 +75,46 @@ inventory module's counter, named "coin".
 
 | Id | Name | Kind | Slot / use | Effect or stats | Source | Value | Milestone |
 |----|------|------|------------|-----------------|--------|-------|-----------|
-| `crate-night:wool_bale` | Bale of wool | cargo, stackable | none | 8 kg, smell none | Northfold | 12 | M1 |
-| `crate-night:tarred_rope` | Coil of tarred rope | cargo, stackable | none | 6 kg, smell tar | Northfold, Kettlemouth | 8 | M1 |
-| `crate-night:pine_planks` | Pine planks | cargo, stackable | none | 10 kg, smell tar | Northfold | 6 | M1 |
-| `crate-night:fox_fur` | Silver fox fur | cargo | none | 3 kg, smell none | Northfold | 45 | M1 |
-| `crate-night:ship_lantern` | Ship's lantern | cargo | none | 2 kg, smell tar; set Captain's Cabin (`set_cabin`, M4) | Northfold | 30 | M1 |
-| `crate-night:ivory_comb` | Walrus-ivory comb | cargo | none | 1 kg, smell none; set Curiosities (`set_curios`, M4) | Northfold | 70 | M1 |
-| `crate-night:anchor_chain` | Length of anchor chain | cargo | none | 15 kg, smell tar | Northfold, Kettlemouth | 5 | M1 |
-| `crate-night:stuffed_parrot` | Stuffed parrot | cargo | none | 2 kg, smell none; set Curiosities (M4) | Northfold, Unmarked | 15 | M1 |
-| `crate-night:pepper_sack` | Sack of pepper | cargo, stackable | none | 5 kg, smell spice; set Spice Rack (`set_spice`, M4) | Saffra | 15 | M1 |
-| `crate-night:cinnamon_bundle` | Bundle of cinnamon | cargo, stackable | none | 2 kg, smell spice; set Spice Rack (M4) | Saffra | 20 | M1 |
-| `crate-night:star_anise_jar` | Jar of star anise | cargo | none | 1 kg, smell spice; set Spice Rack (M4) | Saffra | 25 | M1 |
-| `crate-night:saffron_tin` | Tin of saffron | cargo | none | 1 kg, smell spice; set Spice Rack (M4) | Saffra | 60 | M1 |
-| `crate-night:coffee_pot` | Brass coffee pot | cargo | none | 3 kg, smell none; set Dinner Service (`set_dinner`, M4) | Saffra | 35 | M1 |
-| `crate-night:silk_carpet` | Silk carpet | cargo | none | 9 kg, smell spice | Saffra | 90 | M1 |
+| `crate-night:wool_bale` | Bale of wool | cargo, stackable | none | 8 kg, smell none | Northfold | 22 | M1 |
+| `crate-night:tarred_rope` | Coil of tarred rope | cargo, stackable | none | 6 kg, smell tar | Northfold, Kettlemouth | 14 | M1 |
+| `crate-night:pine_planks` | Pine planks | cargo, stackable | none | 10 kg, smell tar | Northfold | 11 | M1 |
+| `crate-night:fox_fur` | Silver fox fur | cargo | none | 3 kg, smell none | Northfold | 81 | M1 |
+| `crate-night:ship_lantern` | Ship's lantern | cargo | none | 2 kg, smell tar; set Captain's Cabin (`set_cabin`, M4) | Northfold | 54 | M1 |
+| `crate-night:ivory_comb` | Walrus-ivory comb | cargo | none | 1 kg, smell none; set Curiosities (`set_curios`, M4) | Northfold | 126 | M1 |
+| `crate-night:anchor_chain` | Length of anchor chain | cargo | none | 15 kg, smell tar | Northfold, Kettlemouth | 9 | M1 |
+| `crate-night:stuffed_parrot` | Stuffed parrot | cargo | none | 2 kg, smell none; set Curiosities (M4) | Northfold, Unmarked | 27 | M1 |
+| `crate-night:pepper_sack` | Sack of pepper | cargo, stackable | none | 5 kg, smell spice; set Spice Rack (`set_spice`, M4) | Saffra | 27 | M1 |
+| `crate-night:cinnamon_bundle` | Bundle of cinnamon | cargo, stackable | none | 2 kg, smell spice; set Spice Rack (M4) | Saffra | 36 | M1 |
+| `crate-night:star_anise_jar` | Jar of star anise | cargo | none | 1 kg, smell spice; set Spice Rack (M4) | Saffra | 45 | M1 |
+| `crate-night:saffron_tin` | Tin of saffron | cargo | none | 1 kg, smell spice; set Spice Rack (M4) | Saffra | 108 | M1 |
+| `crate-night:coffee_pot` | Brass coffee pot | cargo | none | 3 kg, smell none; set Dinner Service (`set_dinner`, M4) | Saffra | 63 | M1 |
+| `crate-night:silk_carpet` | Silk carpet | cargo | none | 9 kg, smell spice | Saffra | 162 | M1 |
 | `crate-night:mouldy_dates` | Mouldy dates | cargo, stackable | none | 4 kg, smell rot | Saffra, Unmarked | 0 | M1 |
-| `crate-night:iron_ingot` | Iron ingot | cargo, stackable | none | 10 kg, smell none | Kettlemouth | 10 | M1 |
-| `crate-night:ballast_bricks` | Ballast bricks | cargo, stackable | none | 12 kg, smell none | Kettlemouth, Unmarked | 1 | M1 |
-| `crate-night:cannonball` | Cannonball | cargo, stackable | none | 8 kg, smell none | Kettlemouth | 4 | M1 |
-| `crate-night:bronze_bell` | Bronze ship's bell | cargo | none | 14 kg, smell none | Kettlemouth | 80 | M1 |
-| `crate-night:pocket_watch` | Pocket watch | cargo | none | 1 kg, smell none; set Captain's Cabin (M4) | Kettlemouth, Unmarked | 55 | M1 |
-| `crate-night:gold_bar` | Gold bar | cargo | none | 12 kg, smell none | Kettlemouth, Unmarked, Quiet Crate | 220 | M1 |
-| `crate-night:perfume_flask` | Flask of perfume | cargo, stackable | none | 1 kg, smell perfume | Lisle | 40 | M2 |
-| `crate-night:silk_bolt` | Bolt of silk | cargo | none | 3 kg, smell perfume | Lisle | 35 | M2 |
-| `crate-night:porcelain_plate` | Porcelain plate | cargo, stackable | none | 1 kg, smell none; set Dinner Service (M4) | Lisle | 25 | M2 |
-| `crate-night:crystal_decanter` | Crystal decanter | cargo | none | 2 kg, smell perfume; set Dinner Service (M4) | Lisle | 50 | M2 |
-| `crate-night:opera_glasses` | Opera glasses | cargo | none | 1 kg, smell none; set Curiosities (M4) | Lisle | 45 | M2 |
+| `crate-night:iron_ingot` | Iron ingot | cargo, stackable | none | 10 kg, smell none | Kettlemouth | 18 | M1 |
+| `crate-night:ballast_bricks` | Ballast bricks | cargo, stackable | none | 12 kg, smell none | Kettlemouth, Unmarked | 2 | M1 |
+| `crate-night:cannonball` | Cannonball | cargo, stackable | none | 8 kg, smell none | Kettlemouth | 7 | M1 |
+| `crate-night:bronze_bell` | Bronze ship's bell | cargo | none | 14 kg, smell none | Kettlemouth | 144 | M1 |
+| `crate-night:pocket_watch` | Pocket watch | cargo | none | 1 kg, smell none; set Captain's Cabin (M4) | Kettlemouth, Unmarked | 99 | M1 |
+| `crate-night:gold_bar` | Gold bar | cargo | none | 12 kg, smell none | Kettlemouth, Unmarked, Quiet Crate | 396 | M1 |
+| `crate-night:perfume_flask` | Flask of perfume | cargo, stackable | none | 1 kg, smell perfume | Lisle | 72 | M2 |
+| `crate-night:silk_bolt` | Bolt of silk | cargo | none | 3 kg, smell perfume | Lisle | 63 | M2 |
+| `crate-night:porcelain_plate` | Porcelain plate | cargo, stackable | none | 1 kg, smell none; set Dinner Service (M4) | Lisle | 45 | M2 |
+| `crate-night:crystal_decanter` | Crystal decanter | cargo | none | 2 kg, smell perfume; set Dinner Service (M4) | Lisle | 90 | M2 |
+| `crate-night:opera_glasses` | Opera glasses | cargo | none | 1 kg, smell none; set Curiosities (M4) | Lisle | 81 | M2 |
 | `crate-night:broken_glass` | Box of broken glass | cargo, stackable | none | 4 kg, smell perfume | Lisle | 0 | M2 |
-| `crate-night:silver_cutlery` | Silver cutlery | cargo | none | 2 kg, smell none; set Dinner Service (M4) | Lisle, Unmarked | 40 | M2 |
-| `crate-night:salt_cod` | Salt cod | cargo, stackable | none | 4 kg, smell fish | Gullrock | 6 | M2 |
-| `crate-night:oyster_barrel` | Barrel of oysters | cargo | none | 8 kg, smell fish | Gullrock | 18 | M2 |
-| `crate-night:driftwood` | Driftwood | cargo, stackable | none | 5 kg, smell none | Gullrock | 1 | M2 |
+| `crate-night:silver_cutlery` | Silver cutlery | cargo | none | 2 kg, smell none; set Dinner Service (M4) | Lisle, Unmarked | 72 | M2 |
+| `crate-night:salt_cod` | Salt cod | cargo, stackable | none | 4 kg, smell fish | Gullrock | 11 | M2 |
+| `crate-night:oyster_barrel` | Barrel of oysters | cargo | none | 8 kg, smell fish | Gullrock | 32 | M2 |
+| `crate-night:driftwood` | Driftwood | cargo, stackable | none | 5 kg, smell none | Gullrock | 2 | M2 |
 | `crate-night:old_boot` | Old boot | cargo | none | 1 kg, smell fish; set Curiosities (M4) | Gullrock, Unmarked | 0 | M2 |
-| `crate-night:ship_in_bottle` | Ship in a bottle | cargo | none | 2 kg, smell none; set Captain's Cabin (M4) | Gullrock | 40 | M2 |
-| `crate-night:brass_sextant` | Brass sextant | cargo | none | 3 kg, smell none; set Captain's Cabin (M4) | Gullrock | 75 | M2 |
-| `crate-night:pearl_pouch` | Pouch of pearls | cargo | none | 1 kg, smell fish | Gullrock, Unmarked, Quiet Crate | 150 | M2 |
+| `crate-night:ship_in_bottle` | Ship in a bottle | cargo | none | 2 kg, smell none; set Captain's Cabin (M4) | Gullrock | 72 | M2 |
+| `crate-night:brass_sextant` | Brass sextant | cargo | none | 3 kg, smell none; set Captain's Cabin (M4) | Gullrock | 135 | M2 |
+| `crate-night:pearl_pouch` | Pouch of pearls | cargo | none | 1 kg, smell fish | Gullrock, Unmarked, Quiet Crate | 270 | M2 |
 | `crate-night:spoiled_catch` | Spoiled catch | cargo | none | 6 kg, smell rot | Gullrock | 0 | M2 |
-| `crate-night:rum_cask` | Cask of rum | cargo | none | 9 kg, smell tar | Unmarked | 65 | M2 |
+| `crate-night:rum_cask` | Cask of rum | cargo | none | 9 kg, smell tar | Unmarked | 117 | M2 |
 | `crate-night:customs_seal` | Customs seal | cargo | none | 1 kg, smell none. "Seized by order of the Crown." | Quiet Crate | 0 | M2 |
-| `crate-night:marigold_figurehead` | The Marigold's figurehead | cargo | none | 20 kg, smell tar | Unmarked, Quiet Crate | 160 | M2 |
-| `crate-night:marigold_ledger` | The Marigold's ledger | cargo | none | 3 kg, smell tar; triggers the ending beat for an Archivist (R41) | Quiet Crate | 400 | M2 |
+| `crate-night:marigold_figurehead` | The Marigold's figurehead | cargo | none | 20 kg, smell tar | Unmarked, Quiet Crate | 288 | M2 |
+| `crate-night:marigold_ledger` | The Marigold's ledger | cargo | none | 3 kg, smell tar; triggers the ending beat for an Archivist (R41) | Quiet Crate | 720 | M2 |
 | `crate-night:locked_strongbox` | Locked strongbox | cargo | use: `crate-night:use_strongbox` (consumed) | 8 kg, smell none; value 0 (the pawnbroker will not buy it); use pays from `crate-night:strongbox_table` (R36) | Unmarked | 0 | M4 |
 | `crate-night:crate_note` | Crate note | note (tag `note`, not `cargo`) | none | 0 kg, smell none; becomes the next unlogged note (R37); removed at Closing | Unmarked, Quiet Crate | 0 | M4 |
 
@@ -144,7 +144,7 @@ count range. "Expected value" is for planning and for the regulars'
 price guide (computed by the module at boot, never sent to browsers).
 
 **`crate-night:origin_northfold`** (stencil "NORTHFOLD", M1). Expected
-value: small about 42, large about 85.
+value: small about 76, large about 153.
 
 | Item | Weight | Count |
 |------|--------|-------|
@@ -158,7 +158,7 @@ value: small about 42, large about 85.
 | ivory_comb | 5 | 1 |
 
 **`crate-night:origin_saffra`** (stencil "SAFFRA", M1). Expected value:
-small about 57, large about 115.
+small about 103, large about 207.
 
 | Item | Weight | Count |
 |------|--------|-------|
@@ -171,7 +171,7 @@ small about 57, large about 115.
 | silk_carpet | 6 | 1 |
 
 **`crate-night:origin_kettlemouth`** (stencil "KETTLEMOUTH", M1).
-Expected value: small about 48, large about 96.
+Expected value: small about 86, large about 172.
 
 | Item | Weight | Count |
 |------|--------|-------|
@@ -185,7 +185,7 @@ Expected value: small about 48, large about 96.
 | gold_bar | 3 | 1 |
 
 **`crate-night:origin_lisle`** (stencil "LISLE", M2). Expected value:
-small about 69, large about 137.
+small about 123, large about 247.
 
 | Item | Weight | Count |
 |------|--------|-------|
@@ -198,7 +198,7 @@ small about 69, large about 137.
 | opera_glasses | 8 | 1 |
 
 **`crate-night:origin_gullrock`** (stencil "GULLROCK", M2). Expected
-value: small about 40, large about 79.
+value: small about 71, large about 143.
 
 | Item | Weight | Count |
 |------|--------|-------|
@@ -212,7 +212,7 @@ value: small about 40, large about 79.
 | pearl_pouch | 4 | 1 |
 
 **`crate-night:origin_unmarked`** (no stencil, M2; strongbox and note
-rows from M4). Expected value: small about 85, large about 170 with
+rows from M4). Expected value: small about 154, large about 308 with
 the strongbox counted at its average payout.
 
 | Item | Weight | Count |
@@ -233,7 +233,7 @@ the strongbox counted at its average payout.
 ### The Quiet Crate (`crate-night:quiet_crate`, hidden, M2)
 
 One roll; weight hint always 30 kg (R28); opening bid 20. From M4 it
-also always holds one `crate_note`. Expected value about 177.
+also always holds one `crate_note`. Expected value about 318.
 
 | Item | Weight | Count |
 |------|--------|-------|
@@ -248,9 +248,9 @@ also always holds one `crate_note`. Expected value about 177.
 | Coin | Weight |
 |------|--------|
 | 0 | 40 |
-| 40 | 30 |
-| 120 | 20 |
-| 300 | 10 |
+| 70 | 30 |
+| 220 | 20 |
+| 540 | 10 |
 
 ## Skills and status effects
 
@@ -319,10 +319,10 @@ The dialogue module is off. Figures speak from line sets, content type
 
 | Id | Name | Items | Items' value | Bonus | Pays |
 |----|------|-------|--------------|-------|------|
-| `crate-night:set_cabin` | Captain's Cabin | ship_lantern, pocket_watch, brass_sextant, ship_in_bottle | 200 | 150 | 350 |
-| `crate-night:set_dinner` | Dinner Service | porcelain_plate, crystal_decanter, coffee_pot, silver_cutlery | 150 | 120 | 270 |
-| `crate-night:set_spice` | Spice Rack | pepper_sack, cinnamon_bundle, star_anise_jar, saffron_tin | 120 | 80 | 200 |
-| `crate-night:set_curios` | Cabinet of Curiosities | stuffed_parrot, old_boot, ivory_comb, opera_glasses | 130 | 100 | 230 |
+| `crate-night:set_cabin` | Captain's Cabin | ship_lantern, pocket_watch, brass_sextant, ship_in_bottle | 360 | 400 | 760 |
+| `crate-night:set_dinner` | Dinner Service | porcelain_plate, crystal_decanter, coffee_pot, silver_cutlery | 270 | 330 | 600 |
+| `crate-night:set_spice` | Spice Rack | pepper_sack, cinnamon_bundle, star_anise_jar, saffron_tin | 216 | 210 | 426 |
+| `crate-night:set_curios` | Cabinet of Curiosities | stuffed_parrot, old_boot, ivory_comb, opera_glasses | 234 | 270 | 504 |
 
 ### Round twists (`crate-night:twist`, M4)
 
@@ -336,7 +336,7 @@ The dialogue module is off. Figures speak from line sets, content type
 ### Regulars (`crate-night:regular`, M3)
 
 "Guide" is the module's expected value for the lot's origin and size
-(180 for the Quiet Crate). A regular enters a lot if its ceiling is at
+(318 for the Quiet Crate). A regular enters a lot if its ceiling is at
 least the opening price, stays in until the next price would pass its
 ceiling, and bids its ceiling (capped by its coin) in the sealed Last
 Lot.
@@ -352,7 +352,7 @@ Seating order when regulars fill a table: Pell, Rook, Sal, Tobias.
 Each is a `crate-night:regular` file (`content/regular/reg_<name>.json`)
 with its figure sprite, strategy (`steady`, `nose`, `gambler`, `miser`),
 line set and seating order; ceilings are rounded down to whole coin. The
-Quiet Crate's guide is its own manifest's expected value (about 177).
+Quiet Crate's guide is its own manifest's expected value (about 318).
 
 ### Notes (`crate-night:note`, hidden, M4)
 

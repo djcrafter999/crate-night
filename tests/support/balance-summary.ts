@@ -8,6 +8,9 @@ export interface SeatResult {
   strategy: string;
   coin: number;
   won: boolean;
+  /** Whole sets sold to the collector (R34) and the coin they paid. */
+  sets?: number;
+  setCoin?: number;
 }
 /** One match's result. */
 export interface BalanceMatch {
@@ -42,6 +45,9 @@ export interface BalanceSummary {
   p90: number;
   lots: number;
   passed: number;
+  /** Whole sets sold and the coin they paid. */
+  sets: number;
+  setCoin: number;
 }
 
 /** Sums up balance matches (#59). */
@@ -77,6 +83,8 @@ export function summarize(matches: readonly BalanceMatch[]): BalanceSummary {
     p90: percentile(all, 90),
     lots: matches.reduce((n, m) => n + m.lots, 0),
     passed: matches.reduce((n, m) => n + m.passed, 0),
+    sets: matches.reduce((n, m) => n + m.seats.reduce((k, s) => k + (s.sets ?? 0), 0), 0),
+    setCoin: matches.reduce((n, m) => n + m.seats.reduce((k, s) => k + (s.setCoin ?? 0), 0), 0),
   };
 }
 
@@ -86,7 +94,7 @@ export function summaryMarkdown(title: string, s: BalanceSummary): string {
   return [
     `### ${title}`,
     '',
-    `${s.matches} matches. Median winner's coin ${s.medianWinnerCoin}; median spread (top minus bottom) ${s.medianSpread}; every seat's coin from ${s.p10} (10th percentile) to ${s.p90} (90th). Lots passed in: ${s.passed} of ${s.lots} (${pct(s.lots === 0 ? 0 : s.passed / s.lots)}).`,
+    `${s.matches} matches. Median winner's coin ${s.medianWinnerCoin}; median spread (top minus bottom) ${s.medianSpread}; every seat's coin from ${s.p10} (10th percentile) to ${s.p90} (90th). Lots passed in: ${s.passed} of ${s.lots} (${pct(s.lots === 0 ? 0 : s.passed / s.lots)}). Sets sold: ${s.sets}, for ${s.setCoin} coin.`,
     '',
     '| Strategy | Seats | Matches won | Win rate | Average coin | Median coin |',
     '|---|---:|---:|---:|---:|---:|',

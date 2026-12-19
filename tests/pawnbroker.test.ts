@@ -7,7 +7,7 @@ import { type Bot, bots, startMatch, toCall, untilPhase } from './support/hall.t
 const slotOf = (b: Bot, item: string): number =>
   ((b.self().components['inventory:bag'] as { slots: ({ item: string } | null)[] }).slots).findIndex((s) => s?.item === item);
 
-scenario('R25: in a Sell break the pawn counter buys a bell for 80, refuses mouldy dates, and buys back', async (t) => {
+scenario('R25: in a Sell break the pawn counter buys a bell for 144, refuses mouldy dates, and buys back', async (t) => {
   const world = await t.startGame(game);
   const inventory = world.server.modules.use('inventory');
   const shops = world.server.modules.use('shops');
@@ -25,7 +25,7 @@ scenario('R25: in a Sell break the pawn counter buys a bell for 80, refuses moul
   expect(shops.current(id)?.shop).toBe('crate-night:pawnbroker');
   expect(ann.heard().some((l) => l.text.startsWith('Penhallow:'))).toBe(true);
   expect(await ann.intent('shops:sell', { slot: slotOf(ann, 'crate-night:bronze_bell'), count: 1 })).toEqual({ ok: true });
-  expect(inventory.currency(id)).toBe(coin + 80);
+  expect(inventory.currency(id)).toBe(coin + 144);
   expect(await ann.intent('shops:sell', { slot: slotOf(ann, 'crate-night:mouldy_dates'), count: 1 })).toEqual({
     ok: false,
     code: 'not_bought_here',

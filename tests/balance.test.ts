@@ -8,7 +8,7 @@ import { type BalanceMatch, balanceGame, balanceMatch, summarize, summaryMarkdow
  * The balance runner (#59). In the normal suite it plays two short
  * smoke matches. `node tools/balance.mjs` runs it at scale: it sets
  * BALANCE_MATCHES, BALANCE_MIX (comma-separated strategy names, one per
- * seat), BALANCE_SEED (first seed), BALANCE_SHARD ("i/n": this process
+ * seat), BALANCE_CONFIG (auction config entries to try), BALANCE_SEED (first seed), BALANCE_SHARD ("i/n": this process
  * plays seeds i, i+n, ...) and BALANCE_OUT (a JSON file for the results).
  */
 const env = process.env;
@@ -18,7 +18,7 @@ const first = Number(env.BALANCE_SEED ?? 1);
 const [shard, shards] = (env.BALANCE_SHARD ?? '0/1').split('/').map(Number) as [number, number];
 
 scenario(`balance: ${matches} matches of ${mix.join(', ')} (shard ${shard + 1} of ${shards})`, async (t) => {
-  const game = balanceGame(mix);
+  const game = balanceGame(mix, env.BALANCE_CONFIG);
   const results: BalanceMatch[] = [];
   for (let k = shard; k < matches; k += shards) results.push(await balanceMatch(t, game, first + k, mix));
   if (env.BALANCE_OUT !== undefined) {

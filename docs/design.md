@@ -280,8 +280,8 @@ beside it says the same rules as five tips, in order. The card's lines
   clock board shows the twist all round; the Last Lot has none.
 - **R36. Locked strongbox.** A locked strongbox can be used from the
   bag only during Sell breaks and Last Call. Using it consumes it and
-  pays coin from a hidden table: 0 (weight 40), 40 (30), 120 (20) or
-  300 (10).
+  pays coin from a hidden table: 0 (weight 40), 70 (30), 220 (20) or
+  540 (10).
 - **R37. Crate notes.** When a seat wins a crate note, it becomes the
   lowest-numbered of the 12 notes that character has not logged; it is
   logged at once and its text opens for them. A character with all 12
@@ -395,9 +395,11 @@ and the notice board on the quay open the Logbook panel.
 - **Sources:** selling cargo to the pawnbroker at full value, sets to
   the collector at value plus bonus, strongboxes.
 - **Sinks:** winning lots; Customs Duty in that twist.
-- **Pacing targets:** the average crate is worth about 90 coin (small
-  crates 40 to 75, large 80 to 150, depending on the port, before set
-  bonuses). A fair-playing table should finish with most seats between
+- **Pacing targets:** the average crate is worth about 150 coin (small
+  crates 70 to 155, large 145 to 310, depending on the port, before set
+  bonuses). The stake buys about two crates, so a seat has to choose
+  its lots: that is what makes bidding beat sitting out (#60,
+  `docs/balance.md`). A fair-playing table should finish with most seats between
   250 and 600 coin and the winner around 500 to 800. A player who never
   bids finishes with 300 and should lose to anyone who reads the hints
   well. The M6 balance issues check these numbers with bot tables:

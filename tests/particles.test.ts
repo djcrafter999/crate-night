@@ -12,7 +12,7 @@ const bursts = (bot: Bot) => bot.events().filter((e) => e.name === 'particles:bu
 const glows = (bot: Bot) => ((bot.self().components['particles:emitters'] as { ids: string[] } | undefined)?.ids ?? []).includes('crate-night:p_pad_glow');
 
 for (const [item, bid, profit, burst] of [
-  ['gold_bar', 290, 150, 'crate-night:p_jackpot'],
+  ['pearl_pouch', 120, 150, 'crate-night:p_jackpot'],
   ['customs_seal', 80, -80, 'crate-night:p_dud'],
 ] as const) {
   scenario(`R23: the Reveal of a ${profit > 0 ? '+' : ''}${profit} lot sends a ${burst.slice(12)} burst over the crate, to the seats in its hall copy and nobody on the quay`, async (t) => {

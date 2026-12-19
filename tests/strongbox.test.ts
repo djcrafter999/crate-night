@@ -16,12 +16,12 @@ const slotOf = (b: Bot, item: string): number => (b.self().components['inventory
 test('R36: the strongbox table is the one in content.md, and 10,000 seeded opens match its weights within 2 percent', () => {
   expect(table.entries).toEqual([
     { coin: 0, weight: 40 },
-    { coin: 40, weight: 30 },
-    { coin: 120, weight: 20 },
-    { coin: 300, weight: 10 },
+    { coin: 70, weight: 30 },
+    { coin: 220, weight: 20 },
+    { coin: 540, weight: 10 },
   ]);
   const box = strongboxOf(new Map([['crate-night:strongbox_table', table]]))!;
-  expect(box.average).toBe(66);
+  expect(box.average).toBe(119);
   const rng = new Rng(36);
   const counts = new Map<number, number>();
   for (let i = 0; i < 10_000; i++) {
@@ -56,7 +56,7 @@ scenario('R36: opening a strongbox during a Clock is refused and the box stays; 
   await world.advance({ ticks: 2 });
   expect(inventory.count(id, BOX)).toBe(1);
   const paid = inventory.currency(id) - before;
-  expect([0, 40, 120, 300]).toContain(paid);
+  expect([0, 70, 220, 540]).toContain(paid);
   expect(ann.heard().at(-1)?.text).toMatch(paid === 0 ? /empty box/ : new RegExp(`${paid} coin inside`));
 }, 60_000);
 
