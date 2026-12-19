@@ -1,0 +1,69 @@
+# Deploys main (or a chosen ref) to the production host over SSH, then
+# plays one match there with four bots (tools/smoke.ts, #62).
+# Repository secrets: DEPLOY_HOST, DEPLOY_USER, DEPLOY_SSH_KEY (a private
+# key the host's user accepts; the user can run docker), DEPLOY_DOMAIN
+# (the domain players use, pointing at the host), and optionally
+# DEPLOY_KNOWN_HOSTS (the host's `ssh-keyscan` line; otherwise it is
+# scanned on each run). docs/operations.md has the rest.
+name: Deploy
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Git ref to deploy
+        default: main
+      smoke:
+        description: Play one match with four bots after deploying
+        type: boolean
+        default: true
+
+concurrency: deploy
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    environment: production
+    env:
+      HOST: ${{ secrets.DEPLOY_HOST }}
+      USER_NAME: ${{ secrets.DEPLOY_USER }}
+      DOMAIN: ${{ secrets.DEPLOY_DOMAIN }}
+      REF: ${{ inputs.ref }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
+      - name: SSH key
+        env:
+          KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          KNOWN: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          mkdir -p ~/.ssh && chmod 700 ~/.ssh
+          printf '%s\n' "$KEY" > ~/.ssh/deploy && chmod 600 ~/.ssh/deploy
+          if [ -n "$KNOWN" ]; then printf '%s\n' "$KNOWN" > ~/.ssh/known_hosts; else ssh-keyscan -H "$HOST" > ~/.ssh/known_hosts; fi
+      - name: Deploy
+        run: |
+          SHA=$(git rev-parse HEAD)
+          ssh -i ~/.ssh/deploy "$USER_NAME@$HOST" bash -s -- "$SHA" "$DOMAIN" <<'SH'
+          set -euo pipefail
+          SHA=$1 DOMAIN=$2
+          [ -d /srv/crate-night/.git ] || git clone https://github.com/djcrafter999/crate-night.git /srv/crate-night
+          cd /srv/crate-night
+          git fetch --quiet origin
+          git checkout --quiet --detach "$SHA"
+          printf 'DOMAIN=%s\n' "$DOMAIN" > deploy/.env
+          docker compose -f deploy/compose.yaml up -d --build
+          for i in $(seq 1 60); do curl -fsS "https://$DOMAIN/health" && exit 0; sleep 5; done
+          echo "https://$DOMAIN/health did not answer" >&2; exit 1
+          SH
+      - uses: actions/setup-node@v7
+        if: inputs.smoke
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+        if: inputs.smoke
+      - name: Smoke test
+        if: inputs.smoke
+        run: node tools/smoke.ts --url "https://$DOMAIN"

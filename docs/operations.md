@@ -33,6 +33,17 @@ Caddyfile.
 To update: `git pull`, then the same `docker compose ... up -d --build`.
 The server saves and stops cleanly on SIGTERM (30 s grace).
 
+### Deploying from GitHub
+
+The Deploy workflow (Actions, run by hand) does the steps above over
+SSH and then plays one match on the live server with four bots
+(`tools/smoke.ts`). It needs these repository secrets: `DEPLOY_HOST`,
+`DEPLOY_USER` (a user on the host that can run `docker` and write
+`/srv/crate-night`), `DEPLOY_SSH_KEY` (a private key that user accepts),
+`DEPLOY_DOMAIN`, and optionally `DEPLOY_KNOWN_HOSTS` (the host's
+`ssh-keyscan` line). The smoke test also runs from any machine:
+`node tools/smoke.ts --url https://play.example.com`.
+
 ### The first moderator
 
 Accounts are made in the game. Make yours an admin from the host:
