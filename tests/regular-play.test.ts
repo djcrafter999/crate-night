@@ -34,6 +34,8 @@ scenario('R32: Old Pell steps back at the last price before 0.85 x the guide', a
       const hints = auction.lots()[lot - 1]!.hints;
       const origin = auction.lots()[lot - 1]!.origin;
       const ceiling = Math.floor(auction.guide(origin, hints.sizeId)! * 0.85);
+      // R18: Pell's coin caps him too.
+      const coin = auction.match()!.seatViews.find((s) => s.name === 'Old Pell')!.coin;
       await untilPhase(world, 'reveal', round, lot);
       const lotClocks = clocks(h1!).filter((c) => c.round === round && c.lot === lot);
       const withPell = lotClocks.filter((c) => c.in.includes('Old Pell'));
@@ -46,7 +48,7 @@ scenario('R32: Old Pell steps back at the last price before 0.85 x the guide', a
       const last = withPell.at(-1)!;
       if (last.result === 'sold' && last.winner === 'Old Pell') continue; // won before reaching the ceiling
       expect(last.price).toBeLessThanOrEqual(ceiling);
-      expect(last.price + stepFrom(config, last.price)).toBeGreaterThan(ceiling);
+      expect(last.price + stepFrom(config, last.price)).toBeGreaterThan(Math.min(ceiling, coin));
       checked++;
     }
   expect(checked).toBeGreaterThan(0);

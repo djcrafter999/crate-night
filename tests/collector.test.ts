@@ -10,7 +10,7 @@ const panels = (b: Bot) => b.events().filter((e) => e.name === 'auction:collecto
 const oyelaran = (b: Bot) => b.heard().filter((l) => l.text.startsWith('Oyelaran:')).map((l) => l.text);
 const sounds = (b: Bot, id: string) => b.events().filter((e) => e.name === 'audio:play' && (e.data as { id: string }).id === id);
 
-scenario("R34: with the four cabin items and a second pocket watch, a seat sells the Captain's Cabin for 350 and keeps one watch", async (t) => {
+scenario("R34: with the four cabin items and a second pocket watch, a seat sells the Captain's Cabin for 760 and keeps one watch", async (t) => {
   const world = await t.startGame(game, { seed: 2 });
   const inventory = world.server.modules.use('inventory');
   const players = await bots(world, 4);
@@ -29,11 +29,11 @@ scenario("R34: with the four cabin items and a second pocket watch, a seat sells
   expect(open.open).toBe(true);
   expect(open.sets.map((s) => s.id)).toEqual(expect.arrayContaining(['crate-night:set_cabin', 'crate-night:set_dinner', 'crate-night:set_spice', 'crate-night:set_curios']));
   const cabin = open.sets.find((s) => s.id === 'crate-night:set_cabin')!;
-  expect(cabin.pays).toBe(350);
+  expect(cabin.pays).toBe(760);
   expect(cabin.items.every((i) => i.held)).toBe(true);
   expect(oyelaran(ann).at(-1)).toMatch(/Captain's Cabin/);
   expect(await ann.intent('auction:sell_set', { set: 'crate-night:set_cabin' })).toEqual({ ok: true });
-  expect(inventory.currency(id)).toBe(coin + 350);
+  expect(inventory.currency(id)).toBe(coin + 760);
   // One of each item went, and nothing else: one watch stays.
   for (const item of CABIN) expect(inventory.count(id, item), item).toBe(item.endsWith('pocket_watch') ? 1 : 0);
   await world.advance({ ticks: 2 });
