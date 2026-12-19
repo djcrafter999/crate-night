@@ -347,6 +347,36 @@ export const auction = defineServer(auctionModule, (ctx): AuctionApi => {
     },
   });
 
+  // Operations (docs/operations.md): the running matches, and ending a stuck one.
+  ctx.command({
+    name: 'auction-matches',
+    role: 'moderator',
+    usage: '',
+    description: 'List the running matches: key, table, phase, round and lot, seats and coin.',
+    run: () => {
+      if (running.size === 0) return { ok: true, output: 'No matches running.' };
+      const lines = [...running.values()].map(({ match: m }) => {
+        const seats = m.seats.map((s) => `${s.name} ${m.coin(s)}`).join(', ');
+        return `${m.key} (table ${m.table}): ${m.phase}, round ${m.round} lot ${m.lot}, since tick ${m.startedAt}; ${seats}`;
+      });
+      return { ok: true, output: [`${running.size} of ${config.maxHalls} hall copies in use.`, ...lines].join('\n') };
+    },
+  });
+  ctx.command({
+    name: 'auction-end',
+    role: 'moderator',
+    usage: '<match key>',
+    description: 'End a stuck match at once, without Closing or records; its seats go back to the quay (as R30 does).',
+    run: (args, actor) => {
+      const r = running.get(args[0] ?? '');
+      if (r === undefined) return { ok: false, output: `No running match ${args[0] ?? ''}. /auction-matches lists them.` };
+      chat.system('The house has closed this hall for the night. Back to the quay, everyone.', r.match.present());
+      ctx.log(`${r.match.key}: ended by ${actor.name}; no records.`);
+      r.match.abort();
+      return { ok: true, output: `${args[0]} ended; its seats are going back to the quay.` };
+    },
+  });
+
   // R30: a seat whose player leaves the world keeps its coin in the standings until they are back.
   ctx.onPlayerLeave((instance, entity) => {
     const r = runningIn(instance);
