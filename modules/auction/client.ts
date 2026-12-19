@@ -30,6 +30,8 @@ const QUAY = 'crate-night:quay';
 const HALL = 'crate-night:hall';
 /** The rules card's five lines (content/lines/lines_rules_card.json). */
 const RULES_CARD = 'crate-night:lines_rules_card';
+/** The credits: one line per CREDITS.md row (content/lines/lines_credits.json, #65). */
+const CREDITS = 'crate-night:lines_credits';
 const BOX = CARD;
 
 type Line = string | { text: string; css?: string };
@@ -577,10 +579,46 @@ export const auction = defineClient(auctionModule, (ctx) => {
         row.append(b, rest.join(': '));
         el.append(row);
       }
+      // #65: the art, sound and music sources and their licenses.
+      const credits = document.createElement('button');
+      credits.textContent = 'Credits (H)';
+      credits.addEventListener('click', () => {
+        rulesCard.close();
+        creditsPanel.open();
+      });
+      el.append(credits);
       return undefined;
     },
   });
   ctx.bind('KeyR', 'The rules card', () => rulesCard.toggle());
+
+  // #65: the credits, from the Credits button on the rules card: every source in CREDITS.md with its license.
+  const creditsPanel = ctx.panel({
+    id: 'auction:credits',
+    title: 'Credits',
+    position: 'center',
+    mount(el) {
+      el.style.cssText = 'max-width:520px;line-height:1.4;font-size:13px';
+      const intro = document.createElement('p');
+      intro.style.cssText = `margin:0 0 8px;color:${MUTED}`;
+      intro.textContent = 'Crate Night runs on the Flagstone engine. Its art, sounds and music:';
+      el.append(intro);
+      for (const l of ctx.content('lines').get(CREDITS)?.lines ?? []) {
+        const row = document.createElement('p');
+        row.style.cssText = 'margin:0 0 6px';
+        const b = document.createElement('b');
+        b.style.color = GOLD;
+        b.textContent = `${l.cue ?? ''}: `;
+        row.append(b, l.text.slice((l.cue ?? '').length + 2));
+        el.append(row);
+      }
+      return undefined;
+    },
+  });
+  ctx.bind('KeyH', 'The credits', () => {
+    rulesCard.close();
+    creditsPanel.toggle();
+  });
 
   // The quay's signing tables (R1, R2, R4): who is signed at each and the countdown. Shown on the quay only.
   ctx.panel({

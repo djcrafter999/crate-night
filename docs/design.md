@@ -100,6 +100,11 @@ beside it says the same rules as five tips, in order. The card's lines
 >
 > Win: the Quiet Crate goes for one sealed bid each (B to bid). Most coin at closing time wins the night. R shows these rules, L your logbook.
 
+Under the lines, a Credits button (or the H key) opens the credits
+panel: every art, sound and music source in `CREDITS.md` with its
+license (`content/lines/lines_credits.json`, one line per row; a test
+keeps them equal), as CC-BY licenses would require.
+
 ### Seating and matches
 
 - **R1. Signing.** A player signs for the next match by standing on a
