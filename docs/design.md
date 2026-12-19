@@ -422,6 +422,10 @@ and the notice board on the quay open the Logbook panel.
 
 - **Matches:** 4 to 8 seats, each in its own hall copy (R4). The quay
   is the one shared place where all players meet, chat and sign up.
+- **Operations:** moderators list the running matches with
+  `/auction-matches` and end a stuck one with `/auction-end <key>` (no
+  Closing, no records, seats back to the quay); deploy, backups and
+  restore are in docs/operations.md.
 - **Capacity:** one server on two cores runs the twelve hall copies R4
   allows with 96 players, at a tick p99 of about 14 ms and under 260 MB
   (`node tools/load.ts`, docs/balance.md, Load).

@@ -1,0 +1,105 @@
+# Operations
+
+How Crate Night runs in production, how it is backed up, and the commands
+moderators use. The deploy files are in `deploy/`; the engine's
+`docs/deploy.md` (in the Flagstone repository) explains each part.
+
+## Running it
+
+The server needs a Linux host with 2 cores and 1 GB of memory: the load
+test ran 12 matches with 96 players on 2 cores at under 260 MB
+(`docs/balance.md`, Load). Point a domain's A record at the host first, so
+Caddy can get a certificate.
+
+With Docker (the default):
+
+```sh
+git clone https://github.com/djcrafter999/crate-night.git /srv/crate-night
+cd /srv/crate-night
+echo "DOMAIN=play.example.com" > deploy/.env
+docker compose -f deploy/compose.yaml up -d --build
+curl https://play.example.com/health
+```
+
+Caddy serves HTTPS and passes WebSockets through; the game listens on
+127.0.0.1:3000 only and runs with `--trust-proxy`, so bans and login
+limits see the players' own addresses. The database is in the
+`game_data` volume (`/game/data/crate-night.db` in the container).
+
+Without Docker, install Node 24.11 or newer, run `npm ci && npx
+flagstone build`, and use `deploy/crate-night.service` (systemd) with the
+Caddyfile.
+
+To update: `git pull`, then the same `docker compose ... up -d --build`.
+The server saves and stops cleanly on SIGTERM (30 s grace).
+
+### The first moderator
+
+Accounts are made in the game. Make yours an admin from the host:
+
+```sh
+docker compose -f deploy/compose.yaml exec game node node_modules/@flagstone-engine/cli/dist/bin.js admin setrole <account> admin
+```
+
+An admin can then give others the moderator role in game with
+`/setrole <account> moderator`.
+
+## Backups
+
+`flagstone db backup` copies the database while the server runs. Run it
+daily and keep 14 days:
+
+- **Docker:** a cron line on the host, as root:
+
+  ```
+  17 4 * * * cd /srv/crate-night && docker compose -f deploy/compose.yaml exec -T game node node_modules/@flagstone-engine/cli/dist/bin.js db backup --json && docker compose -f deploy/compose.yaml exec -T game find data/backups -name '*.db' -mtime +14 -delete
+  ```
+
+  Backups land in the volume, in `data/backups/`. Copy them off the host
+  too (`docker compose cp game:/game/data/backups ./backups`).
+- **systemd:** `deploy/crate-night-backup.service` and `.timer` do the
+  same; enable the timer with `systemctl enable --now
+  crate-night-backup.timer`.
+
+### Restoring
+
+1. Stop the game: `docker compose -f deploy/compose.yaml stop game`.
+2. Copy the backup over the database:
+   `docker compose -f deploy/compose.yaml cp backups/crate-night-<time>.db game:/game/data/crate-night.db`
+   (and remove any `crate-night.db-wal` and `-shm` files beside it).
+3. Start it: `docker compose -f deploy/compose.yaml start game`.
+
+What a backup holds: accounts and characters, each character's logbook
+record (matches, wins, best night, notes, sets, title) and the
+best-nights board. Matches in progress are not saved: a restart ends
+them (R30). `tests/backup.test.ts` checks that a server started on a
+backup has a logbook record and the board.
+
+## Moderation
+
+Run commands in game with a `/` in the chat box, or from the host with
+`... bin.js admin <command>` (as the admin "cli"). `/help` lists what a
+role may run.
+
+| Command | Role | Does |
+|---|---|---|
+| `/chat:mute <name> <minutes>` | moderator | Mutes a player in every channel. `/chat:unmute <name>` lifts it. |
+| `/kick <name> [reason]` | moderator | Disconnects a player. Their seat stays (R30). |
+| `/ban <account> [30m\|12h\|7d\|perm] [reason]` | moderator | Bans an account; `/unban <account>`. |
+| `/auction-matches` | moderator | Lists the running matches: key, table, phase, round and lot, each seat's coin, and how many of the 12 hall copies are in use. |
+| `/auction-end <match key>` | moderator | Ends a stuck match at once, without Closing or records; its seats go back to the quay. |
+| `/logbook-set <player> <json>` | admin | Corrects fields of a player's logbook record, e.g. `{"wins":3}`. |
+| `/teleport <name> <x> <y>` | moderator | Moves a player on their map. |
+| `/save` | admin | Saves every character now. |
+| `/shutdown` | admin | Saves and stops the server (Docker restarts it). |
+
+The hall copies are the auction module's (R4), not the engine's
+`instances` module, so `/auction-matches` and `/auction-end` are the
+commands for them.
+
+## Watching it
+
+- `GET /health` answers `{"ok":true,"players":...,"connections":...}`.
+- `docker compose -f deploy/compose.yaml logs -f game` shows the JSON log;
+  the server logs "slow ticks" when a tick's p95 passes half the 50 ms
+  budget, and each match that ends early.
