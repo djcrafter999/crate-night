@@ -417,6 +417,9 @@ and the notice board on the quay open the Logbook panel.
 
 - **Matches:** 4 to 8 seats, each in its own hall copy (R4). The quay
   is the one shared place where all players meet, chat and sign up.
+- **Capacity:** one server on two cores runs the twelve hall copies R4
+  allows with 96 players, at a tick p99 of about 14 ms and under 260 MB
+  (`node tools/load.ts`, docs/balance.md, Load).
 - **No parties, guilds, trade or PvP.** The modules are off. Friends
   sign at the same table to play together.
 - **Information:** standings (R24), pads and drop-outs are public; an

@@ -1,4 +1,4 @@
-# Balance report (M6, #60)
+# Balance and load report (M6, #60, #61)
 
 The economy was tuned with the balance runner (`node tools/balance.ts`,
 #59): bot matches on simulated time, with the shipped match timings,
@@ -107,3 +107,45 @@ in four each, like the bots.
   their winners finish lower (559) but still in the target range.
 - Reproduce any table: `node tools/balance.ts --matches 200 --mix
   never,inspect,sets,ev` (add `--seed 201` for the second 200).
+
+## Load (#61)
+
+`node tools/load.ts --bots 96 --minutes 20` starts the dev server
+(in-memory database, no file watching) pinned to two CPU cores with
+`taskset`, connects 96 bots over real WebSockets, and samples the
+server's tick times (`flagstone inspect ticks`), its resident memory
+and the hall copies every 30 seconds. Each bot signs at a quay table,
+steps onto its pad for every lot and off once the price passes a
+ceiling it picked, places some sealed bids, chats now and then, and
+signs again after Closing. The bots ran in a separate process on the
+other two cores of a 4-core container.
+
+**Result:** tick p99 stayed at or under 14.333 ms (the budget is
+50 ms at 20 ticks a second; the slowest single tick was
+30.809 ms, while the 96 bots logged in) and memory stayed at or
+under 258 MB (target 400). Twelve matches ran at once from
+minute 11 to the end, the most R4 allows (twice 11, between one match's
+Closing and the next one's start); the other bots waited on the quay. 96 bots took 124 seats in the 20 minutes, with no errors.
+
+| Minute | Matches | Players | Tick p50 ms | p95 | p99 | Max | Memory MB |
+|---:|---:|---:|---:|---:|---:|---:|---:|
+| 1 | 2 | 96 | 2.634 | 6.245 | 8.383 | 18.111 | 246 |
+| 2 | 2 | 96 | 2.68 | 4.219 | 5.797 | 7.398 | 247 |
+| 3.1 | 4 | 96 | 3.292 | 6.485 | 8.792 | 20.798 | 252 |
+| 4.1 | 4 | 96 | 3.48 | 5.176 | 6.857 | 11.747 | 252 |
+| 5.1 | 6 | 96 | 4.512 | 7.406 | 9.136 | 16.089 | 254 |
+| 6.1 | 7 | 96 | 4.522 | 6.451 | 7.965 | 13.231 | 255 |
+| 7.1 | 9 | 96 | 5.984 | 9.129 | 11.169 | 18.136 | 256 |
+| 8.2 | 9 | 96 | 5.788 | 7.845 | 9.043 | 12.149 | 256 |
+| 9.2 | 11 | 96 | 6.529 | 9.587 | 12.143 | 19.295 | 257 |
+| 10.2 | 11 | 96 | 7.52 | 11.071 | 13.142 | 15.901 | 257 |
+| 11.2 | 12 | 96 | 7.33 | 9.748 | 12.435 | 21.694 | 257 |
+| 12.3 | 12 | 96 | 7.739 | 10.446 | 12.224 | 17.487 | 257 |
+| 13.3 | 12 | 96 | 8.339 | 11.421 | 13.604 | 20.519 | 257 |
+| 14.3 | 12 | 96 | 8.203 | 11.552 | 14.146 | 22.882 | 258 |
+| 15.3 | 12 | 96 | 7.559 | 10.641 | 12.452 | 16.963 | 258 |
+| 16.3 | 12 | 96 | 8.006 | 11.062 | 12.877 | 16.784 | 258 |
+| 17.4 | 12 | 96 | 7.671 | 10.937 | 13.666 | 20.745 | 258 |
+| 18.4 | 12 | 96 | 7.695 | 10.677 | 12.664 | 27.814 | 258 |
+| 19.4 | 12 | 96 | 7.751 | 10.815 | 13.506 | 16.923 | 258 |
+| 20.4 | 12 | 96 | 7.117 | 9.56 | 10.992 | 15.842 | 258 |
