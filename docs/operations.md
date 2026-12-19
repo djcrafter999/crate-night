@@ -108,6 +108,25 @@ The hall copies are the auction module's (R4), not the engine's
 `instances` module, so `/auction-matches` and `/auction-end` are the
 commands for them.
 
+## Soak test
+
+Before announcing, keep bots playing on the live server for a day
+(#64):
+
+```sh
+SOAK_MINUTES=1440 docker compose -f deploy/compose.yaml --profile soak run --rm soak
+```
+
+The `soak` service runs `tools/soak.ts` beside the game: 38 bots sign
+at both tables and 2 more always sign as a pair at table B, so the
+regulars fill that table. Every minute it reads `/auction-matches` and
+the server's memory. It fails if a match stays in one phase for 10
+minutes, more than 12 hall copies run, memory grows over 20% from
+minute 30 to the end, or a match is left over once the bots stop. The
+summary is in the game's data volume, `data/soak/soak.md`. Locally, the
+same tool runs against a dev server: `node tools/soak.ts --url
+http://127.0.0.1:3000 --minutes 60`.
+
 ## Watching it
 
 - `GET /health` answers `{"ok":true,"players":...,"connections":...}`.

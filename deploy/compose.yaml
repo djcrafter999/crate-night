@@ -37,6 +37,26 @@ services:
       - game_data:/game/data
     stop_grace_period: 30s
 
+  # The soak test (#64, docs/operations.md), only with --profile soak: bots on
+  # the server's own loopback (no per-address limits), in the game's process
+  # namespace so tools/soak.ts can read its memory, and with the game's data
+  # folder so `flagstone admin` reaches it.
+  soak:
+    profiles: [soak]
+    image: node:26-slim
+    network_mode: service:caddy
+    pid: service:game
+    working_dir: /soak
+    volumes:
+      - ..:/src:ro
+      - game_data:/soak/data
+    environment:
+      SOAK_MINUTES: ${SOAK_MINUTES:-1440}
+    command:
+      - sh
+      - -c
+      - cd /src && tar --exclude=./node_modules --exclude=./data -cf - . | tar -C /soak -xf - && cd /soak && npm ci --no-audit --no-fund && node tools/soak.ts --url http://127.0.0.1:3000 --minutes "$$SOAK_MINUTES"
+
 volumes:
   caddy_data:
   caddy_config:
