@@ -1,0 +1,25 @@
+{
+  "inOrder": true,
+  "lines": [
+    {
+      "cue": "Item icons (42, the coin and a bundle)",
+      "text": "Item icons (42, the coin and a bundle): Original, drawn by art-scripts/items.mjs in this repository. License: MIT."
+    },
+    {
+      "cue": "Figures, player character and crates",
+      "text": "Figures, player character and crates: Original, drawn by art-scripts/figures.mjs in this repository. License: MIT."
+    },
+    {
+      "cue": "Sounds, music and ambience",
+      "text": "Sounds, music and ambience: Original, synthesised by tools/make-audio.py in this repository (sine partials, filtered noise and envelopes, fixed seeds; the loops encoded with ffmpeg's libvorbis). License: MIT."
+    },
+    {
+      "cue": "Hall tiles",
+      "text": "Hall tiles: Original, drawn by art-scripts/hall.mjs in this repository (pixelkit, from the flagstone-studio pixel-art skill). License: MIT."
+    },
+    {
+      "cue": "Quay tiles",
+      "text": "Quay tiles: Original, drawn by art-scripts/quay.mjs in this repository. License: MIT."
+    }
+  ]
+}
