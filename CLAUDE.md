@@ -39,14 +39,22 @@ The marketplace repository is private: you need GitHub access to it.
 - Commits are small, one change each, with an imperative subject
   (`maps: add the mill`). Work on a branch and open a pull request;
   CI (`.github/workflows/ci.yml`) runs validate, test and build.
-- Every pull request that changes what players see or hear shows it:
-  screenshots (`npx flagstone screenshot`) or a capture
-  (`npx flagstone capture`, PNG stills and GIFs) in the PR description.
-- At the end of each milestone, publish a visual HTML report of it
-  (what was built, screenshots and captures, test results, what is
-  next) and link it in the milestone's last PR. Do not wait for it to
-  be viewed before starting the next milestone.
 - Commit `package-lock.json`: CI installs from it with `npm ci`.
+
+## Team rules
+
+- Merging and approvals follow the project instructions.
+- Every pull request that changes what players see or hear shows it in
+  the description: screenshots taken after the work is done, or a
+  capture where motion matters.
+- End each milestone with a visual HTML report: what was built,
+  screenshots and captures, test results, and what is next. Don't wait
+  for it to be viewed.
+- Keep every @flagstone-engine package at the same exact version, with
+  no ^ range.
+- Write each known engine problem and any stand-in for it in
+  docs/engine-notes.md, and open an issue here labelled "engine" to
+  remove the stand-in later.
 
 ## Rules
 
