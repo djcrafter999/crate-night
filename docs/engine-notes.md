@@ -3,9 +3,7 @@
 - **Targets:** Flagstone v1.2.2 (the packet was written for v1.1.1;
   see "Changes since v1.1.1" below)
 - **Packet made:** 2026-12-16, Game Studio round 2026-12-v1.1.1-r6
-- **Engine versions are pinned exactly** in `package.json`. The engine
-  is updated often: at the start of each milestone, read the CHANGELOG
-  since the pinned version and upgrade in its own pull request.
+- **Engine versions are pinned exactly** in `package.json`.
 
 ## Changes since v1.1.1
 
