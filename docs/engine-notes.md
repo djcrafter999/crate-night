@@ -1,14 +1,14 @@
 # Crate Night: engine notes
 
-- **Targets:** Flagstone v1.2.2 (the packet was written for v1.1.1;
+- **Targets:** Flagstone v1.3.0 (the packet was written for v1.1.1;
   see "Changes since v1.1.1" below)
 - **Packet made:** 2026-12-16, Game Studio round 2026-12-v1.1.1-r6
 - **Engine versions are pinned exactly** in `package.json`.
 
 ## Changes since v1.1.1
 
-Checked against the engine CHANGELOG for 1.1.2 to 1.2.2 and the
-v1.2.2 server API (`ServerContext` in `@flagstone-engine/server`).
+Checked against the engine CHANGELOG for 1.1.2 to 1.3.0 and the
+v1.3.0 server API (`ServerContext` in `@flagstone-engine/server`).
 
 - **1.2.0 `flagstone capture`** drives one player in the real browser
   client with bots as the others and saves PNG stills and GIFs; a failed
@@ -38,8 +38,13 @@ v1.2.2 server API (`ServerContext` in `@flagstone-engine/server`).
   trade requests, private resources): the game has no workaround for any
   of them. Sounds are still sent to named players on purpose, so that
   only a match's own seats hear them.
+- **1.3.0 walking fixes:** a long walk goes around an entity standing in
+  its way instead of stopping, and a bot's `moveTo` waits for a slower
+  walker in front of it. The game needed no change.
+- **1.3.0 saves** write only what changed on a map. The saved format is
+  the same, so existing worlds load as before.
 - **Still open:** moving a spawned entity from server code (no API in
-  1.2.2; keep the despawn and respawn workaround) and per-copy item
+  1.3.0; keep the despawn and respawn workaround) and per-copy item
   data (the logbook workaround stands).
 
 ## Modules
@@ -167,7 +172,7 @@ approach fails a test._
 
 - **Needed for:** R33, M2 ("make the hall channel the default tab in
   the hall").
-- **In v1.2.2:** the chat client's `channel({ channel, label, slash,
+- **In v1.3.0:** the chat client's `channel({ channel, label, slash,
   color })` adds a tab, but the window always opens on All, and plain
   lines typed under All go to `local`. Nothing lets a module pick the
   open tab or where All's lines go.
@@ -192,7 +197,7 @@ approach fails a test._
 
 - **Needed for:** `/rules` (M3), `/leave` (R31, M3), `/logbook` and
   `/title` (M4, M5).
-- **In v1.2.2:** `ctx.command` names must start with `<module>:` or
+- **In v1.3.0:** `ctx.command` names must start with `<module>:` or
   `<module>-`; the chat window runs any other `/word` as a command line,
   and the client has no slash hook but `chat.channel({ slash })`, which
   adds a tab.

@@ -486,7 +486,7 @@ nights). Settings are in `docs/engine-notes.md`.
 - **Engine panels:** the bag (I) for checking cargo; the shop window
   for the pawnbroker; chat, with the Hall tab (`/h`); the Sound window (O).
 - **Commands:** `/leave`, `/logbook`, `/title <name>`, `/rules`. Engine
-  1.2.2 only lets a module add commands with its prefix, so until #98 is
+  1.3.0 only lets a module add commands with its prefix, so until #98 is
   fixed they are `/auction-leave`, `/logbook-open` and so on, and each
   has a button or key as well: L for the Logbook, R for the rules card.
 
