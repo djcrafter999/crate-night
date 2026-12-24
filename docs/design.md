@@ -474,8 +474,8 @@ nights). Settings are in `docs/engine-notes.md`.
   dark serif headings (`modules/auction/theme.ts`); the clock board is a
   brass frame with lamp-lit numerals; profit is green, loss red, a lot
   of +100 or more gold. Checked at 1280 x 720 (`captures/theme.ts`): the
-  game's panels do not overlap (the engine's chat can draw over a center
-  window: #121).
+  game's panels do not overlap, and a center window draws above the chat
+  and the HUD (`captures/windows.ts`).
 - **Note reader** (popup when a note is found) and the **Logbook**
   panel (`/logbook-open`, the L key, or the notice board): matches,
   wins, best night, best single lot, sets sold by name, the chosen
@@ -486,7 +486,7 @@ nights). Settings are in `docs/engine-notes.md`.
 - **Engine panels:** the bag (I) for checking cargo; the shop window
   for the pawnbroker; chat, with the Hall tab (`/h`); the Sound window (O).
 - **Commands:** `/leave`, `/logbook`, `/title <name>`, `/rules`. Engine
-  1.2.0 only lets a module add commands with its prefix, so until #98 is
+  1.3.0 only lets a module add commands with its prefix, so until #98 is
   fixed they are `/auction-leave`, `/logbook-open` and so on, and each
   has a button or key as well: L for the Logbook, R for the rules card.
 
