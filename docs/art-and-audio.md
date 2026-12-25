@@ -20,8 +20,8 @@ final swap is M5.
 - **Character style:** chunky top-down pixel figures with big heads and
   readable silhouettes (Vole's top hat, Penhallow's apron and loupe,
   Harrow's long coat and tricorn, Oyelaran's shawl and lorgnette,
-  Minnow's oversized cap). Player characters use the scaffold's
-  character base with recolours.
+  Minnow's oversized cap). Player characters share one base, recoloured
+  by booth during a match.
 - **UI feel:** auction-house paper: cream cards with black serif
   headings and stamped-ink numbers for prices; the clock board is a
   brass frame with a large numeral display; profit in green, loss in
@@ -60,7 +60,8 @@ final swap is M5.
 | `crate-night:spr_crate_small` | sprite | idle 1, crack 4 | Plinths, lot stand | M1 | M5 |
 | `crate-night:spr_crate_large` | sprite | idle 1, crack 4 | Plinths, lot stand | M1 | M5 |
 | `crate-night:spr_figures` | sprite sheet | 9 figures x idle 2 frames | Figures and regulars | M1 | M5 |
-| Player characters | sprite | the scaffold's walking base, 8 recolours (one per booth colour) | Players | M1 | M5 |
+| `crate-night:character` | sprite | walking base, 4 directions x 3 frames, blue jacket | Players on the quay | M1 | M5 |
+| `crate-night:character_booth_1` to `_8` | sprite | the same base with the jacket and cap recoloured: 1 red, 2 orange, 3 yellow, 4 green, 5 teal, 6 blue, 7 violet, 8 pink | Seated players, by booth | M5 | #125 |
 | `crate-night:spr_items` | icons | 42 icons, 32 x 32 | Bag, lot board, hint card (Open Lid), collector's panel | M1 | M5 |
 | Booth colour markers | effect (UI) | 8 colours | Pads, standings | M1 | never needs art |
 | Clock board, lot board, standings, hint card, bid panel, collector's panel, note reader, Logbook | UI (CSS) | n/a | Client panels | M1-M5 | M5 |

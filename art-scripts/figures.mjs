@@ -7,6 +7,8 @@
  *   pell, rook, sal, tobias.
  * - data/art-out/character.png: the player character (crate-night:character),
  *   4 rows (south, west, east, north) of 3 frames (stand, step, step).
+ * - data/art-out/character_booth_1.png to character_booth_8.png: the same
+ *   character in its booth's colour (crate-night:character_booth_<n>).
  * - data/art-out/crate_small.png and crate_large.png: idle, then four crack
  *   frames (R22: the crate opens at the Reveal).
  *
@@ -136,7 +138,21 @@ const legs = [
 ];
 const walk = (rows) => legs.map((l) => check('character', withRows(rows, l)));
 const character = [walk(south), walk(west), walk(west).map(mirror), walk(north)];
-frameSheet(character, { ...base, T: '#2a3a5a', H: '#5a3a28', S: SKIN_DARK, c: '#3a5a8a', w: '#d8d0c0', p: '#3a3440', b: '#2a1c14' }, { size: GRID }).save(`${OUT}/character.png`, SCALE);
+const PLAYER = { ...base, T: '#2a3a5a', H: '#5a3a28', S: SKIN_DARK, c: '#3a5a8a', w: '#d8d0c0', p: '#3a3440', b: '#2a1c14' };
+frameSheet(character, PLAYER, { size: GRID }).save(`${OUT}/character.png`, SCALE);
+
+// The same character for each booth, west to east: only the jacket (c) and the cap (T, a darker shade) change.
+const BOOTH_COLOURS = [
+  { c: '#c23a34', T: '#7e2224' }, // 1 red
+  { c: '#e07c28', T: '#96481a' }, // 2 orange
+  { c: '#e6c83c', T: '#94781e' }, // 3 yellow
+  { c: '#4a9a40', T: '#285c2a' }, // 4 green
+  { c: '#3cb4b4', T: '#1e6a72' }, // 5 teal
+  { c: '#3a62c8', T: '#223a80' }, // 6 blue
+  { c: '#8a4cb8', T: '#522a74' }, // 7 violet
+  { c: '#e88ab0', T: '#9c4a70' }, // 8 pink
+];
+for (const [i, colours] of BOOTH_COLOURS.entries()) frameSheet(character, { ...PLAYER, ...colours }, { size: GRID }).save(`${OUT}/character_booth_${i + 1}.png`, SCALE);
 
 // Crates: pale pine with dark ends; a stencil bar in the middle is left blank (the port is shown as a label).
 const PINE = { k: '#3a2614', p: '#c8a46c', l: '#e0c08a', d: '#9a7848', n: '#6a4a2a', y: '#e8d080', x: '#7a5a34' };
