@@ -307,4 +307,6 @@ approach fails a test._
   the standings, and at 640 x 480 part of the bag.
 - **What the game does:** it moves only its own boards
   (`modules/auction/layout.ts`).
-- **Status:** found on 2026-12-25, not yet answered by the engine project.
+- **Status:** accepted into the engine's backlog on 2026-12-25 as low
+  priority, no release set. The overlap at phone size is looked at together
+  with the phone page size (#169).
