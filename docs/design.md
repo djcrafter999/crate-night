@@ -85,12 +85,12 @@ anything else.
 ### Rules card
 
 The R key opens the rules card; on the quay, a character with no matches
-sees "New here? Press R for the rules." on the signing tables' board (the
+sees "New here? Press R for the rules, or click Minnow." on the signing tables' board (the
 notice board opens the Logbook panel, which names the key too); Minnow
 beside it says the same rules as five tips, in order. The card's lines
 (`content/lines/lines_rules_card.json`; a test keeps them equal):
 
-> Sign: walk onto a blue or orange signing pad by the tables. Four to eight players start a night, and every seat gets 300 coin.
+> Sign: walk onto a blue or orange signing pad by the tables. Four to eight seats make a night; with two or three players the house fills the rest. Every seat gets 300 coin.
 >
 > Read: click a crate for its card: exact weight, strongest smell, port. In the Preview, stand beside it and press E to count what is inside, once a round.
 >

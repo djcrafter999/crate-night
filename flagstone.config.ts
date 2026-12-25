@@ -17,7 +17,7 @@ export default defineGame({
   viewRadius: 44,
   // Players arrive on Gullet Quay and sign there; each match plays in its own hall copy (R1, R4).
   startMap: 'crate-night:quay',
-  startPosition: { x: 20, y: 12 },
+  startPosition: { x: 20, y: 9 },
   player: { sprite: 'crate-night:character', speedMs: 200 },
   // Listed one by one (docs/engine-notes.md, Modules): no kit-rpg preset.
   modules: [

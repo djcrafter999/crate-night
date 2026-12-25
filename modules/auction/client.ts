@@ -4,6 +4,7 @@ import type {} from '@flagstone-engine/chat/client';
 import { Name } from '@flagstone-engine/sim';
 import { Record as LogbookRecord } from '../logbook/shared.ts';
 import { confirmButton } from './confirm.ts';
+import { tableLines } from './guide.ts';
 import { BRASS, BRASS_LIGHT, BRASS_NUMERAL, CARD, GOLD, INK, installTheme, LOSS, MUTED, MUTED_SMALL, PROFIT, TWIST } from './theme.ts';
 import {
   auctionModule,
@@ -99,7 +100,7 @@ export const auction = defineClient(auctionModule, (ctx) => {
   }, 5);
 
   // State from the server's events.
-  const tables = new Map<string, { table: string; signed: string[]; pads: number; startsAt: number | null; full: boolean; regulars: string[] }>();
+  const tables = new Map<string, { table: string; signed: string[]; pads: number; startsAt: number | null; fillsAt: number | null; full: boolean; regulars: string[] }>();
   const inHall = () => ctx.map()?.id === HALL;
   let phase: { phase: Phase; round: number; lot: number; endsAt: number | null; twist: string | null } | null = null;
   let clock: { round: number; lot: number; price: number; in: string[]; out: string[]; result: string | null; winner: string | null } | null = null;
@@ -164,7 +165,7 @@ export const auction = defineClient(auctionModule, (ctx) => {
     hud: true,
     position: 'top-left',
     mount(el) {
-      el.style.cssText = `${BRASS};position:fixed;top:8px;left:50%;transform:translateX(-50%);min-width:260px;max-width:330px;display:flex;gap:10px;align-items:center;padding:4px 10px;font-size:12px`;
+      el.style.cssText = `${BRASS};position:fixed;top:8px;left:50%;transform:translateX(-50%);min-width:260px;max-width:330px;display:none;gap:10px;align-items:center;padding:4px 10px;font-size:12px`;
       const text = document.createElement('div');
       text.style.cssText = 'text-align:left;line-height:1.25';
       const big = document.createElement('div');
@@ -223,6 +224,7 @@ export const auction = defineClient(auctionModule, (ctx) => {
     position: 'top-left',
     mount(el) {
       el.style.cssText = `${BOX};min-width:170px`;
+      el.hidden = true;
       const text = document.createElement('div');
       // R31: leaving the match, in two clicks with a pause between them (no browser dialog): the seat stays in the standings.
       const leave = document.createElement('button');
@@ -256,6 +258,7 @@ export const auction = defineClient(auctionModule, (ctx) => {
     position: 'top-right',
     mount(el) {
       el.style.cssText = `${BOX};min-width:220px;max-width:270px;font-size:12px`;
+      el.hidden = true;
       keepClear(el);
       const last = { key: '' };
       ctx.onFrame(() => {
@@ -637,7 +640,8 @@ export const auction = defineClient(auctionModule, (ctx) => {
     hud: true,
     position: 'top-right',
     mount(el) {
-      el.style.cssText = `${BOX};min-width:200px`;
+      el.style.cssText = `${BOX};min-width:200px;max-width:300px`;
+      el.hidden = true; // until the player is in the world: no empty card on the character screen
       const last = { key: '' };
       ctx.onFrame(() => {
         if (ctx.map()?.id !== QUAY) return lines(el, [], last);
@@ -645,14 +649,14 @@ export const auction = defineClient(auctionModule, (ctx) => {
         // First-time help (#58): a character with no matches is pointed to the rules card.
         const me = ctx.self();
         if (me !== null && (ctx.entity(me)?.get(LogbookRecord)?.matches ?? 0) === 0)
-          rows.push({ text: 'New here? Press R for the rules.', css: `color:${PROFIT};font-weight:bold;margin-bottom:4px` });
+          rows.push({ text: 'New here? Press R for the rules, or click Minnow.', css: `color:${PROFIT};font-weight:bold;margin-bottom:4px` });
         for (const t of [...tables.values()].sort((a, b) => a.table.localeCompare(b.table))) {
-          const left = secondsTo(t.startsAt);
+          const [who, when] = tableLines(t, { startsIn: secondsTo(t.startsAt), fillsIn: secondsTo(t.fillsAt), me: myName() });
           rows.push(
             { text: `Table ${t.table}: ${t.signed.length} / ${t.pads}`, css: `font-weight:bold;color:${GOLD}` },
-            t.signed.length === 0 ? `Stand on a ${t.table === 'A' ? 'blue' : 'orange'} pad to sign.` : t.signed.join(', '),
+            who,
             ...(t.regulars.length > 0 ? [{ text: `With the house: ${t.regulars.join(', ')}`, css: `color:${MUTED}` }] : []),
-            t.full ? 'The hall is full: next table in a moment.' : left === null ? 'Starts when 4 have signed.' : `Match starts in ${left} s`,
+            when,
           );
         }
         lines(el, rows, last);

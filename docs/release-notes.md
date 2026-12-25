@@ -19,7 +19,8 @@ Lucky Sal and Brother Tobias, fill the empty seats.
 ## How to play
 
 - **Sign:** walk onto a blue or orange pad by the tables on the quay.
-  Four to eight players start a night, and every seat gets 300 coin.
+  Four to eight seats make a night; with two or three players the house
+  fills the rest. Every seat gets 300 coin.
 - **Read:** click a crate for its card: exact weight, strongest smell,
   port. In the Preview, stand beside one and press E to count what is
   inside, once a round.
