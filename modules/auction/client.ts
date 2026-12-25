@@ -3,6 +3,7 @@ import type {} from '@flagstone-engine/audio/client';
 import type {} from '@flagstone-engine/chat/client';
 import { Name } from '@flagstone-engine/sim';
 import { Record as LogbookRecord } from '../logbook/shared.ts';
+import { confirmButton } from './confirm.ts';
 import { BRASS, BRASS_LIGHT, BRASS_NUMERAL, CARD, GOLD, INK, installTheme, LOSS, MUTED, MUTED_SMALL, PROFIT, TWIST } from './theme.ts';
 import {
   auctionModule,
@@ -223,27 +224,17 @@ export const auction = defineClient(auctionModule, (ctx) => {
     mount(el) {
       el.style.cssText = `${BOX};min-width:170px`;
       const text = document.createElement('div');
-      // R31: leaving the match, in two clicks (no browser dialog): the seat stays in the standings.
+      // R31: leaving the match, in two clicks with a pause between them (no browser dialog): the seat stays in the standings.
       const leave = document.createElement('button');
       leave.dataset.action = 'leave';
       leave.style.cssText = 'margin-top:6px;font-size:11px';
-      let armed = false;
-      leave.addEventListener('click', () => {
-        if (!armed) {
-          armed = true;
-          leave.textContent = 'Click again to leave';
-          return;
-        }
-        armed = false;
-        void ctx.command('/auction-leave');
-      });
+      confirmButton(leave, { label: 'Leave the match', again: 'Click again to leave', confirmed: () => void ctx.command('/auction-leave') });
       el.append(text, leave);
       const last = { key: '' };
       ctx.onFrame(() => {
         const shown = inMatch() || phase?.phase === 'closing';
         el.hidden = !shown;
         leave.hidden = !inMatch();
-        if (!armed) leave.textContent = 'Leave the match';
         if (!shown) return lines(text, [], last);
         const rows: Line[] = [{ text: 'Standings', css: `font-weight:bold;color:${GOLD}` }];
         for (const s of [...standings].sort((a, b) => b.coin - a.coin || b.lots - a.lots))
