@@ -33,6 +33,10 @@ import {
 } from './shared.ts';
 import { closable, closeNewest } from './windows.ts';
 
+// The browser tab and the login box's heading, which copies it. It runs when the page loads, before the login page is drawn.
+// ENGINE-GAP: https://github.com/djcrafter999/crate-night/issues/160. Remove when the engine uses the game's `name`.
+if (typeof document !== 'undefined') document.title = 'Crate Night';
+
 const TICK_MS = 50;
 const QUAY = 'crate-night:quay';
 const HALL = 'crate-night:hall';

@@ -208,6 +208,26 @@ approach fails a test._
 - **Engine issue draft:** "Let a module add player commands without its
   prefix" (text in #98).
 
+### The login page's title
+
+- **Needed for:** a newcomer's first screen (#160).
+- **In v1.3.0:** the page and the login heading say "Flagstone"; the
+  game's `name` is not used there.
+- **What the game does:** `modules/auction/client.ts` (`ENGINE-GAP`) sets
+  `document.title` when the page loads, and the login heading copies it.
+  The engine team suggested and tested this. Remove it when the engine
+  uses the game's `name`.
+- **Status:** accepted on 2026-12-25. Not built, and not in 1.4.0.
+
+### The shop window
+
+- **Needed for:** the pawn counter, which only buys (#161).
+- **In v1.3.0:** "For sale" is shown over an empty list, and each press
+  sells or buys one item, though the intents take a count.
+- **What the game does:** nothing.
+- **Status:** accepted on 2026-12-25, buying included. Not built, and not
+  in 1.4.0.
+
 ### Closing windows with Escape
 
 - **Needed for:** newcomers, who try Escape first (#162).
@@ -218,6 +238,19 @@ approach fails a test._
   closes the newest of the game's own windows, then the shop through its
   `shops:close` intent. Remove it when the engine does this for every
   window.
+- **Status:** accepted on 2026-12-25. Not built, and not in 1.4.0.
+
+### The least number of tiles in view
+
+- **Needed for:** seeing the whole rail from the outer booths in windows
+  768 to 900 px high (#163).
+- **In v1.3.0:** the zoom looks only at the window's shorter side, and a
+  game has no setting for the least number of tiles to show.
+- **What the game does:** nothing. The standings and the clock board name
+  who is still in.
+- **Status:** accepted on 2026-12-25. Not built, and not in 1.4.0. Zoom
+  cannot go below 1, so a small window may still show fewer tiles than a
+  game asks for.
 
 ### Name tags that run into each other
 
