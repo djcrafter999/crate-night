@@ -12,7 +12,7 @@ export const ending = capture(async (c) => {
   await c.wait(500);
   await c.player.press('KeyB');
   c.record({ fps: 4 });
-  await c.waitFor(async () => (await c.player.panel('logbook:note')) !== null, { timeoutMs: 60_000, message: 'the reveal' });
+  await c.waitFor(async () => (await c.player.panel('logbook:note-left')) !== null || (await c.player.panel('logbook:note-right')) !== null, { timeoutMs: 60_000, message: 'the reveal' });
   await c.wait(4000);
   await c.shot('ending');
   // The gallery, where Harrow stood.

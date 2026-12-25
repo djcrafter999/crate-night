@@ -10,7 +10,7 @@ export const note = capture(async (c) => {
   await c.waitFor(async () => (await board()).includes('Sealed bids') || (await board()).includes('sealed'), { timeoutMs: 120_000, message: 'the sealed bid' });
   await c.wait(500);
   await c.player.press('KeyB');
-  await c.waitFor(async () => (await c.player.panel('logbook:note')) !== null, { timeoutMs: 60_000, message: 'the note reader opens' });
+  await c.waitFor(async () => (await c.player.panel('logbook:note-left')) !== null || (await c.player.panel('logbook:note-right')) !== null, { timeoutMs: 60_000, message: 'the note reader opens' });
   await c.wait(1000);
   await c.shot('note-reader');
 });

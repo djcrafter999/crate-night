@@ -466,7 +466,7 @@ nights). Settings are in `docs/engine-notes.md`.
 - **Lot board** (panel, bottom right, clear of the stage): the round's 4 lots with hints, then
   each lot's result; the last 4 results stay visible, with the newest
   one's contents (all four's in the breaks and at Closing), and a lot you inspected
-  shows your count.
+  shows your count. While the Quiet Crate is opened it lists every sealed bid.
 - **Standings** (HUD, left): every seat's name, title, coin, lots won
   and booth, the player's own marked; out-of-lot seats greyed.
 - **Hint card** (popup on clicking a crate in Preview, closed when the booths open) with the Inspect (key E)
@@ -480,13 +480,17 @@ nights). Settings are in `docs/engine-notes.md`.
   of +100 or more gold. Checked at 1280 x 720 (`captures/theme.ts`): the
   game's panels do not overlap, and a center window draws above the chat
   and the HUD (`captures/windows.ts`).
-- **Note reader** (popup when a note is found) and the **Logbook**
+- **Note reader** (popup when a note is found, at the side of the window
+  away from the stage; in the middle when read from the Logbook) and the **Logbook**
   panel (`/logbook-open`, the L key, or the notice board): matches,
   wins, best night, best single lot, sets sold by name, the chosen
   title, and a button per note found that opens it again in the note
   reader.
 - **Collector's panel** (M4): the four sets, which items the player
   holds, and a Sell Set button.
+- **Escape** closes the newest open window: the rules card, credits, hint
+  card, Logbook, a note, then the shop. The bag and the Sound window close with
+  their x or key until the engine closes windows itself (#162).
 - **Engine panels:** the bag (I) for checking cargo; the shop window
   for the pawnbroker; chat, with the Hall tab (`/h`); the Sound window (O).
 - **Commands:** `/leave`, `/logbook`, `/title <name>`, `/rules`. Engine

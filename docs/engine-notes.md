@@ -208,6 +208,17 @@ approach fails a test._
 - **Engine issue draft:** "Let a module add player commands without its
   prefix" (text in #98).
 
+### Closing windows with Escape
+
+- **Needed for:** newcomers, who try Escape first (#162).
+- **In v1.3.0:** no window closes on Escape. A module can bind the key and
+  close its own windows; the bag and the Sound window have no browser API
+  to close them.
+- **What the game does:** `modules/auction/windows.ts` (`ENGINE-GAP`)
+  closes the newest of the game's own windows, then the shop through its
+  `shops:close` intent. Remove it when the engine does this for every
+  window.
+
 ### Name tags that run into each other
 
 - **Needed for:** reading every seat's name while all eight stand in
