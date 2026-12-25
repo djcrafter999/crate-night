@@ -373,8 +373,8 @@ phase (R26). From M4 the collector's table is the module's own panel
 Four house bidders with fixed strategies (R32). A regular's seat is a
 "purse" entity in the hall copy (a name, a bag and coin, no body) and
 its figure is drawn apart (no npc module): the module shows it "on the
-pad" or "stepped back" by spawning the figure on its booth's pad or
-back tile (the engine cannot move an entity; see engine-notes.md).
+pad" or "stepped back" by moving the figure between its booth's pad and
+back tile.
 Regulars never leave their booths and are left out of booth moves.
 
 ### Twists and strongbox (`auction`, M4)
@@ -504,7 +504,8 @@ nights). Settings are in `docs/engine-notes.md`.
 - Should a table be able to start with 2 humans and 2 regulars, or
   should regulars wait for 3 humans? Launch value: 2 (R3); revisit after
   the M6 playtests.
-- Is the 300-coin stake right for 8-seat tables, where crates are
-  contested harder? The M6 balance runs decide.
+- Settled: the 300-coin stake is right for 8-seat tables too. In the M6
+  balance runs the median winner there finished on 559 coin, inside the
+  500 to 800 target, and the stake stayed at 300 (`docs/balance.md`).
 - Private tables for friends (a code typed with `/table <code>`) are
   the most likely first post-launch feature.

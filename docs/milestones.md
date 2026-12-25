@@ -40,15 +40,15 @@ between rounds, and see a winner at closing time.
 
 **Done when.**
 
-- [ ] `npx flagstone validate` passes with the starter content gone.
-- [ ] Scenario tests cover R1, R2, R5 to R12, R14 to R27, with bot
+- [x] `npx flagstone validate` passes with the starter content gone.
+- [x] Scenario tests cover R1, R2, R5 to R12, R14 to R27, with bot
   players on simulated time.
-- [ ] A scenario test plays a full M1 match with 4 bots bidding by
+- [x] A scenario test plays a full M1 match with 4 bots bidding by
   simple strategies and checks the standings add up: final coin equals
   300 minus prices paid plus sales.
-- [ ] A test checks that no message sent to any client before a lot's
+- [x] A test checks that no message sent to any client before a lot's
   Reveal contains that lot's item ids (R9).
-- [ ] A headless screenshot shows the hall with four players in booths,
+- [x] A headless screenshot shows the hall with four players in booths,
   the clock board and the standings.
 
 **Playtest.** Open four tabs, sign all four on the pads, and play a
@@ -83,16 +83,16 @@ that burst and thud.
 
 **Done when.**
 
-- [ ] Scenario tests cover R6 (full order with timings), R13, R28,
+- [x] Scenario tests cover R6 (full order with timings), R13, R28,
   R29 and R33.
-- [ ] A test checks the browser never receives the `origin`,
+- [x] A test checks the browser never receives the `origin`,
   `quiet_crate` or `lot_draw` content (they are server-only).
-- [ ] A test rolls 2,000 lots per origin and size on a fixed seed and
+- [x] A test rolls 2,000 lots per origin and size on a fixed seed and
   checks the average value is within 10 percent of content.md's
   expected value.
-- [ ] A screenshot of a Reveal shows the lot board with contents,
+- [x] A screenshot of a Reveal shows the lot board with contents,
   value, price and profit, and the jackpot particles.
-- [ ] `npx flagstone validate` passes with every sound file present.
+- [x] `npx flagstone validate` passes with every sound file present.
 
 **Playtest.** Four tabs. Inspect a crate in one tab and check the
 others see only the ring of motes. Bid in the Last Lot with all four;
@@ -120,13 +120,13 @@ and a short table gets house regulars.
 
 **Done when.**
 
-- [ ] Scenario tests cover R1 to R4 on the quay, R30, R31 and R32.
-- [ ] A scenario test runs 3 matches at once with 4 bots each and
+- [x] Scenario tests cover R1 to R4 on the quay, R30, R31 and R32.
+- [x] A scenario test runs 3 matches at once with 4 bots each and
   checks no bid, chat line, banter, sound or reveal crosses between
   hall copies.
-- [ ] A scenario test with 2 bots signed for 60 s gets a 4-seat match
+- [x] A scenario test with 2 bots signed for 60 s gets a 4-seat match
   with 2 regulars and plays it to Closing.
-- [ ] A screenshot shows the quay with both signing tables.
+- [x] A screenshot shows the quay with both signing tables.
 
 **Playtest.** Six tabs: four at table A, two at table B. Check table B
 gets regulars after a minute, both matches run, and chat stays in each
@@ -154,12 +154,12 @@ turning up in winning crates.
 
 **Done when.**
 
-- [ ] Scenario tests cover R34 to R38.
+- [x] Scenario tests cover R34 to R38.
 - [ ] A test finds 12 notes in a row for one character in order and
   then gets a blank page.
-- [ ] A test checks the strongbox payout table and the note texts never
+- [x] A test checks the strongbox payout table and the note texts never
   reach a browser before use or discovery.
-- [ ] A screenshot shows the collector's panel with a set ready to sell.
+- [x] A screenshot shows the collector's panel with a set ready to sell.
 
 **Playtest.** Four tabs over two matches. Hold set pieces instead of
 selling them. Play through a Customs Duty round and check a seat with
@@ -188,12 +188,12 @@ finished, and players have records and titles to chase.
 
 **Done when.**
 
-- [ ] No placeholder art or sound is left (a check lists every sprite
+- [x] No placeholder art or sound is left (a check lists every sprite
   and sound and its source in CREDITS.md).
-- [ ] Scenario tests cover R39, R40 and R41.
+- [x] Scenario tests cover R39, R40 and R41.
 - [ ] Screenshots of the quay, a Preview, a Clock and a Reveal are
   attached to the milestone's last PR.
-- [ ] `npx flagstone validate` and `npx flagstone test` pass.
+- [x] `npx flagstone validate` and `npx flagstone test` pass.
 
 **Playtest.** A full match with four people who have never played,
 given only the rules card. Note where they hesitate.
@@ -216,11 +216,11 @@ and the game is live.
 
 **Done when.**
 
-- [ ] A balance report in `docs/balance.md` (made by a scenario run of
+- [x] A balance report in `docs/balance.md` (made by a scenario run of
   200 bot matches) shows the winner's median final coin between 500 and
   800, a never-bid bot losing in at least 90 percent of matches, and
   no strategy winning more than 40 percent of 4-seat matches.
-- [ ] The load test keeps tick p99 under 50 ms with 96 bots in 12
+- [x] The load test keeps tick p99 under 50 ms with 96 bots in 12
   matches for 20 minutes.
 - [ ] The game runs on the production host behind Caddy with backups of
   the SQLite file, and a smoke test plays one match on it.
