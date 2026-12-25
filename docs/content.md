@@ -48,9 +48,8 @@ wall, both from 0. A brick wall runs round the edge.
 The npc module is off: there are no monsters and no NPC behaviours.
 People in the hall are **figures**, a placed entity type of the
 `auction` module (a sprite, a name over the head, and a line set). They
-do not walk; regulars move only between their booth's two tiles (by
-despawn and spawn one tile over if the module cannot move an entity
-directly).
+do not walk; regulars move only between their booth's two tiles, in one
+step.
 
 | Id | Name | Faction | Behaviour | Stats sketch | Loot | Where | Milestone |
 |----|------|---------|-----------|--------------|------|-------|-----------|

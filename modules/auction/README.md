@@ -112,8 +112,8 @@ strategy's ceiling, whether it enters); `regulars-part.ts` plays the
 regular seats of a match from the lot's hints alone: in at the Call,
 out once the next price would pass the ceiling, a sealed bid in the
 Last Lot, everything sold at each Sell break and Last Call. A regular's
-seat entity is a purse (name, bag, coin); its figure is spawned on its
-pad or back tile. Short tables (2 or 3 signed for `regularsAfterMs`)
+seat entity is a purse (name, bag, coin); its figure is moved
+between its pad and back tile. Short tables (2 or 3 signed for `regularsAfterMs`)
 take regulars in seating order up to `minSeats`; `auction:table` lists
 them as `regulars`.
 
