@@ -230,13 +230,11 @@ The slowest ticks came in the first half minute, while the bots logged in.
   December's code on 1.2.0 beside the current game on 1.3.0 (one pair)
   gave p50 1.94 and 2.03 ms, and p99 6.46 and 6.43 ms. The gap in
   the 20-minute runs was already there at 4 and 6 matches, where these
-  pairs show none, so it came from the machine. Seven to twelve matches
-  at once were not compared side by side.
-- **Memory: over the 400 MB target, on both versions.** December's own
-  code uses 460 MB here, so neither the engine nor the game's changes
-  explain the rise from 258 MB. The Node version or the machine is the
-  likely reason; that was not checked. After minute 2.5 it grew by under
-  5% on 1.3.0, and it fits the 1 GB host in docs/operations.md.
+  pairs show none, so it came from the machine. Seven to twelve
+  matches are under "Ticks at 7 to 12 matches" below.
+- **Memory:** both readings include the browser client being built in the
+  dev server's own process, which the production server never does. See
+  "Memory" below: production stays well under the 400 MB target.
 
 | Minute | Matches, 1.2.0 | 1.3.0 | p50 ms, 1.2.0 | 1.3.0 | p99 ms, 1.2.0 | 1.3.0 | Max ms, 1.2.0 | 1.3.0 | Memory MB, 1.2.0 | 1.3.0 |
 |---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -260,3 +258,63 @@ The slowest ticks came in the first half minute, while the bots logged in.
 | 18.5 | 12 | 12 | 7.132 | 14.702 | 15.105 | 21.23 | 20.323 | 28.211 | 460 | 467 |
 | 19.5 | 12 | 12 | 8.427 | 12.425 | 16.267 | 19.855 | 24.165 | 31.429 | 460 | 467 |
 | 20 | 12 | 12 | 12.35 | 12.836 | 19.026 | 17.997 | 29.43 | 27.055 | 460 | 467 |
+
+### Ticks at 7 to 12 matches
+
+Engine 1.2.0 and 1.3.0 with the same game code (the commits before and
+after #142), run at the same time: production server (`flagstone start`),
+Node 26.14, 96 bots each, one core per server, 14 minutes. Then again
+with the cores swapped. No bot errors.
+
+| | 1.2.0 | 1.3.0 |
+|---|---:|---:|
+| 12 matches: p50 | 8.35 ms | 8.08 ms |
+| 12 matches: p95 | 13.40 ms | 13.11 ms |
+| 12 matches: p99 | 16.64 ms | 16.62 ms |
+| 7 to 11 matches: p50 per running match, first run | 0.77 ms | 0.75 ms |
+| 7 to 11 matches: p50 per running match, cores swapped | 0.65 ms | 0.65 ms |
+| Highest p99 at 7 or more matches | 20.1 ms | 19.5 ms |
+
+The first three rows are means of the 14 samples in which both servers
+ran 12 matches. From 7 to 11 the 1.3.0 server happened to run one or two
+matches more at the same minute, so that row is divided by the matches
+running.
+
+**Result:** 1.3.0 is not slower at 7 to 12 matches. The 13.9 ms against
+8.4 ms in the 20-minute runs came from the machine.
+
+### Memory
+
+Peak and held memory (after the bots leave) on Node 26.14 and engine
+1.3.0, without and with `MALLOC_MMAP_THRESHOLD_=1048576`:
+
+| Server, with 96 bots | Peak | Held | Peak with it | Held with it |
+|---|---:|---:|---:|---:|
+| Production, 12 matches | 257 MB | 258 MB | 183 MB | 177 MB |
+| Production, 2 matches (1.5 minutes) | 242 MB | 206 MB | 168 MB | 130 MB |
+| Dev, client already built, 2 matches | 246 MB | 246 MB | 179 MB | 169 MB |
+| Dev, first start, 2 matches | 434 MB | 281 MB | 362 MB | 227 MB |
+
+Each cell is one run; 1.2.0 in production at 12 matches gave 258 and
+259 MB without the setting, 186 and 185 MB with it.
+
+- **What used the extra memory:** the first `flagstone dev` in a checkout
+  builds the browser client in the server's process and stands at about
+  370 MB before anyone joins. Later starts reuse the build and stand at
+  130 MB. The 460 and 467 MB runs were first starts. December's 246 MB at
+  minute 1 is what a later start gives now, so its client was most likely
+  built already.
+- **What the setting saves:** each login hashes its password in a 16 MB
+  buffer, and the system's allocator keeps some of those after they are
+  freed. With the setting they go straight back, about 75 MB less. The
+  Dockerfile and `deploy/crate-night.service` now set it.
+- `tools/load.ts` now starts the server twice and measures the second
+  start, with the setting, so it no longer counts the client build (170 MB
+  at minute 2).
+
+**Server size: 2 GB is recommended.** The running game needs under
+200 MB, so 1 GB is enough to play on. But an update builds on the same
+host while the old version still runs, and that build peaks at about
+500 MB (`npm ci` at 440 MB). With the game, the system, Docker and Caddy
+(not measured; about 300 MB assumed) that comes to about 1 GB, with
+nothing to spare.

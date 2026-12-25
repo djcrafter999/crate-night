@@ -10,6 +10,8 @@ Wants=network-online.target
 User=flagstone
 WorkingDirectory=/srv/crate-night
 Environment=NODE_ENV=production
+# Give each login's 16 MB password-hash buffer back to the system (docs/balance.md, Memory).
+Environment=MALLOC_MMAP_THRESHOLD_=1048576
 ExecStart=/usr/bin/node node_modules/@flagstone-engine/cli/dist/bin.js start --port 3000 --trust-proxy --json
 Restart=on-failure
 KillSignal=SIGTERM

@@ -6,9 +6,10 @@ moderators use. The deploy files are in `deploy/`; the engine's
 
 ## Running it
 
-The server needs a Linux host with 2 cores and 1 GB of memory: the load
-test ran 12 matches with 96 players on 2 cores in 260 to 470 MB
-(`docs/balance.md`, Load). Point a domain's A record at the host first, so
+The server needs a Linux host with 2 cores and 2 GB of memory. The game
+itself uses under 200 MB with 96 players in 12 matches, but an update
+builds the new version beside it, which takes about 500 MB more
+(`docs/balance.md`, Memory). Point a domain's A record at the host first, so
 Caddy can get a certificate.
 
 With Docker (the default):
