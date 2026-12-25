@@ -21,7 +21,7 @@ wall, both from 0. A brick wall runs round the edge.
 
 | Area | Where | What |
 |------|-------|------|
-| Stage | x 14-29, y 2-6 | Raised stage floor. Vole's lectern at (21, 3) with `crate-night:fig_vole`; Harrow's gallery at (27, 3) with `crate-night:fig_harrow` (from M2); the lot stand at (21, 5), where the current lot's crate entity sits during Call, Clock and Reveal. Walls at x 13 and 30 (y 1-7) and the rail close it off from the floor. |
+| Stage | x 14-29, y 2-6 | Raised stage floor. Vole's lectern at (19, 6) with `crate-night:fig_vole`; Harrow's gallery at (27, 6) with `crate-night:fig_harrow` (from M2); the lot stand at (21, 7), where the current lot's crate entity sits during Call, Clock and Reveal. All three are near the rail so that they are in view from the booths in a window 768 px high. Walls at x 13 and 30 (y 1-7) and the rail close it off from the floor. |
 | Rail | x 13-30, y 8 | Rail tiles: block walking, not sight. |
 | Booths | x 14, 16, 18, 20, 22, 24, 26, 28; y 9-10 | Booth n (1 to 8, west to east): pad at (x, 9) tagged `pad` with booth number n; back tile at (x, 10) tagged `booth_back`. Walls at the odd x from 13 to 29 on y 9-10, and a back wall on y 11 from x 13 to 29. Booths are reachable only by the auction module's transfer (R14). |
 | Booth exits | (x, 12) for each booth's x | Hall floor tile where a seat lands when leaving its booth. |

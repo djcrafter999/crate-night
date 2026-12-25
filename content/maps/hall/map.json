@@ -1,20 +1,16 @@
 {
   "width": 44,
   "height": 32,
-  "floors": [
-    0
-  ],
-  "tilesets": [
-    "crate-night:ts_hall"
-  ],
+  "floors": [0],
+  "tilesets": ["crate-night:ts_hall"],
   "layers": [
     {
       "id": "ground",
       "pass": "ground"
     }
   ],
+  "instancePolicy": "perMatch",
   "properties": {
     "music": "crate-night:mus_hall"
-  },
-  "instancePolicy": "perMatch"
+  }
 }

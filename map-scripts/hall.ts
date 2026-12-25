@@ -47,12 +47,14 @@ export default (b: MapBuilder): string => {
   // Stage (x 14-29, y 2-6), closed off by walls at x 13 and 30 and the rail in front.
   hall.rect(14, 1, 16, 7, STAGE);
   hall.rect(13, 1, 1, 7, WALL).rect(30, 1, 1, 7, WALL);
-  hall.place({ id: 'lot_stand', type: 'stage_crate', x: 21, y: 5 });
+  // The lot stand and the figures are near the rail: the engine always shows 12 rows of tiles at least, and with only
+  // 12 (a 768 px high window) the back of the stage is out of view, or behind the clock board, from the booths (#151).
+  hall.place({ id: 'lot_stand', type: 'stage_crate', x: 21, y: 7 });
   hall.place({
     id: 'fig_vole',
     type: 'figure',
-    x: 21,
-    y: 3,
+    x: 19,
+    y: 6,
     props: { name: 'Augustin Vole', sprite: 'crate-night:spr_figures', animation: 'vole', lines: 'crate-night:lines_vole_tips' },
   });
 
@@ -60,7 +62,7 @@ export default (b: MapBuilder): string => {
     id: 'fig_harrow',
     type: 'figure',
     x: 27,
-    y: 3,
+    y: 6,
     props: { name: 'Inspector Corwin Harrow', sprite: 'crate-night:spr_figures', animation: 'harrow', lines: 'crate-night:lines_harrow' },
   });
 
