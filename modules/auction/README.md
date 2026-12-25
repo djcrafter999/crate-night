@@ -86,7 +86,8 @@ Every time is in ms and counted in ticks by the server. Tests shorten them.
 - The quay's pads are tagged `sign` and `table_a` or `table_b`. When a
   table's countdown ends the module creates the hall copy `match-<n>`,
   seats the players (stake, empty bag) and moves them in at the
-  gathering spot; the Gathering starts on the copy's first tick.
+  gathering spot, each in the column of its own booth over two rows, so
+  no two names overlap; the Gathering starts on the copy's first tick.
 - The instance policy `perMatch` (set on the hall's `map.json`) answers a
   seated character with its match's key and anyone else with no copy, so
   a portal or teleport into the hall fails and a login goes to the quay.

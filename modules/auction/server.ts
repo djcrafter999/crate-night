@@ -4,7 +4,7 @@ import type { EntityId, MapId } from '@flagstone-engine/schema';
 import { defineServer } from '@flagstone-engine/server';
 import { ItemSold } from '@flagstone-engine/shops/shared';
 import { defineSystem, type MapInstance, PlayerControlled, Position, reject } from '@flagstone-engine/sim';
-import { boothsPart } from './booths.ts';
+import { type Booth, boothsPart } from './booths.ts';
 import { clockPart } from './clock.ts';
 import { doorPart } from './door.ts';
 import { collectorPart } from './collector.ts';
@@ -26,8 +26,13 @@ import { signingTable } from './table.ts';
 
 const HALL = 'crate-night:hall' as MapId;
 const QUAY = 'crate-night:quay' as MapId;
-/** Where seats appear in their hall copy (content.md, Hall layout: the gathering spot). */
-const GATHERING = { x: 21, y: 24, floor: 0 };
+/**
+ * Where seats appear in their hall copy (content.md, Hall layout: the gathering spot): the column of their
+ * booth, odd booths on the first row and even ones on the second, so seats on one row stand four tiles
+ * apart and no two names overlap (#108).
+ */
+const GATHERING_ROWS = [23, 24] as const;
+const gatheringSpot = (booth: Booth) => ({ x: booth.pad.x, y: GATHERING_ROWS[booth.n % 2 === 1 ? 0 : 1], floor: booth.pad.floor });
 /** The quay's two signing tables (content.md, Quay layout), and where their seats come back to after Closing (R6). */
 const TABLES = [
   { name: 'A', tag: 'table_a', back: { x: 11, y: 10, floor: 0 } },
@@ -77,7 +82,6 @@ export const auction = defineServer(auctionModule, (ctx): AuctionApi => {
   let nextKey = 1;
   const fx = effects(ctx);
 
-  const characterOf = (entity: EntityId): string | undefined => world.instanceOf(entity)?.entities.get(entity, PlayerControlled)?.characterId;
   const runningIn = (instance: MapInstance | undefined): Running | undefined =>
     instance !== undefined && instance.mapId === HALL ? running.get(instance.instanceKey) : undefined;
   const latest = (): Running | undefined => [...running.values()].at(-1);
@@ -215,10 +219,12 @@ export const auction = defineServer(auctionModule, (ctx): AuctionApi => {
       { key, table: table.name, regulars: purses },
     );
     running.set(key, { match, inspect, sealed, counters, collector, booths, aloneSince: null });
-    for (const entity of players) {
-      const c = characterOf(entity);
-      if (c !== undefined) seatKeys.set(c, key);
-      world.instanceOf(entity)?.requestTransfer(entity, { map: HALL, ...GATHERING });
+    for (const seat of match.seats) {
+      if (seat.regular !== undefined) continue; // a regular's figure is in its booth from the start (regulars-part.ts)
+      if (seat.character !== null) seatKeys.set(seat.character, key);
+      const booth = booths.boothOf(seat);
+      if (booth === undefined) throw new Error(`${HALL} has no booth ${seat.booth}.`);
+      world.instanceOf(seat.entity)?.requestTransfer(seat.entity, { map: HALL, ...gatheringSpot(booth) });
     }
   };
 

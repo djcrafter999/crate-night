@@ -18,7 +18,7 @@ scenario('R6: the hall door stays shut through the match, opens at Closing, and 
   // In the Preview a seat on the floor cannot walk through the door.
   await untilPhase(world, 'preview', 1);
   expect(door()).toEqual([['door_closed'], ['door_closed']]);
-  // (Seats arrive in a huddle at the gathering spot: p1 is placed clear of it first.)
+  // (p1 is placed in front of the door first, clear of the other seats.)
   world.command('teleport p1 21 28');
   await world.advance({ ticks: 2 });
   expect(await p1!.moveTo(21, 30)).toEqual({ ok: true });
