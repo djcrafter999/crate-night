@@ -11,6 +11,8 @@ export const GOLD = '#9a6400';
 export const PROFIT = '#2e7d32';
 export const LOSS = '#b3261e';
 export const MUTED = '#8a7a66';
+/** Muted text at 11 px, dark enough to read on the paper. */
+export const MUTED_SMALL = '#6a5c4a';
 export const TWIST = '#a0306a';
 /** Light brass, for text on the clock board. */
 export const BRASS_LIGHT = '#ecd27c';
