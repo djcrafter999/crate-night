@@ -477,9 +477,16 @@ nights). Settings are in `docs/engine-notes.md`.
 - **Theme (M5):** auction-house paper. Every panel is a cream card with
   dark serif headings (`modules/auction/theme.ts`); the clock board is a
   brass frame with lamp-lit numerals; profit is green, loss red, a lot
-  of +100 or more gold. Checked at 1280 x 720 (`captures/theme.ts`): the
+  of +100 or more gold. The login and character screens are cream too. Checked at 1280 x 720 (`captures/theme.ts`): the
   game's panels do not overlap, and a center window draws above the chat
   and the HUD (`captures/windows.ts`).
+- **Readability:** text on the cards has a contrast of 4.5 to 1 or more
+  (`tests/theme.test.ts`) and is 12 px or larger. Colour never stands
+  alone: profit has its sign, the lot on the clock and the player's own
+  row are bold, a signing table's line says which side it is on. In a
+  narrow or zoomed-in window the clock board moves beside or below the
+  standings, never under them (`modules/auction/layout.ts`). Nothing
+  flashes or shakes.
 - **Note reader** (popup when a note is found, at the side of the window
   away from the stage; in the middle when read from the Logbook) and the **Logbook**
   panel (`/logbook-open`, the L key, or the notice board): matches,

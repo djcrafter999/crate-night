@@ -13,7 +13,7 @@ export function tableLines(
   const n = t.signed.length;
   const mine = at.me !== undefined && t.signed.includes(at.me);
   const who =
-    n === 0 ? `Stand on ${t.table === 'A' ? 'a blue' : 'an orange'} pad to sign.` : t.signed.map((s) => (s === at.me ? `${s} (you)` : s)).join(', ');
+    n === 0 ? `Stand on ${t.table === 'A' ? 'a blue pad, on the left,' : 'an orange pad, on the right,'} to sign.` : t.signed.map((s) => (s === at.me ? `${s} (you)` : s)).join(', ');
   if (t.full) return [who, 'The hall is full: next table in a moment.'];
   if (at.startsIn !== null) return [who, `Match starts in ${at.startsIn} s${mine ? ': stay on your pad' : ''}`];
   if (at.fillsIn !== null) return [who, `Starts at 4. The house fills the seats in ${at.fillsIn} s.`];

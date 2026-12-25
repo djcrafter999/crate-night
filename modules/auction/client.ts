@@ -9,7 +9,8 @@ import { Name } from '@flagstone-engine/sim';
 import { Record as LogbookRecord } from '../logbook/shared.ts';
 import { confirmButton } from './confirm.ts';
 import { countItems, matchLine, tableLines, TWIST_TEXT } from './guide.ts';
-import { BRASS, BRASS_LIGHT, BRASS_NUMERAL, CARD, GOLD, INK, installTheme, LOSS, MUTED, MUTED_SMALL, PROFIT, TWIST } from './theme.ts';
+import { BRASS, BRASS_LIGHT, BRASS_NUMERAL, CARD, GOLD, INK, installLoginTheme, installTheme, LOSS, MUTED, PROFIT, TWIST } from './theme.ts';
+import { BOARD_TEXT, boardPlace } from './layout.ts';
 import {
   auctionModule,
   ClockEvent,
@@ -36,6 +37,7 @@ import { closable, closeNewest } from './windows.ts';
 // The browser tab and the login box's heading, which copies it. It runs when the page loads, before the login page is drawn.
 // ENGINE-GAP: https://github.com/djcrafter999/crate-night/issues/160. Remove when the engine uses the game's `name`.
 if (typeof document !== 'undefined') document.title = 'Crate Night';
+installLoginTheme();
 
 const TICK_MS = 50;
 const QUAY = 'crate-night:quay';
@@ -197,7 +199,7 @@ export const auction = defineClient(auctionModule, (ctx) => {
     hud: true,
     position: 'top-left',
     mount(el) {
-      el.style.cssText = `${BRASS};position:fixed;top:8px;left:50%;transform:translateX(-50%);min-width:260px;max-width:330px;display:none;gap:10px;align-items:center;padding:4px 10px;font-size:12px`;
+      el.style.cssText = `${BRASS};position:fixed;top:8px;left:50%;transform:translateX(-50%);min-width:min(260px, calc(100vw - 42px));max-width:${BOARD_TEXT}px;display:none;gap:10px;align-items:center;padding:4px 10px;font-size:12px`;
       const text = document.createElement('div');
       text.style.cssText = 'text-align:left;line-height:1.25';
       const big = document.createElement('div');
@@ -205,6 +207,16 @@ export const auction = defineClient(auctionModule, (ctx) => {
       el.append(text, big);
       const last = { key: '' };
       const lastBig = { key: '' };
+      // The standings, and a note above them, are in the same corner: in a narrow or zoomed-in window they would cover the board.
+      const place = (): void => {
+        const cards = [...(el.parentElement?.children ?? [])].filter((c) => c !== el).map((c) => c.getBoundingClientRect()).filter((b) => b.width > 0);
+        const corner = cards.length === 0 ? null : { right: Math.max(...cards.map((b) => b.right)), bottom: Math.max(...cards.map((b) => b.bottom)) };
+        const at = boardPlace(window.innerWidth, corner);
+        el.style.left = at.left === null ? '50%' : `${at.left}px`;
+        el.style.transform = at.left === null ? 'translateX(-50%)' : 'none';
+        el.style.top = `${at.top}px`;
+        el.style.maxWidth = `${at.text}px`;
+      };
       ctx.onFrame(() => {
         const p = phase;
         if (p === null || !inHall()) {
@@ -243,6 +255,7 @@ export const auction = defineClient(auctionModule, (ctx) => {
         if (next !== '') rows.push({ text: next, css: 'color:#fff;margin-top:2px' });
         lines(text, rows, last);
         lines(big, right, lastBig);
+        place();
       });
       return undefined;
     },
@@ -264,7 +277,7 @@ export const auction = defineClient(auctionModule, (ctx) => {
       // R31: leaving the match, in two clicks with a pause between them (no browser dialog): the seat stays in the standings.
       const leave = document.createElement('button');
       leave.dataset.action = 'leave';
-      leave.style.cssText = 'position:absolute;top:3px;right:8px;font-size:11px';
+      leave.style.cssText = 'position:absolute;top:3px;right:8px;font-size:12px;line-height:14px;padding:0 8px';
       confirmButton(leave, { label: 'Leave the match', again: 'Click again to leave', confirmed: () => void ctx.command('/auction-leave') });
       el.append(text, leave);
       const last = { key: '' };
@@ -305,7 +318,7 @@ export const auction = defineClient(auctionModule, (ctx) => {
             const done = results.some((x) => x.round === r.round && x.lot === l.lot);
             rows.push({
               text: `${r.round > ctx.config.rounds ? `The Quiet Crate: ${l.size}, ${l.stencil}, ${l.weight} kg (packed with straw), ${smell(l.smell)}` : `${l.lot}. ${l.size} ${l.stencil}, ${l.weight} kg, ${smell(l.smell)}${l.peek === undefined ? '' : `; peek: ${l.peek}`}`}${counted(r.round, l.lot)}`,
-              css: done ? `color:${MUTED};text-decoration:line-through` : l.lot === phase.lot ? `color:${GOLD}` : '',
+              css: done ? `color:${MUTED};text-decoration:line-through` : l.lot === phase.lot ? `color:${GOLD};font-weight:bold` : '',
             });
           }
         }
@@ -327,7 +340,7 @@ export const auction = defineClient(auctionModule, (ctx) => {
           });
           // Older contents only while selling and at Closing: the short board leaves the dock's crates in view.
           if (x !== recent[0] && !BREAKS.has(phase?.phase)) continue;
-          rows.push({ text: `   ${x.contents.map((c) => `${c.count > 1 ? `${c.count} x ` : ''}${c.name}`).join(', ')}`, css: `color:${MUTED_SMALL};font-size:11px` });
+          rows.push({ text: `   ${x.contents.map((c) => `${c.count > 1 ? `${c.count} x ` : ''}${c.name}`).join(', ')}`, css: `color:${MUTED};font-size:12px` });
         }
         lines(el, rows, last);
       });
@@ -393,7 +406,7 @@ export const auction = defineClient(auctionModule, (ctx) => {
       const ring = document.createElement('div');
       ring.style.cssText = 'width:22px;height:22px;border-radius:50%';
       const note = document.createElement('div');
-      note.style.cssText = `font-size:11px;color:${MUTED_SMALL}`;
+      note.style.cssText = `font-size:12px;color:${MUTED}`;
       row.append(button, ring, note);
       el.append(text, row);
       button.addEventListener('click', () => inspectCard());
@@ -473,7 +486,7 @@ export const auction = defineClient(auctionModule, (ctx) => {
       el.style.cssText = 'min-width:300px;max-width:360px';
       const list = document.createElement('div');
       const foot = document.createElement('div');
-      foot.style.cssText = `font-size:11px;color:${MUTED_SMALL};margin-top:4px`;
+      foot.style.cssText = `font-size:12px;color:${MUTED};margin-top:4px`;
       el.append(list, foot);
       let last = '';
       ctx.onFrame(() => {
@@ -583,7 +596,7 @@ export const auction = defineClient(auctionModule, (ctx) => {
       place.dataset.action = 'bid';
       row.append(minus, input, plus, place);
       const foot = document.createElement('div');
-      foot.style.cssText = `font-size:11px;color:${MUTED_SMALL}`;
+      foot.style.cssText = `font-size:12px;color:${MUTED}`;
       el.append(head, row, foot);
       minus.addEventListener('click', () => nudge(-5));
       plus.addEventListener('click', () => nudge(5));
@@ -629,7 +642,7 @@ export const auction = defineClient(auctionModule, (ctx) => {
     title: 'The rules',
     position: 'center',
     mount(el) {
-      el.style.cssText = 'max-width:420px;line-height:1.45';
+      el.style.cssText = 'max-width:min(420px, calc(100vw - 40px));line-height:1.45';
       const card = ctx.content('lines').get(RULES_CARD);
       for (const l of card?.lines ?? []) {
         const row = document.createElement('p');
@@ -660,7 +673,7 @@ export const auction = defineClient(auctionModule, (ctx) => {
     title: 'Credits',
     position: 'center',
     mount(el) {
-      el.style.cssText = 'max-width:520px;line-height:1.4;font-size:13px';
+      el.style.cssText = 'max-width:min(520px, calc(100vw - 40px));line-height:1.4;font-size:13px';
       const intro = document.createElement('p');
       intro.style.cssText = `margin:0 0 8px;color:${MUTED}`;
       intro.textContent = 'Crate Night runs on the Flagstone engine. Its art, sounds and music:';
