@@ -70,6 +70,6 @@ scenario('In a 1366 x 768 window Vole, Harrow and the lot are in view from every
       expect(Math.abs(at(id).x - x), `${id} from the booth at x ${x}`).toBeLessThanOrEqual(COLUMNS);
       expect(10 - at(id).y, `${id} from a booth's back tile`).toBeLessThanOrEqual(ROWS);
     }
-  // The gathering spots (y 20 and 21) and the booth exits (y 14) see the plinths' row.
-  for (const y of [14, 20, 21]) expect(Math.abs(at('plinth_1').y - y), `the plinths from row ${y}`).toBeLessThanOrEqual(ROWS);
+  // The gathering spots (y 20 and 21) and the booth exits (y 16) see the plinths' row.
+  for (const y of [16, 20, 21]) expect(Math.abs(at('plinth_1').y - y), `the plinths from row ${y}`).toBeLessThanOrEqual(ROWS);
 });

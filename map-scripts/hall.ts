@@ -25,7 +25,7 @@ const DOOR = 13;
 /** The door when open (set by the auction module in a hall copy at Closing). */
 export const DOOR_OPEN = 14;
 
-/** Booth n (1 to 8, west to east) has its pad at (x, 9), its back at (x, 10) and its exit at (x, 14). */
+/** Booth n (1 to 8, west to east) has its pad at (x, 9), its back at (x, 10) and its exit at (x, 16). */
 export const BOOTH_X = [14, 16, 18, 20, 22, 24, 26, 28] as const;
 /** Plinths of lots 1 to 4 on the dock floor. */
 export const PLINTHS = [

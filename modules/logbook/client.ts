@@ -27,7 +27,7 @@ export const logbook = defineClient(logbookModule, (ctx) => {
       body.style.cssText = 'font-size:14px;line-height:1.45;white-space:pre-wrap';
       const foot = document.createElement('div');
       foot.style.cssText = 'font-size:11px;color:#6b5a44;margin-top:10px;font-style:italic';
-      foot.textContent = 'Logged in your logbook. The page stays in the Customs House at Closing.';
+      foot.textContent = 'Logged: press L to read it again any time. The page stays in the Customs House at Closing.';
       el.append(head, sub, body, foot);
       ctx.onFrame(() => {
         if (note === null) return;

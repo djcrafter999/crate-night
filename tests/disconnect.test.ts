@@ -50,7 +50,7 @@ scenario('R30: back on the floor in a Sell break, and the bid panel in the Last 
   expect(auction.match()!.phase).toBe('sell_break');
   // Logged out in its booth during a Reveal; back in a Sell break: on the floor outside its booth.
   const booth = auction.match()!.seatViews.find((s) => s.name === 'p1')!.booth;
-  expect([back.self().x, back.self().y]).toEqual([BOOTH_X[booth - 1], 14]);
+  expect([back.self().x, back.self().y]).toEqual([BOOTH_X[booth - 1], 16]);
   // Away again through the sealed bid: no bid; another seat's bid wins.
   await untilPhase(world, 'sealed_bid');
   back.close();

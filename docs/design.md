@@ -460,7 +460,9 @@ nights). Settings are in `docs/engine-notes.md`.
   but players bid with single steps (up onto the pad, down off it).
 - **Clock board** (HUD, top centre, wide and low so the lot stand stays
   in view from the booths): current lot number, hints, the price in
-  large type, a step bar, and who is still in.
+  large type, who is still in, what the round's twist does, and one line
+  on what the player can do now: step on or back, where to sell, how the
+  night ended and where they came (`modules/auction/guide.ts`).
 - **Lot board** (panel, bottom right, clear of the stage): the round's 4 lots with hints, then
   each lot's result; the last 4 results stay visible, with the newest
   one's contents (all four's in the breaks and at Closing).
