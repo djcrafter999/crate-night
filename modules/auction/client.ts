@@ -3,7 +3,7 @@ import type {} from '@flagstone-engine/audio/client';
 import type {} from '@flagstone-engine/chat/client';
 import { Name } from '@flagstone-engine/sim';
 import { Record as LogbookRecord } from '../logbook/shared.ts';
-import { BRASS, BRASS_LIGHT, BRASS_NUMERAL, CARD, GOLD, INK, installTheme, LOSS, MUTED, PROFIT, TWIST } from './theme.ts';
+import { BRASS, BRASS_LIGHT, BRASS_NUMERAL, CARD, GOLD, INK, installTheme, LOSS, MUTED, MUTED_SMALL, PROFIT, TWIST } from './theme.ts';
 import {
   auctionModule,
   ClockEvent,
@@ -138,6 +138,23 @@ export const auction = defineClient(auctionModule, (ctx) => {
   });
   const inMatch = () => phase !== null && phase.phase !== 'closing' && inHall();
 
+  /** The clock board, once mounted: the lot board moves below it where the window is too narrow for both. */
+  let clockBoard: HTMLElement | null = null;
+  const keepClear = (el: HTMLElement): void => {
+    const place = (): void => {
+      el.style.marginTop = '';
+      if (clockBoard === null) return;
+      const board = clockBoard.getBoundingClientRect();
+      const mine = el.getBoundingClientRect();
+      if (board.width === 0 || mine.width === 0 || mine.right <= board.left || mine.left >= board.right) return;
+      el.style.marginTop = `${Math.ceil(board.bottom - mine.top) + 6}px`;
+    };
+    const sizes = new ResizeObserver(place);
+    sizes.observe(el);
+    sizes.observe(document.documentElement);
+    if (clockBoard !== null) sizes.observe(clockBoard);
+  };
+
   // The clock board (top centre): the lot, its hints, the price in large type, and who is still in.
   // Laid out wide and low (text left, price right) so the lot stand on the stage stays in view from the booths.
   ctx.panel({
@@ -152,6 +169,7 @@ export const auction = defineClient(auctionModule, (ctx) => {
       const big = document.createElement('div');
       big.style.cssText = 'text-align:center;line-height:1.1';
       el.append(text, big);
+      clockBoard = el;
       const last = { key: '' };
       const lastBig = { key: '' };
       ctx.onFrame(() => {
@@ -247,6 +265,7 @@ export const auction = defineClient(auctionModule, (ctx) => {
     position: 'top-right',
     mount(el) {
       el.style.cssText = `${BOX};min-width:220px;max-width:270px;font-size:12px`;
+      keepClear(el);
       const last = { key: '' };
       ctx.onFrame(() => {
         if (!inMatch() && phase?.phase !== 'closing') return lines(el, [], last);
@@ -272,7 +291,7 @@ export const auction = defineClient(auctionModule, (ctx) => {
                 : `${x.round > ctx.config.rounds ? 'Last Lot' : `R${x.round} lot ${x.lot}`}: ${x.winner} paid ${x.price}${x.duty === undefined ? '' : ` + ${x.duty} duty`}, worth ${x.value} (${signed(x.profit)})`,
             css: x.winner === null ? `color:${MUTED}` : x.profit >= 100 ? `color:${GOLD};font-weight:bold` : x.profit >= 0 ? `color:${PROFIT}` : `color:${LOSS}`,
           });
-          rows.push({ text: `   ${x.contents.map((c) => `${c.count > 1 ? `${c.count} x ` : ''}${c.name}`).join(', ')}`, css: 'color:#bbc;font-size:11px' });
+          rows.push({ text: `   ${x.contents.map((c) => `${c.count > 1 ? `${c.count} x ` : ''}${c.name}`).join(', ')}`, css: `color:${MUTED_SMALL};font-size:11px` });
         }
         lines(el, rows, last);
       });
@@ -333,7 +352,7 @@ export const auction = defineClient(auctionModule, (ctx) => {
       const ring = document.createElement('div');
       ring.style.cssText = 'width:22px;height:22px;border-radius:50%';
       const note = document.createElement('div');
-      note.style.cssText = 'font-size:11px;color:#bbc';
+      note.style.cssText = `font-size:11px;color:${MUTED_SMALL}`;
       row.append(button, ring, note);
       el.append(text, row);
       button.addEventListener('click', () => inspectCard());
@@ -411,7 +430,7 @@ export const auction = defineClient(auctionModule, (ctx) => {
       el.style.cssText = 'min-width:300px;max-width:360px';
       const list = document.createElement('div');
       const foot = document.createElement('div');
-      foot.style.cssText = 'font-size:11px;color:#bbc;margin-top:4px';
+      foot.style.cssText = `font-size:11px;color:${MUTED_SMALL};margin-top:4px`;
       el.append(list, foot);
       let last = '';
       ctx.onFrame(() => {
@@ -521,7 +540,7 @@ export const auction = defineClient(auctionModule, (ctx) => {
       place.dataset.action = 'bid';
       row.append(minus, input, plus, place);
       const foot = document.createElement('div');
-      foot.style.cssText = 'font-size:11px;color:#bbc';
+      foot.style.cssText = `font-size:11px;color:${MUTED_SMALL}`;
       el.append(head, row, foot);
       minus.addEventListener('click', () => nudge(-5));
       plus.addEventListener('click', () => nudge(5));
