@@ -1,7 +1,7 @@
 [
-  {"id":"lot_stand","type":"stage_crate","x":21,"y":5},
-  {"id":"fig_vole","type":"figure","x":21,"y":3,"props":{"name":"Augustin Vole","sprite":"crate-night:spr_figures","animation":"vole","lines":"crate-night:lines_vole_tips"}},
-  {"id":"fig_harrow","type":"figure","x":27,"y":3,"props":{"name":"Inspector Corwin Harrow","sprite":"crate-night:spr_figures","animation":"harrow","lines":"crate-night:lines_harrow"}},
+  {"id":"lot_stand","type":"stage_crate","x":21,"y":7},
+  {"id":"fig_vole","type":"figure","x":19,"y":6,"props":{"name":"Augustin Vole","sprite":"crate-night:spr_figures","animation":"vole","lines":"crate-night:lines_vole_tips"}},
+  {"id":"fig_harrow","type":"figure","x":27,"y":6,"props":{"name":"Inspector Corwin Harrow","sprite":"crate-night:spr_figures","animation":"harrow","lines":"crate-night:lines_harrow"}},
   {"id":"plinth_1","type":"plinth_crate","x":12,"y":18,"props":{"lot":1}},
   {"id":"plinth_2","type":"plinth_crate","x":18,"y":18,"props":{"lot":2}},
   {"id":"plinth_3","type":"plinth_crate","x":25,"y":18,"props":{"lot":3}},
