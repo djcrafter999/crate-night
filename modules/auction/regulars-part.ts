@@ -55,23 +55,27 @@ export function regularsPart(
     const pool = lines.get(seat.regular!.def.lines)?.lines.filter((l) => l.cue === cue) ?? [];
     if (pool.length > 0) chat.system(pool[world.rng.int(0, pool.length - 1)]!.text, m.present());
   };
-  /** Puts a regular's figure on its pad or back tile (despawn and spawn again: the engine cannot move an entity, engine-notes.md). */
+  /** Puts a regular's figure on its pad or back tile: spawned the first time, then moved in one step by setting its Position (engine-notes.md). */
   const show = (seat: Seat, onPad: boolean): void => {
     const booth = options.boothOf(seat);
     const def = seat.regular?.def;
     if (booth === undefined || def === undefined) return;
-    const old = figures.get(seat.entity);
-    if (old !== undefined && hall.entities.exists(old)) hall.entities.destroy(old);
     const at = onPad ? booth.pad : booth.back;
+    seat.pad = onPad;
+    const position = { x: at.x, y: at.y, floor: at.floor, facing: 'north' } as const;
+    const placed = figures.get(seat.entity);
+    if (placed !== undefined && hall.entities.exists(placed)) {
+      hall.entities.set(placed, Position, position);
+      return;
+    }
     const id = hall.entities.create();
     hall.entities.set(id, Unsaved, {});
-    hall.entities.set(id, Position, { x: at.x, y: at.y, floor: at.floor, facing: 'north' });
+    hall.entities.set(id, Position, position);
     hall.entities.set(id, Sprite, { spriteId: def.sprite, animation: def.animation });
     hall.entities.set(id, Blocker, { movement: true, sight: false });
     hall.entities.set(id, Name, { name: def.name });
     hall.entities.set(id, FigureTag, { figure: seat.regular!.id, lines: def.lines });
     figures.set(seat.entity, id);
-    seat.pad = onPad;
     seat.body = id;
   };
   /** A regular's decision on a lot from its public hints: its ceiling and whether it enters. */
