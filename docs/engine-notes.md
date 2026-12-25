@@ -268,3 +268,21 @@ approach fails a test._
   empty text hides the tag), and `labelOffset` moves it up or down in
   screen pixels, so every second booth's tag could sit higher. The
   renderer will not space tags out by itself.
+
+### The size of text on the map
+
+- **Needed for:** reading names and crate labels comfortably (#168).
+- **In v1.3.0:** name tags are 10 px and floating text 11 px at every
+  window size; a game has no setting for either.
+- **What the game does:** nothing. The standings name every seat with its
+  booth, and the lot board lists the crates.
+- **Status:** found on 2026-12-25, not yet answered by the engine project.
+
+### The page on a phone
+
+- **Needed for:** someone who opens a link on a phone (#169). Touch play
+  is out of scope.
+- **In v1.3.0:** the page has no viewport tag, so a phone draws it 980 px
+  wide and shrinks it: 12 px text shows at about 5 px.
+- **What the game does:** nothing.
+- **Status:** found on 2026-12-25, not yet answered by the engine project.

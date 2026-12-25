@@ -21,15 +21,15 @@ export const logbook = defineClient(logbookModule, (ctx) => {
     title: 'A crate note',
     position,
     mount(el) {
-      el.style.cssText = `max-width:${maxWidth}px;padding:4px 6px;background:#efe4c8;color:#2b2118;font-family:Georgia,serif;border-radius:4px`;
+      el.style.cssText = `max-width:min(${maxWidth}px, calc(100vw - 40px));padding:4px 6px;background:#efe4c8;color:#2b2118;font-family:Georgia,serif;border-radius:4px`;
       const head = document.createElement('div');
       head.style.cssText = 'font-weight:bold;font-size:15px;margin-bottom:2px';
       const sub = document.createElement('div');
-      sub.style.cssText = 'font-size:11px;color:#6b5a44;margin-bottom:8px';
+      sub.style.cssText = 'font-size:12px;color:#6b5a44;margin-bottom:8px';
       const body = document.createElement('div');
       body.style.cssText = 'font-size:14px;line-height:1.45;white-space:pre-wrap';
       const foot = document.createElement('div');
-      foot.style.cssText = 'font-size:11px;color:#6b5a44;margin-top:10px;font-style:italic';
+      foot.style.cssText = 'font-size:12px;color:#6b5a44;margin-top:10px;font-style:italic';
       foot.textContent = 'Logged: press L to read it again any time. The page stays in the Customs House at Closing.';
       el.append(head, sub, body, foot);
       ctx.onFrame(() => {
@@ -65,7 +65,7 @@ export const logbook = defineClient(logbookModule, (ctx) => {
     title: 'Logbook',
     position: 'center',
     mount(el) {
-      el.style.cssText = 'width:560px;line-height:1.4';
+      el.style.cssText = 'width:min(560px, calc(100vw - 40px));max-height:calc(100vh - 80px);overflow:auto;line-height:1.4';
       ctx.onFrame(() => {
         if (view === null || view === drawn) return;
         drawn = view;
@@ -114,7 +114,7 @@ function logbookRows(v: LogbookView, read: (n: { number: number; act: number; te
   out.push(head('Titles'));
   if (v.titles.length === 0) out.push(row('None yet: Regular (5 matches), Sharp Eye (+200 on one lot), Collector (all 4 sets), Archivist (all 12 notes), Auctioneer\'s Favourite (10 wins).', `color:${MUTED}`));
   for (const t of v.titles) out.push(row(`${t}${t === r.title ? ' (shown)' : ''}`));
-  if (v.titles.length > 0) out.push(row('Show one in standings with /logbook-title <name>.', `font-size:11px;color:${MUTED}`));
+  if (v.titles.length > 0) out.push(row('Show one in standings with /logbook-title <name>.', `font-size:12px;color:${MUTED}`));
   out.push(head(`Crate notes: ${v.notes.length} of 12`));
   if (v.notes.length === 0) out.push(row('None yet. Some Quiet Crates hold a folded page.', `color:${MUTED}`));
   const list = document.createElement('div');
@@ -130,14 +130,14 @@ function logbookRows(v: LogbookView, read: (n: { number: number; act: number; te
   if (r.ledgerRead) out.push(row("The Marigold's ledger: read.", 'margin-top:8px;font-style:italic'));
   const board: HTMLElement[] = [head('Best nights on the quay')];
   if (v.best.length === 0) board.push(row('No night closed yet. The first one goes up here.', `color:${MUTED}`));
-  v.best.forEach((b, i) => board.push(row(`${i + 1}. ${b.name}: ${b.coin} coin (match ${b.match})`, b.name === v.name ? `color:${GOLD}` : '')));
+  v.best.forEach((b, i) => board.push(row(`${i + 1}. ${b.name}: ${b.coin} coin (match ${b.match})`, b.name === v.name ? `color:${GOLD};font-weight:bold` : '')));
   // Two columns: the character's logbook on the left, the quay's board on the right.
   const columns = document.createElement('div');
-  columns.style.cssText = 'display:grid;grid-template-columns:1fr 1fr;gap:20px';
+  columns.style.cssText = 'display:grid;grid-template-columns:repeat(auto-fit, minmax(220px, 1fr));gap:0 20px';
   const left = document.createElement('div');
   left.append(...out);
   const right = document.createElement('div');
   right.append(...board);
   columns.append(left, right);
-  return [...header, columns, row('L opens this logbook; R opens the rules card.', `margin-top:10px;font-size:11px;color:${MUTED}`)];
+  return [...header, columns, row('L opens this logbook; R opens the rules card.', `margin-top:10px;font-size:12px;color:${MUTED}`)];
 }
