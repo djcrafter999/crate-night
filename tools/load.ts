@@ -31,21 +31,30 @@ const url = `http://127.0.0.1:${values.port}`;
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const flagstone = join('node_modules', '@flagstone-engine', 'cli', 'dist', 'bin.js');
 
-// The server: the dev server with an in-memory database, no file watching, on `cores`.
-const server: ChildProcess = spawn('taskset', ['-c', values.cores, process.execPath, flagstone, 'dev', '.', '--port', values.port, '--db', ':memory:', '--no-watch'], {
-  stdio: ['ignore', 'pipe', 'inherit'],
-});
-server.stdout!.on('data', (d: Buffer) => {
-  const line = d.toString();
-  for (const l of line.split('\n')) if (/slow ticks|error/i.test(l)) console.log(`[server] ${l}`);
-});
-for (let i = 0; ; i++) {
-  if (i > 240) throw new Error('the dev server did not start');
-  try {
-    if ((await fetch(`${url}/health`)).ok) break;
-  } catch {}
-  await sleep(500);
-}
+/** Starts the dev server with an in-memory database, no file watching, on `cores`, with the allocator setting of the deploy files, and waits until it answers. */
+const startServer = async (): Promise<ChildProcess> => {
+  const child = spawn('taskset', ['-c', values.cores, process.execPath, flagstone, 'dev', '.', '--port', values.port, '--db', ':memory:', '--no-watch'], {
+    stdio: ['ignore', 'pipe', 'inherit'],
+    env: { ...process.env, MALLOC_MMAP_THRESHOLD_: '1048576' },
+  });
+  child.stdout!.on('data', (d: Buffer) => {
+    const line = d.toString();
+    for (const l of line.split('\n')) if (/slow ticks|error/i.test(l)) console.log(`[server] ${l}`);
+  });
+  for (let i = 0; ; i++) {
+    if (i > 240) throw new Error('the dev server did not start');
+    try {
+      if ((await fetch(`${url}/health`)).ok) return child;
+    } catch {}
+    await sleep(500);
+  }
+};
+// The first start may build the browser client in the server's process, which then keeps about 200 MB that the production server never uses. Measure a second start.
+const first = await startServer();
+const stopped = new Promise((r) => first.once('exit', r));
+first.kill('SIGTERM');
+await stopped;
+const server = await startServer();
 
 /** Resident memory of the server process and its children, in MB. */
 const rssMb = (): number => {
