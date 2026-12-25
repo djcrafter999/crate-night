@@ -216,6 +216,6 @@ approach fails a test._
   module's `decorate` can change only its colour. Tags are not kept apart,
   so two 16-letter names overlap.
 - **What the game does:** nothing in the booths. The standings list every
-  seat's name in booth order until coin differs. The Gathering spaces its
-  seats out instead (#108).
+  seat's name with its booth number. The Gathering spaces its seats out
+  instead (#108).
 - **Engine issue draft:** the report is in #150.
