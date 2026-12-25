@@ -1,6 +1,7 @@
 import { defineClient } from '@flagstone-engine/client';
 import type {} from '@flagstone-engine/audio/client';
 import type {} from '@flagstone-engine/chat/client';
+import type {} from '@flagstone-engine/inventory/client';
 import { Bag } from '@flagstone-engine/inventory/shared';
 import type {} from '@flagstone-engine/shops/client';
 import { Name } from '@flagstone-engine/sim';
