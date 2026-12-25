@@ -57,4 +57,4 @@ and the Credits button on the rules card shows the same list in game.
 Tuned with bot tables over 400 matches: the median winner finishes on
 about 690 coin, and a player who never bids loses 96% of nights
 (`docs/balance.md`). One server on two cores runs all 12 matches at a
-tick p99 of 14 ms (`docs/balance.md`, Load).
+tick p99 of 14 to 22 ms, depending on the machine (`docs/balance.md`, Load).
