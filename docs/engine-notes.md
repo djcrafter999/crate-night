@@ -276,7 +276,8 @@ approach fails a test._
   window size; a game has no setting for either.
 - **What the game does:** nothing. The standings name every seat with its
   booth, and the lot board lists the crates.
-- **Status:** found on 2026-12-25, not yet answered by the engine project.
+- **Status:** accepted into the engine's backlog on 2026-12-25. Not being
+  built yet, and no release is set.
 
 ### The page on a phone
 
@@ -285,4 +286,25 @@ approach fails a test._
 - **In v1.3.0:** the page has no viewport tag, so a phone draws it 980 px
   wide and shrinks it: 12 px text shows at about 5 px.
 - **What the game does:** nothing.
+- **Status:** accepted on 2026-12-25, planned for the release after 1.4.0.
+
+### The login screens' button colours
+
+- **Needed for:** reading the buttons on the login and character screens.
+- **In v1.3.0:** white on the default `--tw-ui-accent` is 3.08 to 1, and on
+  `--tw-ui-danger` 3.63 to 1.
+- **What the game does:** it sets its own colours through those variables
+  (`installLoginTheme` in `modules/auction/theme.ts`), 4.5 to 1 or more.
+  This is the engine's own way to theme them, so it stays.
+- **Status:** the accent colour is planned for the release after 1.4.0.
+
+### Where the engine's windows stand in a small window
+
+- **Needed for:** the pawn counter in windows under about 1000 px wide, or
+  zoomed in to 150% (#170).
+- **In v1.3.0:** the shop, the bag and the chat have fixed sizes and
+  places, and no setting for either. The shop covers part of the chat and
+  the standings, and at 640 x 480 part of the bag.
+- **What the game does:** it moves only its own boards
+  (`modules/auction/layout.ts`).
 - **Status:** found on 2026-12-25, not yet answered by the engine project.

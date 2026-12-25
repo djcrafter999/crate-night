@@ -1,5 +1,6 @@
 import { defineClient, type PanelHandle, type PanelPosition } from '@flagstone-engine/client';
 import { GOLD, installTheme, MUTED } from '../auction/theme.ts';
+import { GAP, NARROW, notePlace } from '../auction/layout.ts';
 import { closable } from '../auction/windows.ts';
 import { type LogbookView, LogbookEvent, logbookModule, NoteFound, OpenIntent } from './shared.ts';
 
@@ -11,17 +12,23 @@ const NOTICE_BOARD = { x: 20, y: 4 };
 const HALL = 'crate-night:hall';
 /** The middle of the hall's stage (map-scripts/hall.ts): a note found in a match opens on the side away from it. */
 const STAGE_X = 21;
+/** A window's title bar, with the space around the text under it. */
+const TITLE_BAR = 38;
 
 /** The logbook's browser part: the note reader (R37) and the Logbook panel (R38). */
 export const logbook = defineClient(logbookModule, (ctx) => {
   installTheme(['auction', 'logbook']);
   let note: { number: number | null; act: number | null; text: string } | null = null;
+  const boxOf = (id: string): DOMRect | null => {
+    const box = document.querySelector(`[data-panel="${id}"]`)?.getBoundingClientRect();
+    return box === undefined || box.width === 0 ? null : box;
+  };
   const noteReader = (id: string, position: PanelPosition, maxWidth: number): PanelHandle => closable(ctx.panel({
     id,
     title: 'A crate note',
     position,
     mount(el) {
-      el.style.cssText = `max-width:min(${maxWidth}px, calc(100vw - 40px));padding:4px 6px;background:#efe4c8;color:#2b2118;font-family:Georgia,serif;border-radius:4px`;
+      el.style.cssText = `max-width:min(${maxWidth}px, calc(${position === 'center' ? '100vw - 40px' : '50vw - 40px'}));box-sizing:border-box;overflow-y:auto;padding:4px 6px;background:#efe4c8;color:#2b2118;font-family:Georgia,serif;border-radius:4px`;
       const head = document.createElement('div');
       head.style.cssText = 'font-weight:bold;font-size:15px;margin-bottom:2px';
       const sub = document.createElement('div');
@@ -37,6 +44,12 @@ export const logbook = defineClient(logbookModule, (ctx) => {
         head.textContent = note.number === null ? 'A blank page' : `Crate note ${note.number} of 12`;
         sub.textContent = note.act === null ? '' : `Captain Ada Quill, ${ACTS[note.act] ?? `Act ${note.act}`}`;
         body.textContent = note.text;
+        // At the right, a small window puts the clock board and the lot board in the note's way: it fits between them, and scrolls.
+        const outer = el.parentElement;
+        if (position !== 'top-right' || outer === null || outer.hidden) return;
+        const at = notePlace(window.innerHeight, outer.getBoundingClientRect().left, boxOf('auction:clock'), boxOf('auction:lots'));
+        outer.style.marginTop = `${at.top - GAP}px`;
+        el.style.maxHeight = `${at.height - TITLE_BAR}px`;
       });
       return undefined;
     },
@@ -54,7 +67,7 @@ export const logbook = defineClient(logbookModule, (ctx) => {
     const me = ctx.self();
     const at = me === null ? undefined : ctx.where(me);
     if (ctx.map()?.id !== HALL || at === undefined) read(n, reader);
-    else read(n, at.x < STAGE_X ? found.left : found.right);
+    else read(n, at.x < STAGE_X && window.innerWidth >= NARROW ? found.left : found.right);
   });
 
   // The Logbook panel: the record, sets sold and the notes found, each re-readable in the note reader.

@@ -485,7 +485,10 @@ nights). Settings are in `docs/engine-notes.md`.
   alone: profit has its sign, the lot on the clock and the player's own
   row are bold, a signing table's line says which side it is on. In a
   narrow or zoomed-in window the clock board moves beside or below the
-  standings, never under them (`modules/auction/layout.ts`). Nothing
+  standings, never under them; a note found in a match fits between the clock
+  board and the lot board and scrolls; and the lot board shrinks, or goes
+  while no line of it fits, when the bag or a card is open above it
+  (`modules/auction/layout.ts`). Nothing
   flashes or shakes.
 - **Note reader** (popup when a note is found, at the side of the window
   away from the stage; in the middle when read from the Logbook) and the **Logbook**
