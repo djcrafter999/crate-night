@@ -1,14 +1,18 @@
 import { defineClient } from '@flagstone-engine/client';
 import type {} from '@flagstone-engine/audio/client';
 import type {} from '@flagstone-engine/chat/client';
+import type {} from '@flagstone-engine/inventory/client';
+import { Bag } from '@flagstone-engine/inventory/shared';
+import type {} from '@flagstone-engine/shops/client';
 import { Name } from '@flagstone-engine/sim';
 import { Record as LogbookRecord } from '../logbook/shared.ts';
 import { confirmButton } from './confirm.ts';
-import { tableLines } from './guide.ts';
+import { countItems, matchLine, tableLines, TWIST_TEXT } from './guide.ts';
 import { BRASS, BRASS_LIGHT, BRASS_NUMERAL, CARD, GOLD, INK, installTheme, LOSS, MUTED, MUTED_SMALL, PROFIT, TWIST } from './theme.ts';
 import {
   auctionModule,
   ClockEvent,
+  ClosingEvent,
   CollectorEvent,
   CrateTag,
   FigureTag,
@@ -35,6 +39,9 @@ const RULES_CARD = 'crate-night:lines_rules_card';
 /** The credits: one line per CREDITS.md row (content/lines/lines_credits.json, #65). */
 const CREDITS = 'crate-night:lines_credits';
 const BOX = CARD;
+/** The booths' pads are on this row of the hall (map-scripts/hall.ts). */
+const PAD_ROW = 9;
+const STRONGBOX = 'crate-night:locked_strongbox';
 /** The phases with nothing to look at on the stage or the dock: the lot board shows every result's contents. */
 const BREAKS: ReadonlySet<Phase | undefined> = new Set<Phase | undefined>(['sell_break', 'last_call', 'closing']);
 
@@ -65,7 +72,7 @@ const PHASE_NAMES: Record<Phase, string> = {
   clock: 'The clock is running',
   reveal: 'Reveal',
   sell_break: 'Sell break: the pawnbroker is open',
-  last_preview: 'The Last Lot: look at the Quiet Crate',
+  last_preview: 'look at the Quiet Crate',
   sealed_bid: 'Sealed bids: set yours in the bid panel',
   last_reveal: 'The Quiet Crate is opened',
   last_call: 'Last Call: sell what you can',
@@ -109,6 +116,8 @@ export const auction = defineClient(auctionModule, (ctx) => {
   let round: { round: number; lots: { lot: number; size: string; stencil: string; weight: number; smell: string; peek?: string }[] } | null = null;
   type Reveal = { round: number; lot: number; stencil: string; size: string; contents: { name: string; count: number }[]; value: number; price: number; profit: number; winner: string | null; duty?: number; bids?: { name: string; amount: number }[] };
   const results: Reveal[] = [];
+  /** How the night ended (R7), from Closing until the next match. */
+  let night: { winners: string[]; standings: { name: string; coin: number; lots: number }[] } | null = null;
   let standings: { name: string; booth: number; coin: number; lots: number; inLot: boolean | null; away?: 'left' | 'away'; title?: string }[] = [];
   ctx.on(TableEvent, (t) => {
     tables.set(t.table, t);
@@ -126,10 +135,16 @@ export const auction = defineClient(auctionModule, (ctx) => {
   ctx.on(PhaseEvent, (p) => {
     phase = p;
     if (p.phase === 'call' || p.phase === 'gathering') clock = null;
-    if (p.phase === 'gathering') results.length = 0;
+    if (p.phase === 'gathering') {
+      results.length = 0;
+      night = null;
+    }
   });
   ctx.on(ClockEvent, (c) => {
     clock = c;
+  });
+  ctx.on(ClosingEvent, (c) => {
+    night = c;
   });
   ctx.on(LotsEvent, (l) => {
     round = l;
@@ -140,6 +155,32 @@ export const auction = defineClient(auctionModule, (ctx) => {
   ctx.on(StandingsEvent, (s) => {
     standings = s.seats;
   });
+  /** What the clock board's last line, on what to do next, is made from (guide.ts). */
+  const lineView = (now: Phase, inRound: number, lot: number): Parameters<typeof matchLine>[0] => {
+    const id = ctx.self();
+    const at = id === null ? undefined : ctx.where(id);
+    const bag = id === null ? [] : (ctx.entity(id)?.get(Bag)?.slots ?? []);
+    const result = results.at(-1);
+    const me = myName();
+    return {
+      phase: now,
+      onPad: at !== undefined && Math.round(at.y) === PAD_ROW,
+      inLot: me !== undefined && clock?.in.includes(me) === true,
+      result: result === undefined || result.round !== inRound || result.lot !== lot ? null : { mine: result.winner === me, paid: result.price + (result.duty ?? 0), value: result.value },
+      moreLots: round !== null && lot < round.lots.length,
+      inspected: [...counts.keys()].some((k) => k.startsWith(`${inRound}/`)),
+      cargo: countItems(bag, (item) => (ctx.use('inventory').item(item)?.value ?? 0) > 0),
+      strongboxes: countItems(bag, (item) => item === STRONGBOX),
+      atCounter: ctx.use('shops').current() !== null,
+      bid: myBid,
+      closing: night,
+      me,
+    };
+  };
+  const twistText = (name: string): string => {
+    const twist = [...ctx.content('twist').values()].find((t) => t.name === name);
+    return twist === undefined ? '' : `, ${TWIST_TEXT[twist.effect]}`;
+  };
   const inMatch = () => phase !== null && phase.phase !== 'closing' && inHall();
 
   // The clock board (top centre): the lot, its hints, the price in large type, and who is still in.
@@ -167,10 +208,10 @@ export const auction = defineClient(auctionModule, (ctx) => {
         el.style.display = 'flex';
         el.dataset.phase = p.phase;
         const left = secondsTo(p.endsAt);
-        const title = p.round === 0 ? 'Crate Night' : p.round > ctx.config.rounds ? 'The Last Lot' : `Round ${p.round} of ${ctx.config.rounds}${p.lot > 0 ? `, lot ${p.lot}` : ''}`;
+        const title = p.round === 0 || p.phase === 'last_call' || p.phase === 'closing' ? 'Crate Night' : p.round > ctx.config.rounds ? 'The Last Lot' : `Round ${p.round} of ${ctx.config.rounds}${p.lot > 0 ? `, lot ${p.lot}` : ''}`;
         const rows: Line[] = [{ text: `${title}: ${PHASE_NAMES[p.phase]}${left === null ? '' : ` (${left} s)`}`, css: `font-weight:bold;color:${BRASS_LIGHT}` }];
         // R35: the round's twist, under the title for the whole round.
-        if (p.twist !== null && p.round > 0 && p.round <= ctx.config.rounds) rows.push({ text: `Twist: ${p.twist}`, css: 'color:#f0a0c0;font-weight:bold' });
+        if (p.twist !== null && p.round > 0 && p.round <= ctx.config.rounds) rows.push({ text: `Twist: ${p.twist}${twistText(p.twist)}`, css: 'color:#f0a0c0;font-weight:bold' });
         const right: Line[] = [];
         const lot = p.lot > 0 ? round?.lots.find((l) => l.lot === p.lot) : undefined;
         if (lot !== undefined && (p.phase === 'call' || p.phase === 'clock' || p.phase === 'reveal' || p.phase === 'sealed_bid' || p.phase === 'last_reveal'))
@@ -193,6 +234,8 @@ export const auction = defineClient(auctionModule, (ctx) => {
           else if (c.result === 'passed') rows.push('Passed in: nobody bid.');
           else rows.push(`In: ${c.in.join(', ')}`);
         }
+        const next = matchLine(lineView(p.phase, p.round, p.lot));
+        if (next !== '') rows.push({ text: next, css: 'color:#fff;margin-top:2px' });
         lines(text, rows, last);
         lines(big, right, lastBig);
       });
@@ -255,7 +298,7 @@ export const auction = defineClient(auctionModule, (ctx) => {
           for (const l of r.lots) {
             const done = results.some((x) => x.round === r.round && x.lot === l.lot);
             rows.push({
-              text: r.round > ctx.config.rounds ? `The Quiet Crate: ${l.size}, ${l.stencil}, ${l.weight} kg (packed with straw), ${smell(l.smell)}` : `${l.lot}. ${l.size} ${l.stencil}, ${l.weight} kg, ${smell(l.smell)}${l.peek === undefined ? '' : `; peek: ${l.peek}`}`,
+              text: `${r.round > ctx.config.rounds ? `The Quiet Crate: ${l.size}, ${l.stencil}, ${l.weight} kg (packed with straw), ${smell(l.smell)}` : `${l.lot}. ${l.size} ${l.stencil}, ${l.weight} kg, ${smell(l.smell)}${l.peek === undefined ? '' : `; peek: ${l.peek}`}`}${counted(r.round, l.lot)}`,
               css: done ? `color:${MUTED};text-decoration:line-through` : l.lot === phase.lot ? `color:${GOLD}` : '',
             });
           }
@@ -287,6 +330,11 @@ export const auction = defineClient(auctionModule, (ctx) => {
   /** The inspect under way: the crate and when it started (client ms), or null. */
   let leaning: { crate: number; key: string; since: number; at: { x: number; y: number } } | null = null;
   let refusal = '';
+  /** What this player's inspect told them of a lot, for the lot board, or nothing. */
+  const counted = (inRound: number, lot: number): string => {
+    const n = counts.get(`${inRound}/${lot}`);
+    return n === undefined ? '' : `; you counted ${n}`;
+  };
   ctx.on(InspectEvent, (r) => {
     counts.set(`${r.round}/${r.lot}`, r.items);
     leaning = null;
@@ -393,6 +441,8 @@ export const auction = defineClient(auctionModule, (ctx) => {
   }, 5);
   ctx.on(PhaseEvent, (p) => {
     if (p.phase === 'gathering') counts.clear();
+    // Into the booths: the card would cover the far ones in a small window, and what it says is on the lot board.
+    if ((p.phase === 'call' && p.lot === 1) || p.phase === 'sealed_bid') hintCard.close();
   });
 
   // The collector's panel (R34): on a collector tile in a selling phase, every set with the items held, and Sell Set when one is complete.

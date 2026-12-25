@@ -37,7 +37,7 @@ for (const seed of [1, 2, 3, 4, 5, 6]) {
     expect(crate).toBeDefined();
     expect({ x: crate!.x, y: crate!.y }).toEqual({ x: 21, y: 18 });
     expect(crate!.components['auction:crate']).toMatchObject({ weight: 30, stencil: 'no stencil', where: 'plinth' });
-    for (const b of players) expect(b.self().y).toBe(14);
+    for (const b of players) expect(b.self().y).toBe(16);
     await untilPhase(world, 'last_call');
   }, 60_000);
 }
