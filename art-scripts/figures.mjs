@@ -142,15 +142,16 @@ const PLAYER = { ...base, T: '#2a3a5a', H: '#5a3a28', S: SKIN_DARK, c: '#3a5a8a'
 frameSheet(character, PLAYER, { size: GRID }).save(`${OUT}/character.png`, SCALE);
 
 // The same character for each booth, west to east: only the jacket (c) and the cap (T, a darker shade) change.
+// The shades keep every pair apart for colour-blind players too: check with tools/booth-colours.mjs before changing one.
 const BOOTH_COLOURS = [
-  { c: '#c23a34', T: '#7e2224' }, // 1 red
-  { c: '#e07c28', T: '#96481a' }, // 2 orange
-  { c: '#e6c83c', T: '#94781e' }, // 3 yellow
-  { c: '#4a9a40', T: '#285c2a' }, // 4 green
-  { c: '#3cb4b4', T: '#1e6a72' }, // 5 teal
-  { c: '#3a62c8', T: '#223a80' }, // 6 blue
-  { c: '#8a4cb8', T: '#522a74' }, // 7 violet
-  { c: '#e88ab0', T: '#9c4a70' }, // 8 pink
+  { c: '#a7302c', T: '#681e1b' }, // 1 red
+  { c: '#d06311', T: '#813d0b' }, // 2 orange
+  { c: '#e7c837', T: '#8f7c22' }, // 3 yellow
+  { c: '#559d66', T: '#35613f' }, // 4 green
+  { c: '#1cd9dd', T: '#118789' }, // 5 teal
+  { c: '#2a66ef', T: '#1a3f94' }, // 6 blue
+  { c: '#7a4784', T: '#4c2c52' }, // 7 violet
+  { c: '#f084ae', T: '#95526c' }, // 8 pink
 ];
 for (const [i, colours] of BOOTH_COLOURS.entries()) frameSheet(character, { ...PLAYER, ...colours }, { size: GRID }).save(`${OUT}/character_booth_${i + 1}.png`, SCALE);
 
