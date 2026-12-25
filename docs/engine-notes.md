@@ -218,4 +218,9 @@ approach fails a test._
 - **What the game does:** nothing in the booths. The standings list every
   seat's name with its booth number. The Gathering spaces its seats out
   instead (#108).
-- **Engine issue draft:** the report is in #150.
+- **Status:** reported on 2026-12-25 and accepted by the engine project;
+  the report is in #150. Not built, and in no release yet. The likely
+  shape is two fields on `Decoration`: `label` replaces the shown name (an
+  empty text hides the tag), and `labelOffset` moves it up or down in
+  screen pixels, so every second booth's tag could sit higher. The
+  renderer will not space tags out by itself.
