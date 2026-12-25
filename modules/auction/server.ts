@@ -3,7 +3,7 @@ import type {} from '@flagstone-engine/inventory/shared';
 import type { EntityId, MapId } from '@flagstone-engine/schema';
 import { defineServer } from '@flagstone-engine/server';
 import { ItemSold } from '@flagstone-engine/shops/shared';
-import { defineSystem, type MapInstance, PlayerControlled, Position, reject } from '@flagstone-engine/sim';
+import { defineSystem, type MapInstance, PlayerControlled, Position, reject, Sprite } from '@flagstone-engine/sim';
 import { type Booth, boothsPart } from './booths.ts';
 import { clockPart } from './clock.ts';
 import { doorPart } from './door.ts';
@@ -324,7 +324,22 @@ export const auction = defineServer(auctionModule, (ctx): AuctionApi => {
       },
     }),
   );
+  /**
+   * A seat's player wears its booth's colour in its hall copy, and everyone wears the plain sprite anywhere else.
+   * Set on every way into a map, because the engine saves a character's sprite: a login after a crash or a match
+   * that ended without the player may bring back a booth's.
+   */
+  const dress = (instance: MapInstance, entity: EntityId): void => {
+    const sprite = instance.entities.get(entity, Sprite);
+    const character = instance.entities.get(entity, PlayerControlled)?.characterId;
+    if (sprite === undefined || character === undefined) return;
+    const booth = runningIn(instance)?.match.seats.find((s) => s.character === character)?.booth;
+    const spriteId = booth === undefined ? world.project.config.player.sprite : `crate-night:character_booth_${booth}`;
+    if (sprite.spriteId !== spriteId) instance.entities.set(entity, Sprite, { ...sprite, spriteId });
+  };
+  ctx.onPlayerEnter(dress);
   ctx.onPlayerArrive((instance, entity) => {
+    dress(instance, entity);
     if (instance === quay) for (const t of tables) t.show(entity);
     const r = runningIn(instance);
     if (r === undefined || r.match.moving.delete(entity)) return; // a move into or out of a booth is no return

@@ -117,6 +117,15 @@ between its pad and back tile. Short tables (2 or 3 signed for `regularsAfterMs`
 take regulars in seating order up to `minSeats`; `auction:table` lists
 them as `regulars`.
 
+## Booth colours
+
+In the hall a seat's player wears `crate-night:character_booth_<n>`, the
+player character in its booth's colour; everywhere else it wears the
+config's player sprite. The module sets it each time a character enters
+the world or arrives on a map, because the engine saves a character's
+sprite: whatever a save holds is corrected at login. Regulars keep their
+own figures.
+
 ## Disconnects (R30)
 
 A seat is its player's character: logging back in during the match

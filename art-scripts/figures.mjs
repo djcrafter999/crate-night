@@ -7,6 +7,8 @@
  *   pell, rook, sal, tobias.
  * - data/art-out/character.png: the player character (crate-night:character),
  *   4 rows (south, west, east, north) of 3 frames (stand, step, step).
+ * - data/art-out/character_booth_1.png to character_booth_8.png: the same
+ *   character in its booth's colour (crate-night:character_booth_<n>).
  * - data/art-out/crate_small.png and crate_large.png: idle, then four crack
  *   frames (R22: the crate opens at the Reveal).
  *
@@ -136,7 +138,22 @@ const legs = [
 ];
 const walk = (rows) => legs.map((l) => check('character', withRows(rows, l)));
 const character = [walk(south), walk(west), walk(west).map(mirror), walk(north)];
-frameSheet(character, { ...base, T: '#2a3a5a', H: '#5a3a28', S: SKIN_DARK, c: '#3a5a8a', w: '#d8d0c0', p: '#3a3440', b: '#2a1c14' }, { size: GRID }).save(`${OUT}/character.png`, SCALE);
+const PLAYER = { ...base, T: '#2a3a5a', H: '#5a3a28', S: SKIN_DARK, c: '#3a5a8a', w: '#d8d0c0', p: '#3a3440', b: '#2a1c14' };
+frameSheet(character, PLAYER, { size: GRID }).save(`${OUT}/character.png`, SCALE);
+
+// The same character for each booth, west to east: only the jacket (c) and the cap (T, a darker shade) change.
+// The shades keep every pair apart for colour-blind players too: check with tools/booth-colours.mjs before changing one.
+const BOOTH_COLOURS = [
+  { c: '#a7302c', T: '#681e1b' }, // 1 red
+  { c: '#d06311', T: '#813d0b' }, // 2 orange
+  { c: '#e7c837', T: '#8f7c22' }, // 3 yellow
+  { c: '#559d66', T: '#35613f' }, // 4 green
+  { c: '#1cd9dd', T: '#118789' }, // 5 teal
+  { c: '#2a66ef', T: '#1a3f94' }, // 6 blue
+  { c: '#7a4784', T: '#4c2c52' }, // 7 violet
+  { c: '#f084ae', T: '#95526c' }, // 8 pink
+];
+for (const [i, colours] of BOOTH_COLOURS.entries()) frameSheet(character, { ...PLAYER, ...colours }, { size: GRID }).save(`${OUT}/character_booth_${i + 1}.png`, SCALE);
 
 // Crates: pale pine with dark ends; a stencil bar in the middle is left blank (the port is shown as a label).
 const PINE = { k: '#3a2614', p: '#c8a46c', l: '#e0c08a', d: '#9a7848', n: '#6a4a2a', y: '#e8d080', x: '#7a5a34' };
