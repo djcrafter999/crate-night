@@ -207,3 +207,15 @@ approach fails a test._
   the notice board and R open the rules card. Tracked in #98.
 - **Engine issue draft:** "Let a module add player commands without its
   prefix" (text in #98).
+
+### Name tags that run into each other
+
+- **Needed for:** reading every seat's name while all eight stand in
+  their booths, 2 tiles apart, in windows under 768 px high (#150).
+- **In v1.3.0:** a name tag is one line at a fixed place, and a client
+  module's `decorate` can change only its colour. Tags are not kept apart,
+  so two 16-letter names overlap.
+- **What the game does:** nothing in the booths. The standings list every
+  seat's name in booth order until coin differs. The Gathering spaces its
+  seats out instead (#108).
+- **Engine issue draft:** the report is in #150.
