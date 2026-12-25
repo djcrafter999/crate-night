@@ -4,6 +4,7 @@ import type {} from '@flagstone-engine/chat/client';
 import type {} from '@flagstone-engine/inventory/client';
 import { Bag } from '@flagstone-engine/inventory/shared';
 import type {} from '@flagstone-engine/shops/client';
+import { CloseShopIntent } from '@flagstone-engine/shops/shared';
 import { Name } from '@flagstone-engine/sim';
 import { Record as LogbookRecord } from '../logbook/shared.ts';
 import { confirmButton } from './confirm.ts';
@@ -30,6 +31,7 @@ import {
   TalkIntent,
   YourBidEvent,
 } from './shared.ts';
+import { closable, closeNewest } from './windows.ts';
 
 const TICK_MS = 50;
 const QUAY = 'crate-night:quay';
@@ -216,7 +218,7 @@ export const auction = defineClient(auctionModule, (ctx) => {
         const lot = p.lot > 0 ? round?.lots.find((l) => l.lot === p.lot) : undefined;
         if (lot !== undefined && (p.phase === 'call' || p.phase === 'clock' || p.phase === 'reveal' || p.phase === 'sealed_bid' || p.phase === 'last_reveal'))
           rows.push(`${lot.size}, ${lot.stencil}, ${lot.weight} kg, ${smell(lot.smell)}`);
-        // R29: the Last Lot's Reveal: who won and every sealed bid.
+        // R29: the Last Lot's Reveal: who won. Every sealed bid is on the lot board: eight of them here covered Harrow.
         const lastResult = results.at(-1);
         if (p.phase === 'last_reveal' && lastResult !== undefined && lastResult.round === p.round) {
           right.push(
@@ -225,7 +227,6 @@ export const auction = defineClient(auctionModule, (ctx) => {
               : { text: `${lastResult.price}`, css: `font-size:32px;${BRASS_NUMERAL}` },
           );
           if (lastResult.winner !== null) rows.push({ text: `Sold to ${lastResult.winner} for ${lastResult.price}!`, css: `color:${BRASS_LIGHT}` });
-          rows.push(`Bids: ${(lastResult.bids ?? []).map((b) => `${b.name} ${b.amount}`).join(', ') || 'none'}`);
         }
         const c = clock;
         if (c !== null && (p.phase === 'clock' || p.phase === 'reveal')) {
@@ -251,7 +252,8 @@ export const auction = defineClient(auctionModule, (ctx) => {
     hud: true,
     position: 'top-left',
     mount(el) {
-      el.style.cssText = `${BOX};min-width:220px;padding:4px 10px`;
+      // `relative` keeps the Leave button on this card when a note opens above it in the same corner.
+      el.style.cssText = `${BOX};position:relative;min-width:220px;padding:4px 10px`;
       el.hidden = true;
       const text = document.createElement('div');
       text.style.lineHeight = '14px';
@@ -302,6 +304,12 @@ export const auction = defineClient(auctionModule, (ctx) => {
               css: done ? `color:${MUTED};text-decoration:line-through` : l.lot === phase.lot ? `color:${GOLD}` : '',
             });
           }
+        }
+        // R29: every sealed bid, highest first, while the Quiet Crate is opened.
+        const opened = results.at(-1);
+        if (phase?.phase === 'last_reveal' && opened !== undefined && opened.round === phase.round) {
+          rows.push({ text: 'Sealed bids', css: `font-weight:bold;color:${GOLD};margin-top:4px` });
+          rows.push([...(opened.bids ?? [])].sort((a, b) => b.amount - a.amount).map((b) => `${b.name} ${b.amount}`).join(', ') || 'none');
         }
         const recent = results.slice(-4).reverse();
         if (recent.length > 0) rows.push({ text: 'Last results', css: `font-weight:bold;color:${GOLD};margin-top:4px` });
@@ -366,7 +374,7 @@ export const auction = defineClient(auctionModule, (ctx) => {
     });
   };
   ctx.bind('KeyE', 'Inspect the crate on the hint card', () => inspectCard());
-  const hintCard = ctx.panel({
+  const hintCard = closable(ctx.panel({
     id: 'auction:hint',
     title: 'Hint card',
     position: 'bottom-right',
@@ -431,7 +439,7 @@ export const auction = defineClient(auctionModule, (ctx) => {
       });
       return undefined;
     },
-  });
+  }));
   ctx.onEntityClick((id) => {
     if (ctx.entity(id)?.get(CrateTag) === undefined) return false;
     if (card !== id) refusal = '';
@@ -612,7 +620,7 @@ export const auction = defineClient(auctionModule, (ctx) => {
   });
 
   // The rules card (design.md, Rules card): the rules in five short lines, from the R key (the notice board opens the Logbook, which points here).
-  const rulesCard = ctx.panel({
+  const rulesCard = closable(ctx.panel({
     id: 'auction:rules',
     title: 'The rules',
     position: 'center',
@@ -639,11 +647,11 @@ export const auction = defineClient(auctionModule, (ctx) => {
       el.append(credits);
       return undefined;
     },
-  });
+  }));
   ctx.bind('KeyR', 'The rules card', () => rulesCard.toggle());
 
   // #65: the credits, from the Credits button on the rules card: every source in CREDITS.md with its license.
-  const creditsPanel = ctx.panel({
+  const creditsPanel = closable(ctx.panel({
     id: 'auction:credits',
     title: 'Credits',
     position: 'center',
@@ -664,10 +672,14 @@ export const auction = defineClient(auctionModule, (ctx) => {
       }
       return undefined;
     },
-  });
+  }));
   ctx.bind('KeyH', 'The credits', () => {
     rulesCard.close();
     creditsPanel.toggle();
+  });
+
+  ctx.bind('Escape', 'Close the newest window', () => {
+    if (!closeNewest() && ctx.use('shops').current() !== null) void ctx.send(CloseShopIntent, {});
   });
 
   // The quay's signing tables (R1, R2, R4): who is signed at each and the countdown. Shown on the quay only.
