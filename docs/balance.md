@@ -1,5 +1,8 @@
 # Balance and load report (M6, #60, #61)
 
+First run on 19 December 2026 on engine 1.2.0. The repeat on 1.3.0 is at
+the end, under "Repeat on engine 1.3.0".
+
 The economy was tuned with the balance runner (`node tools/balance.ts`,
 #59): bot matches on simulated time, with the shipped match timings,
 twists, sets, strongboxes and the Quiet Crate. The bots:
@@ -149,3 +152,111 @@ Closing and the next one's start); the other bots waited on the quay. 96 bots to
 | 18.4 | 12 | 96 | 7.695 | 10.677 | 12.664 | 27.814 | 258 |
 | 19.4 | 12 | 96 | 7.751 | 10.815 | 13.506 | 16.923 | 258 |
 | 20.4 | 12 | 96 | 7.117 | 9.56 | 10.992 | 15.842 | 258 |
+
+## Repeat on engine 1.3.0 (25 December 2026)
+
+The same runs on the current game, with engine 1.3.0 in place of 1.2.0.
+The balance has not moved beyond normal variation, no value was
+retuned, and the load test still meets its 50 ms target.
+
+### Balance
+
+| Table | December (1.2.0) | Now (1.3.0) |
+|---|---|---|
+| 4 seats, seeds 1 to 400 | winner 686, never-bid loses 96%, `ev` wins 39% | identical |
+| 6 seats, seeds 1 to 100 | winner 574, never-bid loses 94% | identical |
+| 4 seats with 2 regulars, seeds 1 to 100 | winner 569, regulars win 49% | identical |
+| 8 seats, seeds 1 to 100 | winner 559, never-bid loses 94% | winner 600, never-bid loses 96% |
+
+"Identical" means every number in the tables above came out the same.
+`ev` wins 41% of seeds 1 to 200 alone and 38% of seeds 201 to 400, so
+judge the 40% target on all 400.
+
+The 8-seat table now:
+
+100 matches. Median winner's coin 600; median spread 482; every seat's
+coin from 119 (10th percentile) to 511 (90th). Lots passed in: 0 of
+2100. Sets sold: 5, for 2130 coin.
+
+| Strategy | Matches won, December | Now | Average coin, December | Now | Change, with its standard error |
+|---|---:|---:|---:|---:|---:|
+| ev | 23 | 26 | 341 | 362 | +21 ± 15 |
+| sets | 18 | 20 | 318 | 329 | +11 ± 18 |
+| inspect | 24 | 19 | 329 | 316 | -14 ± 17 |
+| ev90 | 14 | 13 | 301 | 304 | +3 ± 8 |
+| inspect90 | 16 | 16 | 284 | 303 | +19 ± 14 |
+| never | 6 | 4 | 300 | 300 | 0 |
+| fixed40 | 6 | 4 | 300 | 300 | 0 |
+| cautious | 7 | 6 | 292 | 299 | +7 ± 5 |
+
+- **Cause:** the arrival spots from #145, not the engine or the
+  regulars' movement (#146). Engine 1.3.0 without #145 gives December's
+  8-seat table exactly. With #145, 29 of the 100 matches end differently.
+  In round 1 only one of the two inspecting bots gets its inspect in, and
+  the new spots often change which one. In the 16 seeds checked, every
+  match that changed had that swap.
+- **Size:** no change is as large as two standard errors. The median
+  winner's 95% range is 507 to 611 for December's matches and 539 to 630
+  now, so the two overlap.
+
+### Load
+
+The same command and settings as in December (96 bots, 20 minutes, server
+on two cores of a 4-core container; Node 24.24, Intel Xeon at 2.80 GHz).
+December's processor and Node version were not recorded, so December's
+code on 1.2.0 was run again on the same machine.
+
+| Run | Tick p50 with 12 matches | Highest p99 | Slowest tick | Memory | Seats taken | Errors |
+|---|---:|---:|---:|---:|---:|---:|
+| 1.2.0, December | about 7.7 ms | 14.3 ms | 30.8 ms | 258 MB | 124 | 0 |
+| 1.2.0, now | 8.4 ms | 19.8 ms | 67.5 ms | 460 MB | 127 | 0 |
+| 1.3.0, now | 13.9 ms | 22.4 ms | 53.2 ms | 467 MB | 135 | 0 |
+
+The slowest ticks came in the first half minute, while the bots logged in.
+
+- **Ticks: no sign that the engine is slower.** The two 20-minute runs came one
+  after the other, and the machine's speed drifts: in a second 1.2.0 run
+  the p50 at minute 5 was 6.8 ms, against 4.5 ms in the first. So the
+  versions were also run at the same time, 48 bots each for 5 minutes on
+  a core each, then with the cores swapped (up to 6 matches):
+
+  | Mean of the samples | p50 | p95 | p99 | Highest memory |
+  |---|---:|---:|---:|---:|
+  | First pair, 1.2.0 | 2.00 ms | 3.95 ms | 6.50 ms | 297 MB |
+  | First pair, 1.3.0 | 2.01 ms | 4.03 ms | 6.58 ms | 296 MB |
+  | Cores swapped, 1.2.0 | 2.05 ms | 3.87 ms | 6.49 ms | 297 MB |
+  | Cores swapped, 1.3.0 | 2.02 ms | 3.78 ms | 6.44 ms | 303 MB |
+
+  December's code on 1.2.0 beside the current game on 1.3.0 (one pair)
+  gave p50 1.94 and 2.03 ms, and p99 6.46 and 6.43 ms. The gap in
+  the 20-minute runs was already there at 4 and 6 matches, where these
+  pairs show none, so it came from the machine. Seven to twelve matches
+  at once were not compared side by side.
+- **Memory: over the 400 MB target, on both versions.** December's own
+  code uses 460 MB here, so neither the engine nor the game's changes
+  explain the rise from 258 MB. The Node version or the machine is the
+  likely reason; that was not checked. After minute 2.5 it grew by under
+  5% on 1.3.0, and it fits the 1 GB host in docs/operations.md.
+
+| Minute | Matches, 1.2.0 | 1.3.0 | p50 ms, 1.2.0 | 1.3.0 | p99 ms, 1.2.0 | 1.3.0 | Max ms, 1.2.0 | 1.3.0 | Memory MB, 1.2.0 | 1.3.0 |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 1 | 2 | 2 | 4.187 | 4.003 | 13.547 | 13.524 | 25.758 | 30.349 | 353 | 371 |
+| 2 | 2 | 2 | 3.131 | 3.587 | 5.95 | 6.382 | 10.913 | 9.94 | 434 | 444 |
+| 3.1 | 4 | 4 | 3.487 | 5.626 | 11.658 | 11.48 | 33.578 | 16.231 | 440 | 448 |
+| 4.1 | 4 | 4 | 4.179 | 5.621 | 6.939 | 8.075 | 9.473 | 13.966 | 441 | 449 |
+| 5.1 | 6 | 6 | 4.491 | 6.988 | 10.178 | 11.387 | 21.347 | 20.764 | 442 | 451 |
+| 6.2 | 7 | 6 | 4.277 | 7.141 | 7.974 | 10.375 | 9.592 | 12.978 | 442 | 451 |
+| 7.2 | 9 | 8 | 5.606 | 8.335 | 11.173 | 13.209 | 13.615 | 24.858 | 447 | 452 |
+| 8.2 | 10 | 8 | 6.08 | 9.072 | 12.202 | 12.996 | 18.841 | 22.48 | 448 | 453 |
+| 9.2 | 12 | 10 | 7.48 | 10.784 | 14.4 | 15.712 | 27.035 | 28.007 | 448 | 456 |
+| 10.3 | 12 | 10 | 8.063 | 11.278 | 15.532 | 16.451 | 26.839 | 18.7 | 448 | 456 |
+| 11.3 | 12 | 12 | 9.374 | 12.175 | 17.33 | 18.35 | 29.051 | 28.411 | 458 | 461 |
+| 12.3 | 12 | 12 | 8.124 | 14.916 | 15.833 | 19.68 | 19.633 | 27.825 | 458 | 461 |
+| 13.4 | 12 | 12 | 8.275 | 14.411 | 18.301 | 21.683 | 26.327 | 32.615 | 458 | 463 |
+| 14.4 | 12 | 12 | 8.601 | 15.29 | 19.1 | 21.746 | 25.933 | 36.324 | 459 | 463 |
+| 15.4 | 12 | 12 | 8.359 | 12.949 | 18.831 | 20.536 | 35.691 | 24.751 | 460 | 467 |
+| 16.4 | 12 | 12 | 8.451 | 14.813 | 16.281 | 21.388 | 22.853 | 26.196 | 460 | 467 |
+| 17.5 | 12 | 12 | 7.864 | 12.199 | 16.911 | 18.289 | 23.675 | 25.631 | 460 | 467 |
+| 18.5 | 12 | 12 | 7.132 | 14.702 | 15.105 | 21.23 | 20.323 | 28.211 | 460 | 467 |
+| 19.5 | 12 | 12 | 8.427 | 12.425 | 16.267 | 19.855 | 24.165 | 31.429 | 460 | 467 |
+| 20 | 12 | 12 | 12.35 | 12.836 | 19.026 | 17.997 | 29.43 | 27.055 | 460 | 467 |

@@ -7,7 +7,7 @@ moderators use. The deploy files are in `deploy/`; the engine's
 ## Running it
 
 The server needs a Linux host with 2 cores and 1 GB of memory: the load
-test ran 12 matches with 96 players on 2 cores at under 260 MB
+test ran 12 matches with 96 players on 2 cores in 260 to 470 MB
 (`docs/balance.md`, Load). Point a domain's A record at the host first, so
 Caddy can get a certificate.
 

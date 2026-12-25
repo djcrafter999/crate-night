@@ -427,8 +427,8 @@ and the notice board on the quay open the Logbook panel.
   Closing, no records, seats back to the quay); deploy, backups and
   restore are in docs/operations.md.
 - **Capacity:** one server on two cores runs the twelve hall copies R4
-  allows with 96 players, at a tick p99 of about 14 ms and under 260 MB
-  (`node tools/load.ts`, docs/balance.md, Load).
+  allows with 96 players, at a tick p99 of 14 to 22 ms and 260 to
+  470 MB, depending on the machine (`node tools/load.ts`, docs/balance.md, Load).
 - **No parties, guilds, trade or PvP.** The modules are off. Friends
   sign at the same table to play together.
 - **Information:** standings (R24), pads and drop-outs are public; an
