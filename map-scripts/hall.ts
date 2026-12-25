@@ -7,8 +7,6 @@ import type { MapBuilder } from '@flagstone-engine/schema';
  * The files in content/maps/hall/ are this script's output. To change the
  * map, edit this script, delete content/maps/hall/ and run:
  *   npx flagstone map script map-scripts/hall.ts
- * then set `"instancePolicy": "perMatch"` in content/maps/hall/map.json
- * again (R4; the map builder has no option for it).
  */
 
 /** Global tile IDs of `crate-night:ts_hall` (index + 1; art-scripts/hall.mjs). */
@@ -109,6 +107,7 @@ export default (b: MapBuilder): string => {
 
   hall.place({ id: 'start', type: 'spawn_point', x: 21, y: 24 });
   // The hall's music loops while players are in it (audio module; M5).
-  hall.props({ properties: { music: 'crate-night:mus_hall' } });
+  // Every match plays in its own copy of the hall (R4).
+  hall.props({ properties: { music: 'crate-night:mus_hall' }, instancePolicy: 'perMatch' });
   return 'Built the Customs Hall: stage, rail, 8 booths, dock floor with 4 plinths, pawn counter, collector, the door.';
 };

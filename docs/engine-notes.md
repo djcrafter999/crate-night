@@ -43,9 +43,10 @@ v1.3.0 server API (`ServerContext` in `@flagstone-engine/server`).
   walker in front of it. The game needed no change.
 - **1.3.0 saves** write only what changed on a map. The saved format is
   the same, so existing worlds load as before.
-- **Still open:** moving a spawned entity from server code (no API in
-  1.3.0; keep the despawn and respawn workaround) and per-copy item
-  data (the logbook workaround stands).
+- **Moving a spawned entity** needs no engine change: setting its
+  `Position` moves it (checked on 1.3.0; see "Moving a figure without
+  the npc module").
+- **Still open:** per-copy item data (the logbook workaround stands).
 
 ## Modules
 
@@ -151,14 +152,14 @@ approach fails a test._
 ### Moving a figure without the npc module
 
 - **Needed for:** regulars stepping on and off their pads, M3.
-- **Workaround in the game:** despawn the figure and spawn it again
-  one tile over (the brief's documented workaround for moving placed
-  objects); the change is a single step and reads fine.
-- **Engine issue draft:** "Move a spawned entity one tile from server
-  code." Games without the npc module still need to move entities
-  they spawned (figures, crates, carts). A server API to step a spawned
-  entity to an adjacent free tile, with the normal movement broadcast,
-  would avoid despawn and respawn flicker.
+- **In v1.3.0:** not a gap. Setting the `Position` of an entity the
+  game spawned moves it at once: it keeps its id, every player sees the
+  move, the tile it leaves is free and the new one is taken. The engine
+  does not check that the new tile is free; the game must.
+- **What the game does:** `modules/auction/regulars-part.ts` moves a
+  regular's figure between its booth's pad and back tile this way
+  (`tests/regular-figures.test.ts`). It used to despawn the figure and
+  spawn it again. No engine issue needed.
 
 ### Per-copy item data
 

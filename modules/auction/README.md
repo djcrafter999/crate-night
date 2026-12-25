@@ -86,7 +86,8 @@ Every time is in ms and counted in ticks by the server. Tests shorten them.
 - The quay's pads are tagged `sign` and `table_a` or `table_b`. When a
   table's countdown ends the module creates the hall copy `match-<n>`,
   seats the players (stake, empty bag) and moves them in at the
-  gathering spot; the Gathering starts on the copy's first tick.
+  gathering spot, each in the column of its own booth over two rows, so
+  no two names overlap; the Gathering starts on the copy's first tick.
 - The instance policy `perMatch` (set on the hall's `map.json`) answers a
   seated character with its match's key and anyone else with no copy, so
   a portal or teleport into the hall fails and a login goes to the quay.
@@ -111,8 +112,8 @@ strategy's ceiling, whether it enters); `regulars-part.ts` plays the
 regular seats of a match from the lot's hints alone: in at the Call,
 out once the next price would pass the ceiling, a sealed bid in the
 Last Lot, everything sold at each Sell break and Last Call. A regular's
-seat entity is a purse (name, bag, coin); its figure is spawned on its
-pad or back tile. Short tables (2 or 3 signed for `regularsAfterMs`)
+seat entity is a purse (name, bag, coin); its figure is moved
+between its pad and back tile. Short tables (2 or 3 signed for `regularsAfterMs`)
 take regulars in seating order up to `minSeats`; `auction:table` lists
 them as `regulars`.
 

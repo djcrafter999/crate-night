@@ -28,7 +28,7 @@ wall, both from 0. A brick wall runs round the edge.
 | Dock floor | x 5-38, y 13-29 | Open floor. Four plinths (block walking) at (12, 18), (18, 18), (25, 18), (31, 18), numbered 1-4 for the round's lots, and the Last Lot stand, a fifth plinth at (21, 18) (`last_lot_stand`, M2), where the Quiet Crate stands for its Preview. Steady dust emitters over the floor. |
 | Pawn counter | Counter x 40, y 16-20; keeper at (41, 18) | Counter tiles block walking; `crate-night:fig_penhallow` behind, in a nook walled at y 15 and 21 (x 40-42). Five trigger tiles at x 39, y 16-20, tagged `pawn`. |
 | Collector's table | Table x 3, y 16-20; keeper at (2, 18) | Table tiles block walking; `crate-night:fig_oyelaran`, in a nook walled at y 15 and 21 (x 1-3). Five trigger tiles at x 4, y 16-20, tagged `collector` (do nothing before M4). |
-| Gathering spot | Around (21, 24) | Where seats appear in their hall copy at match start. (M1 and M2 also had a signing table at x 18-25, y 27; it moved to the quay in M3.) |
+| Gathering spot | (x, 23) for odd booths and (x, 24) for even ones, at each booth's x | Where seats appear in their hall copy at match start, each in the column of its own booth, so no two names overlap. (M1 and M2 also had a signing table at x 18-25, y 27; it moved to the quay in M3.) |
 | Door | (21-22, 31) | Closed (blocks, tag `door_closed`) through a match; the auction module opens it at Closing (tag `door`), and a seat stepping on it goes back to the quay beside its table (R6). |
 
 ### Quay layout
@@ -48,9 +48,8 @@ wall, both from 0. A brick wall runs round the edge.
 The npc module is off: there are no monsters and no NPC behaviours.
 People in the hall are **figures**, a placed entity type of the
 `auction` module (a sprite, a name over the head, and a line set). They
-do not walk; regulars move only between their booth's two tiles (by
-despawn and spawn one tile over if the module cannot move an entity
-directly).
+do not walk; regulars move only between their booth's two tiles, in one
+step.
 
 | Id | Name | Faction | Behaviour | Stats sketch | Loot | Where | Milestone |
 |----|------|---------|-----------|--------------|------|-------|-----------|
