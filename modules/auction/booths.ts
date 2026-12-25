@@ -2,7 +2,7 @@ import { type MapInstance, Position as PositionDef } from '@flagstone-engine/sim
 import type { Match, MatchParts, Seat } from './match.ts';
 import { cellsTagged } from './tiles.ts';
 
-/** One booth (R14): its pad, its back tile, and the floor tile in front of it. */
+/** One booth (R14): its pad, its back tile, and the floor tile where its seat comes out, near enough to the plinths that they are in view. */
 export interface Booth {
   readonly n: number;
   readonly pad: { x: number; y: number; floor: number };
@@ -15,7 +15,7 @@ export function boothsOf(hall: MapInstance): Booth[] {
   const backs = cellsTagged(hall, 'booth_back');
   return cellsTagged(hall, 'pad').map((pad, i) => {
     const back = backs.find((b) => b.x === pad.x && b.floor === pad.floor) ?? { ...pad, y: pad.y + 1 };
-    return { n: i + 1, pad, back, exit: { ...back, y: back.y + 2 } };
+    return { n: i + 1, pad, back, exit: { ...back, y: back.y + 4 } };
   });
 }
 

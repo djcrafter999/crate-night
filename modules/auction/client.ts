@@ -35,6 +35,8 @@ const RULES_CARD = 'crate-night:lines_rules_card';
 /** The credits: one line per CREDITS.md row (content/lines/lines_credits.json, #65). */
 const CREDITS = 'crate-night:lines_credits';
 const BOX = CARD;
+/** The phases with nothing to look at on the stage or the dock: the lot board shows every result's contents. */
+const BREAKS: ReadonlySet<Phase | undefined> = new Set<Phase | undefined>(['sell_break', 'last_call', 'closing']);
 
 type Line = string | { text: string; css?: string };
 /** Replaces an element's lines when they change. */
@@ -140,23 +142,6 @@ export const auction = defineClient(auctionModule, (ctx) => {
   });
   const inMatch = () => phase !== null && phase.phase !== 'closing' && inHall();
 
-  /** The clock board, once mounted: the lot board moves below it where the window is too narrow for both. */
-  let clockBoard: HTMLElement | null = null;
-  const keepClear = (el: HTMLElement): void => {
-    const place = (): void => {
-      el.style.marginTop = '';
-      if (clockBoard === null) return;
-      const board = clockBoard.getBoundingClientRect();
-      const mine = el.getBoundingClientRect();
-      if (board.width === 0 || mine.width === 0 || mine.right <= board.left || mine.left >= board.right) return;
-      el.style.marginTop = `${Math.ceil(board.bottom - mine.top) + 6}px`;
-    };
-    const sizes = new ResizeObserver(place);
-    sizes.observe(el);
-    sizes.observe(document.documentElement);
-    if (clockBoard !== null) sizes.observe(clockBoard);
-  };
-
   // The clock board (top centre): the lot, its hints, the price in large type, and who is still in.
   // Laid out wide and low (text left, price right) so the lot stand on the stage stays in view from the booths.
   ctx.panel({
@@ -171,7 +156,6 @@ export const auction = defineClient(auctionModule, (ctx) => {
       const big = document.createElement('div');
       big.style.cssText = 'text-align:center;line-height:1.1';
       el.append(text, big);
-      clockBoard = el;
       const last = { key: '' };
       const lastBig = { key: '' };
       ctx.onFrame(() => {
@@ -216,20 +200,22 @@ export const auction = defineClient(auctionModule, (ctx) => {
     },
   });
 
-  // Standings (left): every seat's coin and lots won; seats out of the lot greyed (R24).
+  // Standings (left): every seat's coin and lots won; seats out of the lot greyed (R24). Kept low: with eight seats it
+  // must end above the row Vole and the lot stand on, which is behind it from booth 8 in a window 768 px high.
   ctx.panel({
     id: 'auction:standings',
     title: 'Standings',
     hud: true,
     position: 'top-left',
     mount(el) {
-      el.style.cssText = `${BOX};min-width:170px`;
+      el.style.cssText = `${BOX};min-width:220px;padding:4px 10px`;
       el.hidden = true;
       const text = document.createElement('div');
+      text.style.lineHeight = '14px';
       // R31: leaving the match, in two clicks with a pause between them (no browser dialog): the seat stays in the standings.
       const leave = document.createElement('button');
       leave.dataset.action = 'leave';
-      leave.style.cssText = 'margin-top:6px;font-size:11px';
+      leave.style.cssText = 'position:absolute;top:3px;right:8px;font-size:11px';
       confirmButton(leave, { label: 'Leave the match', again: 'Click again to leave', confirmed: () => void ctx.command('/auction-leave') });
       el.append(text, leave);
       const last = { key: '' };
@@ -238,10 +224,10 @@ export const auction = defineClient(auctionModule, (ctx) => {
         el.hidden = !shown;
         leave.hidden = !inMatch();
         if (!shown) return lines(text, [], last);
-        const rows: Line[] = [{ text: 'Standings', css: `font-weight:bold;color:${GOLD}` }];
+        const rows: Line[] = [{ text: 'Standings', css: `font-weight:bold;color:${GOLD};line-height:16px` }];
         for (const s of [...standings].sort((a, b) => b.coin - a.coin || b.lots - a.lots))
           rows.push({
-            text: `${s.booth}. ${s.name}${s.title === undefined ? '' : ` (${s.title})`}: ${s.coin} coin, ${s.lots} lot${s.lots === 1 ? '' : 's'}${s.away === 'left' ? ' (left)' : s.away === 'away' ? ' (away)' : ''}`,
+            text: `${s.name}${s.name === myName() ? ' (you)' : ''}${s.title === undefined ? '' : `, ${s.title}`}: ${s.coin} coin, ${s.lots} lot${s.lots === 1 ? '' : 's'}, booth ${s.booth}${s.away === 'left' ? ' (left)' : s.away === 'away' ? ' (away)' : ''}`,
             css: s.away !== undefined || s.inLot === false ? `color:${MUTED}` : s.inLot === true ? `color:${PROFIT};font-weight:bold` : '',
           });
         lines(text, rows, last);
@@ -250,16 +236,15 @@ export const auction = defineClient(auctionModule, (ctx) => {
     },
   });
 
-  // The lot board (right): this round's lots with their hints, then each lot's result; the last 4 results stay.
+  // The lot board (bottom right, where the stage never is: at the top it hid the lot from booths 1 and 2): this round's lots with their hints, then each lot's result; the last 4 results stay.
   ctx.panel({
     id: 'auction:lots',
     title: 'Lot board',
     hud: true,
-    position: 'top-right',
+    position: 'bottom-right',
     mount(el) {
       el.style.cssText = `${BOX};min-width:220px;max-width:270px;font-size:12px`;
       el.hidden = true;
-      keepClear(el);
       const last = { key: '' };
       ctx.onFrame(() => {
         if (!inMatch() && phase?.phase !== 'closing') return lines(el, [], last);
@@ -285,6 +270,8 @@ export const auction = defineClient(auctionModule, (ctx) => {
                 : `${x.round > ctx.config.rounds ? 'Last Lot' : `R${x.round} lot ${x.lot}`}: ${x.winner} paid ${x.price}${x.duty === undefined ? '' : ` + ${x.duty} duty`}, worth ${x.value} (${signed(x.profit)})`,
             css: x.winner === null ? `color:${MUTED}` : x.profit >= 100 ? `color:${GOLD};font-weight:bold` : x.profit >= 0 ? `color:${PROFIT}` : `color:${LOSS}`,
           });
+          // Older contents only while selling and at Closing: the short board leaves the dock's crates in view.
+          if (x !== recent[0] && !BREAKS.has(phase?.phase)) continue;
           rows.push({ text: `   ${x.contents.map((c) => `${c.count > 1 ? `${c.count} x ` : ''}${c.name}`).join(', ')}`, css: `color:${MUTED_SMALL};font-size:11px` });
         }
         lines(el, rows, last);
