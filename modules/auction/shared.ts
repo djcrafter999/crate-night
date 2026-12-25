@@ -228,6 +228,8 @@ export const TableEvent = defineEvent({
     pads: z.number().int(),
     /** Server tick the countdown ends at, or null when there is none. */
     startsAt: z.number().int().nullable(),
+    /** Server tick house regulars fill the empty seats at if nobody else signs (R3), or null when they are not on their way. */
+    fillsAt: z.number().int().nullable(),
     /** Every hall copy is in use: the table waits for one to end (R4). */
     full: z.boolean(),
     /** House regulars taking the empty seats (R3), in seating order. */

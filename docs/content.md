@@ -36,7 +36,7 @@ wall, both from 0. A brick wall runs round the edge.
 | Area | Where | What |
 |------|-------|------|
 | Customs House front | x 0-39, y 0-2 | Brick front with the doors at (19-20, 1) (decorative; the hall is reached by signing). Lamps every 6 tiles. |
-| Spawn | (20, 12) | Start position. |
+| Spawn | (20, 9) | Start position: between the two tables, with Minnow and the notice board in view. |
 | Signing table A | Pads x 8-15, y 8 | Eight pads tagged `sign`, table A. |
 | Signing table B | Pads x 24-31, y 8 | Eight pads tagged `sign`, table B. |
 | Notice board | (20, 4), blocks walking | Clicking it opens the rules card and (M5) the Logbook panel with best nights. `crate-night:fig_minnow` stands at (18, 5). |

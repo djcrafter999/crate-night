@@ -58,6 +58,7 @@ export function signingTable(
     signed: [...onPad.entries()].sort((a, b) => a[0] - b[0]).map(([, id]) => nameOf(id)),
     pads: pads.length,
     startsAt,
+    fillsAt: shortSince === null || regularSeats > 0 ? null : shortSince + world.ticksFor(config.regularsAfterMs),
     full: full(),
     regulars: regularNames(),
   });

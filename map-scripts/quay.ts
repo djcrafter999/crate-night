@@ -83,7 +83,8 @@ export default (b: MapBuilder): string => {
   for (const x of [3, 9, 15, 24, 30, 36]) quay.set(x, 19, BOLLARD);
   quay.rect(0, 20, 40, 4, WATER);
 
-  quay.place({ id: 'start', type: 'spawn_point', x: 20, y: 12 });
+  // Near enough to Minnow and the notice board that both are in the first view, even with only 11 rows showing.
+  quay.place({ id: 'start', type: 'spawn_point', x: 20, y: 9 });
   // A flickering mote emitter on every lamp, and the quay's music (M5).
   for (const x of LAMP_XS) quay.place({ id: `lamp_${x}`, type: 'emitter', x, y: 3, props: { particles: 'crate-night:p_lamp' } });
   quay.props({ properties: { music: 'crate-night:mus_quay' } });

@@ -1,6 +1,6 @@
 [
   {"id":"fig_minnow","type":"figure","x":18,"y":5,"props":{"name":"Minnow","sprite":"crate-night:spr_figures","animation":"minnow","lines":"crate-night:lines_minnow"}},
-  {"id":"start","type":"spawn_point","x":20,"y":12},
+  {"id":"start","type":"spawn_point","x":20,"y":9},
   {"id":"lamp_2","type":"emitter","x":2,"y":3,"props":{"particles":"crate-night:p_lamp"}},
   {"id":"lamp_8","type":"emitter","x":8,"y":3,"props":{"particles":"crate-night:p_lamp"}},
   {"id":"lamp_14","type":"emitter","x":14,"y":3,"props":{"particles":"crate-night:p_lamp"}},

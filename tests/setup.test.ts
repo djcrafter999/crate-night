@@ -12,7 +12,7 @@ scenario('a new character has a 30-slot bag, no coin, and no RPG intents', async
   const alice = await world.bot('alice');
   const id = alice.self().id as EntityId;
   expect(alice.mapId()).toBe('crate-night:quay');
-  expect([alice.self().x, alice.self().y]).toEqual([20, 12]);
+  expect([alice.self().x, alice.self().y]).toEqual([20, 9]);
   expect(alice.self().get(Bag)?.slots).toHaveLength(30);
   expect(inventory.currency(id)).toBe(0);
   expect(inventory.config.currency.name).toBe('coin');

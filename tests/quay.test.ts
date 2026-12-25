@@ -25,7 +25,7 @@ scenario('the quay has its areas where content.md puts them', async (t) => {
   }
   // The notice board blocks walking; the spawn is free; the water is not walkable.
   expect(blocked(20, 4)).toBe(true);
-  expect(blocked(20, 12)).toBe(false);
+  expect(blocked(20, 9)).toBe(false);
   for (let x = 0; x < 40; x++) for (let y = 20; y <= 23; y++) expect(blocked(x, y), `water at ${x},${y}`).toBe(true);
 });
 
