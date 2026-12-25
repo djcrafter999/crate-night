@@ -29,9 +29,10 @@ const QUAY = 'crate-night:quay' as MapId;
 /**
  * Where seats appear in their hall copy (content.md, Hall layout: the gathering spot): the column of their
  * booth, odd booths on the first row and even ones on the second, so seats on one row stand four tiles
- * apart and no two names overlap (#108).
+ * apart and no two names overlap (#108). Two and three tiles from the plinths, so the crates of the first
+ * Preview are in view in a window 768 px high.
  */
-const GATHERING_ROWS = [23, 24] as const;
+const GATHERING_ROWS = [20, 21] as const;
 const gatheringSpot = (booth: Booth) => ({ x: booth.pad.x, y: GATHERING_ROWS[booth.n % 2 === 1 ? 0 : 1], floor: booth.pad.floor });
 /** The quay's two signing tables (content.md, Quay layout), and where their seats come back to after Closing (R6). */
 const TABLES = [

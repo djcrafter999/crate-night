@@ -19,7 +19,7 @@ scenario('R14: seats go into their own booths after the Preview and out to the f
   for (const [i, b] of players.entries()) expect(b.self().x).toBe(BOOTH_X[booth(i) - 1]);
   await untilPhase(world, 'sell_break', 1);
   await world.advance({ ticks: 2 });
-  for (const [i, b] of players.entries()) expect([b.self().x, b.self().y], b.self().name).toEqual([BOOTH_X[booth(i) - 1], 12]);
+  for (const [i, b] of players.entries()) expect([b.self().x, b.self().y], b.self().name).toEqual([BOOTH_X[booth(i) - 1], 14]);
 });
 
 scenario('R14: a bot in booth 2 cannot reach booth 3\'s pad, or leave its booth', async (t) => {

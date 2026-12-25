@@ -21,14 +21,14 @@ wall, both from 0. A brick wall runs round the edge.
 
 | Area | Where | What |
 |------|-------|------|
-| Stage | x 14-29, y 2-6 | Raised stage floor. Vole's lectern at (19, 6) with `crate-night:fig_vole`; Harrow's gallery at (27, 6) with `crate-night:fig_harrow` (from M2); the lot stand at (21, 7), where the current lot's crate entity sits during Call, Clock and Reveal. All three are near the rail so that they are in view from the booths in a window 768 px high. Walls at x 13 and 30 (y 1-7) and the rail close it off from the floor. |
+| Stage | x 14-29, y 2-6 | Raised stage floor. Vole's lectern at (18, 7) with `crate-night:fig_vole`; Harrow's gallery at (23, 6) with `crate-night:fig_harrow` (from M2); the lot stand at (21, 7), where the current lot's crate entity sits during Call, Clock and Reveal. All three are near the rail and the middle, so that they are in view from every booth in a window 1366 x 768. Walls at x 13 and 30 (y 1-7) and the rail close it off from the floor. |
 | Rail | x 13-30, y 8 | Rail tiles: block walking, not sight. |
 | Booths | x 14, 16, 18, 20, 22, 24, 26, 28; y 9-10 | Booth n (1 to 8, west to east): pad at (x, 9) tagged `pad` with booth number n; back tile at (x, 10) tagged `booth_back`. Walls at the odd x from 13 to 29 on y 9-10, and a back wall on y 11 from x 13 to 29. Booths are reachable only by the auction module's transfer (R14). |
-| Booth exits | (x, 12) for each booth's x | Hall floor tile where a seat lands when leaving its booth. |
+| Booth exits | (x, 14) for each booth's x | Hall floor tile where a seat lands when leaving its booth, with the plinths in view. |
 | Dock floor | x 5-38, y 13-29 | Open floor. Four plinths (block walking) at (12, 18), (18, 18), (25, 18), (31, 18), numbered 1-4 for the round's lots, and the Last Lot stand, a fifth plinth at (21, 18) (`last_lot_stand`, M2), where the Quiet Crate stands for its Preview. Steady dust emitters over the floor. |
 | Pawn counter | Counter x 40, y 16-20; keeper at (41, 18) | Counter tiles block walking; `crate-night:fig_penhallow` behind, in a nook walled at y 15 and 21 (x 40-42). Five trigger tiles at x 39, y 16-20, tagged `pawn`. |
 | Collector's table | Table x 3, y 16-20; keeper at (2, 18) | Table tiles block walking; `crate-night:fig_oyelaran`, in a nook walled at y 15 and 21 (x 1-3). Five trigger tiles at x 4, y 16-20, tagged `collector` (do nothing before M4). |
-| Gathering spot | (x, 23) for odd booths and (x, 24) for even ones, at each booth's x | Where seats appear in their hall copy at match start, each in the column of its own booth, so no two names overlap. (M1 and M2 also had a signing table at x 18-25, y 27; it moved to the quay in M3.) |
+| Gathering spot | (x, 20) for odd booths and (x, 21) for even ones, at each booth's x | Where seats appear in their hall copy at match start, each in the column of its own booth, so no two names overlap, with the plinths in view. (M1 and M2 also had a signing table at x 18-25, y 27; it moved to the quay in M3.) |
 | Door | (21-22, 31) | Closed (blocks, tag `door_closed`) through a match; the auction module opens it at Closing (tag `door`), and a seat stepping on it goes back to the quay beside its table (R6). |
 
 ### Quay layout

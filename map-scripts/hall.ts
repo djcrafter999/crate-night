@@ -25,7 +25,7 @@ const DOOR = 13;
 /** The door when open (set by the auction module in a hall copy at Closing). */
 export const DOOR_OPEN = 14;
 
-/** Booth n (1 to 8, west to east) has its pad at (x, 9), its back at (x, 10) and its exit at (x, 12). */
+/** Booth n (1 to 8, west to east) has its pad at (x, 9), its back at (x, 10) and its exit at (x, 14). */
 export const BOOTH_X = [14, 16, 18, 20, 22, 24, 26, 28] as const;
 /** Plinths of lots 1 to 4 on the dock floor. */
 export const PLINTHS = [
@@ -49,19 +49,21 @@ export default (b: MapBuilder): string => {
   hall.rect(13, 1, 1, 7, WALL).rect(30, 1, 1, 7, WALL);
   // The lot stand and the figures are near the rail: the engine always shows 12 rows of tiles at least, and with only
   // 12 (a 768 px high window) the back of the stage is out of view, or behind the clock board, from the booths (#151).
+  // Such a window is about 21 tiles wide, so only x 18 to 24 is in view from both booth 1 and booth 8. Vole and the lot
+  // stand by the rail, below the standings from booth 8; three tiles and one row keep the names apart.
   hall.place({ id: 'lot_stand', type: 'stage_crate', x: 21, y: 7 });
   hall.place({
     id: 'fig_vole',
     type: 'figure',
-    x: 19,
-    y: 6,
+    x: 18,
+    y: 7,
     props: { name: 'Augustin Vole', sprite: 'crate-night:spr_figures', animation: 'vole', lines: 'crate-night:lines_vole_tips' },
   });
 
   hall.place({
     id: 'fig_harrow',
     type: 'figure',
-    x: 27,
+    x: 23,
     y: 6,
     props: { name: 'Inspector Corwin Harrow', sprite: 'crate-night:spr_figures', animation: 'harrow', lines: 'crate-night:lines_harrow' },
   });

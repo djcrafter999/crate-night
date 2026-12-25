@@ -461,10 +461,11 @@ nights). Settings are in `docs/engine-notes.md`.
 - **Clock board** (HUD, top centre, wide and low so the lot stand stays
   in view from the booths): current lot number, hints, the price in
   large type, a step bar, and who is still in.
-- **Lot board** (panel, right): the round's 4 lots with hints, then
-  each lot's result; the last 4 results stay visible.
-- **Standings** (HUD, left): every seat's name, title, coin and lots
-  won; out-of-lot seats greyed.
+- **Lot board** (panel, bottom right, clear of the stage): the round's 4 lots with hints, then
+  each lot's result; the last 4 results stay visible, with the newest
+  one's contents (all four's in the breaks and at Closing).
+- **Standings** (HUD, left): every seat's name, title, coin, lots won
+  and booth, the player's own marked; out-of-lot seats greyed.
 - **Hint card** (popup on clicking a crate in Preview) with the Inspect (key E)
   button and its 2 s progress ring.
 - **Bid panel** (Last Lot only): a number field, plus and minus 5

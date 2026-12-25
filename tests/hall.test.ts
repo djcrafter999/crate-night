@@ -1,3 +1,4 @@
+import type { MapId } from '@flagstone-engine/schema';
 import { scenario } from '@flagstone-engine/testkit';
 import { expect } from 'vitest';
 import { BOOTH_X, PLINTHS } from '../map-scripts/hall.ts';
@@ -51,4 +52,24 @@ scenario('a bot on the hall floor cannot walk into a booth or across the rail', 
   await world.advance({ ms: 400 });
   expect(alice.self().y).toBe(9);
   expect((await alice.moveTo(29, 7)).ok).toBe(false);
+});
+
+/**
+ * What a 1366 x 768 window shows around a player: the engine zooms to at least 12 rows of tiles, so 12 rows and 21.3
+ * columns at 64 px a tile. A tile is wholly in view up to 5 rows and 10 columns away.
+ */
+const ROWS = 5;
+const COLUMNS = 10;
+
+scenario('In a 1366 x 768 window Vole, Harrow and the lot are in view from every booth, and the crates from where seats stand', async (t) => {
+  const world = await t.startGame(game);
+  const placed = world.server.world.project.maps.get('crate-night:hall' as MapId)!.entities;
+  const at = (id: string) => placed.find((e) => e.id === id)!;
+  for (const id of ['fig_vole', 'fig_harrow', 'lot_stand'])
+    for (const x of BOOTH_X) {
+      expect(Math.abs(at(id).x - x), `${id} from the booth at x ${x}`).toBeLessThanOrEqual(COLUMNS);
+      expect(10 - at(id).y, `${id} from a booth's back tile`).toBeLessThanOrEqual(ROWS);
+    }
+  // The gathering spots (y 20 and 21) and the booth exits (y 14) see the plinths' row.
+  for (const y of [14, 20, 21]) expect(Math.abs(at('plinth_1').y - y), `the plinths from row ${y}`).toBeLessThanOrEqual(ROWS);
 });

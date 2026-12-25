@@ -22,5 +22,5 @@ scenario('R6: a full table arrives in the hall spread out, each seat in its boot
   for (const [i, a] of at.entries())
     for (const b of at.slice(i + 1)) if (a.y === b.y) expect(Math.abs(a.x - b.x)).toBeGreaterThanOrEqual(4);
   // Everyone is still at the gathering spot, clear of the plinths and the door.
-  for (const p of at) expect(Math.abs(p.y - 24)).toBeLessThanOrEqual(1);
+  for (const p of at) expect(Math.abs(p.y - 21)).toBeLessThanOrEqual(1);
 }, 60_000);
