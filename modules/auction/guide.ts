@@ -28,8 +28,8 @@ export interface LineView {
   readonly onPad: boolean;
   /** The player is still in the lot on the clock. */
   readonly inLot: boolean;
-  /** This lot's result, in a Reveal: did the player win it, and what is it worth. */
-  readonly result: { readonly mine: boolean; readonly value: number } | null;
+  /** This lot's result, in a Reveal: did the player win it, what did the winner pay (duty included), and what is it worth. */
+  readonly result: { readonly mine: boolean; readonly paid: number; readonly value: number } | null;
   /** Another lot of this round is still to be called. */
   readonly moreLots: boolean;
   /** The player has used their inspect in this Preview. */
@@ -66,7 +66,7 @@ export function matchLine(v: LineView): string {
     case 'clock':
       return v.inLot ? 'You are in. S steps back and out. The last one on wins.' : 'You are out of this lot. Wait for the next call.';
     case 'reveal': {
-      const won = v.result?.mine === true ? `You won it! Worth ${v.result.value}: sell it at the break.` : '';
+      const won = v.result?.mine === true ? `You won it for ${v.result.paid}, and it is worth ${v.result.value}. Sell it at the break.` : '';
       // A winner is still on the pad, and so in the next lot unless they step back (R15).
       const back = v.onPad && v.moreLots ? 'Press S to step back, or you are in the next lot too.' : '';
       return [won, back].filter((s) => s !== '').join(' ');
@@ -84,7 +84,7 @@ export function matchLine(v: LineView): string {
     case 'sealed_bid':
       return v.bid === null ? 'Set your bid at the lower right, then press B. The highest bid wins and pays it.' : `Your bid is ${v.bid}. You can change it until time is up.`;
     case 'last_reveal':
-      return v.result?.mine === true ? `You won it! Worth ${v.result.value}: sell it at Last Call.` : '';
+      return v.result?.mine === true ? `You won it for ${v.result.paid}, and it is worth ${v.result.value}. Sell it at Last Call.` : '';
     case 'closing':
       return closingLine(v);
   }

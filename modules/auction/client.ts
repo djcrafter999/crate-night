@@ -166,7 +166,7 @@ export const auction = defineClient(auctionModule, (ctx) => {
       phase: now,
       onPad: at !== undefined && Math.round(at.y) === PAD_ROW,
       inLot: me !== undefined && clock?.in.includes(me) === true,
-      result: result === undefined || result.round !== inRound || result.lot !== lot ? null : { mine: result.winner === me, value: result.value },
+      result: result === undefined || result.round !== inRound || result.lot !== lot ? null : { mine: result.winner === me, paid: result.price + (result.duty ?? 0), value: result.value },
       moreLots: round !== null && lot < round.lots.length,
       inspected: [...counts.keys()].some((k) => k.startsWith(`${inRound}/`)),
       cargo: countItems(bag, (item) => (ctx.use('inventory').item(item)?.value ?? 0) > 0),
@@ -298,7 +298,7 @@ export const auction = defineClient(auctionModule, (ctx) => {
           for (const l of r.lots) {
             const done = results.some((x) => x.round === r.round && x.lot === l.lot);
             rows.push({
-              text: r.round > ctx.config.rounds ? `The Quiet Crate: ${l.size}, ${l.stencil}, ${l.weight} kg (packed with straw), ${smell(l.smell)}` : `${l.lot}. ${l.size} ${l.stencil}, ${l.weight} kg, ${smell(l.smell)}${l.peek === undefined ? '' : `; peek: ${l.peek}`}`,
+              text: `${r.round > ctx.config.rounds ? `The Quiet Crate: ${l.size}, ${l.stencil}, ${l.weight} kg (packed with straw), ${smell(l.smell)}` : `${l.lot}. ${l.size} ${l.stencil}, ${l.weight} kg, ${smell(l.smell)}${l.peek === undefined ? '' : `; peek: ${l.peek}`}`}${counted(r.round, l.lot)}`,
               css: done ? `color:${MUTED};text-decoration:line-through` : l.lot === phase.lot ? `color:${GOLD}` : '',
             });
           }
@@ -330,6 +330,11 @@ export const auction = defineClient(auctionModule, (ctx) => {
   /** The inspect under way: the crate and when it started (client ms), or null. */
   let leaning: { crate: number; key: string; since: number; at: { x: number; y: number } } | null = null;
   let refusal = '';
+  /** What this player's inspect told them of a lot, for the lot board, or nothing. */
+  const counted = (inRound: number, lot: number): string => {
+    const n = counts.get(`${inRound}/${lot}`);
+    return n === undefined ? '' : `; you counted ${n}`;
+  };
   ctx.on(InspectEvent, (r) => {
     counts.set(`${r.round}/${r.lot}`, r.items);
     leaning = null;
@@ -436,6 +441,8 @@ export const auction = defineClient(auctionModule, (ctx) => {
   }, 5);
   ctx.on(PhaseEvent, (p) => {
     if (p.phase === 'gathering') counts.clear();
+    // Into the booths: the card would cover the far ones in a small window, and what it says is on the lot board.
+    if ((p.phase === 'call' && p.lot === 1) || p.phase === 'sealed_bid') hintCard.close();
   });
 
   // The collector's panel (R34): on a collector tile in a selling phase, every set with the items held, and Sell Set when one is complete.

@@ -45,10 +45,10 @@ test('R15 to R17: the match line says how to get into a lot, that you are in, an
 });
 
 test('R15, R22: a winner hears what the crate is worth, and that staying on the pad bids on the next lot', () => {
-  const won = { mine: true, value: 153 };
-  expect(line({ phase: 'reveal', onPad: true, result: won })).toBe('You won it! Worth 153: sell it at the break. Press S to step back, or you are in the next lot too.');
-  expect(line({ phase: 'reveal', onPad: true, result: won, moreLots: false })).toBe('You won it! Worth 153: sell it at the break.');
-  expect(line({ phase: 'reveal', result: { mine: false, value: 153 } })).toBe('');
+  const won = { mine: true, paid: 120, value: 153 };
+  expect(line({ phase: 'reveal', onPad: true, result: won })).toBe('You won it for 120, and it is worth 153. Sell it at the break. Press S to step back, or you are in the next lot too.');
+  expect(line({ phase: 'reveal', onPad: true, result: won, moreLots: false })).toBe('You won it for 120, and it is worth 153. Sell it at the break.');
+  expect(line({ phase: 'reveal', result: { mine: false, paid: 120, value: 153 } })).toBe('');
 });
 
 test('R25, R36, R7: in a selling phase the match line sends a player with cargo to the counter', () => {

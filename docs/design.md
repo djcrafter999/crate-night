@@ -465,10 +465,11 @@ nights). Settings are in `docs/engine-notes.md`.
   night ended and where they came (`modules/auction/guide.ts`).
 - **Lot board** (panel, bottom right, clear of the stage): the round's 4 lots with hints, then
   each lot's result; the last 4 results stay visible, with the newest
-  one's contents (all four's in the breaks and at Closing).
+  one's contents (all four's in the breaks and at Closing), and a lot you inspected
+  shows your count.
 - **Standings** (HUD, left): every seat's name, title, coin, lots won
   and booth, the player's own marked; out-of-lot seats greyed.
-- **Hint card** (popup on clicking a crate in Preview) with the Inspect (key E)
+- **Hint card** (popup on clicking a crate in Preview, closed when the booths open) with the Inspect (key E)
   button and its 2 s progress ring.
 - **Bid panel** (Last Lot only): a number field, plus and minus 5
   buttons (keys - and =), a Bid button (key B), the seat's coin and own
