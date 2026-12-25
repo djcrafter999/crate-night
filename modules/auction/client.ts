@@ -10,7 +10,7 @@ import { Record as LogbookRecord } from '../logbook/shared.ts';
 import { confirmButton } from './confirm.ts';
 import { countItems, matchLine, tableLines, TWIST_TEXT } from './guide.ts';
 import { BRASS, BRASS_LIGHT, BRASS_NUMERAL, CARD, GOLD, INK, installLoginTheme, installTheme, LOSS, MUTED, PROFIT, TWIST } from './theme.ts';
-import { BOARD_TEXT, boardPlace } from './layout.ts';
+import { BOARD_TEXT, boardPlace, lotsHeight } from './layout.ts';
 import {
   auctionModule,
   ClockEvent,
@@ -47,6 +47,8 @@ const RULES_CARD = 'crate-night:lines_rules_card';
 /** The credits: one line per CREDITS.md row (content/lines/lines_credits.json, #65). */
 const CREDITS = 'crate-night:lines_credits';
 const BOX = CARD;
+/** The lot board's width at most, with its padding and the space to the window's edge. */
+const LOTS_WIDTH = 300;
 /** The booths' pads are on this row of the hall (map-scripts/hall.ts). */
 const PAD_ROW = 9;
 const STRONGBOX = 'crate-night:locked_strongbox';
@@ -305,7 +307,7 @@ export const auction = defineClient(auctionModule, (ctx) => {
     hud: true,
     position: 'bottom-right',
     mount(el) {
-      el.style.cssText = `${BOX};min-width:220px;max-width:270px;font-size:12px`;
+      el.style.cssText = `${BOX};min-width:220px;max-width:clamp(220px, calc(50vw - 196px), 270px);box-sizing:content-box;overflow-y:auto;font-size:12px`;
       el.hidden = true;
       const last = { key: '' };
       ctx.onFrame(() => {
@@ -343,6 +345,14 @@ export const auction = defineClient(auctionModule, (ctx) => {
           rows.push({ text: `   ${x.contents.map((c) => `${c.count > 1 ? `${c.count} x ` : ''}${c.name}`).join(', ')}`, css: `color:${MUTED};font-size:12px` });
         }
         lines(el, rows, last);
+        // The bag or a card above it in a small window: the board gives up its height, so that their tops stay in view.
+        const others = [...(el.parentElement?.children ?? [])].filter((c) => c !== el).map((c) => c.getBoundingClientRect()).filter((b) => b.height > 0);
+        const clockBox = document.querySelector('[data-panel="auction:clock"]')?.getBoundingClientRect();
+        const left = Math.min(window.innerWidth - LOTS_WIDTH, ...others.map((b) => b.left));
+        const top = clockBox !== undefined && clockBox.right > left ? clockBox.bottom : 0;
+        const height = lotsHeight(window.innerHeight, others.map((b) => b.height), top);
+        el.style.display = height === 0 ? 'none' : '';
+        el.style.maxHeight = `${height - 14}px`;
       });
       return undefined;
     },

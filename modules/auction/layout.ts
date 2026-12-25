@@ -1,4 +1,4 @@
-/** Where the clock board goes, so that the cards in the top left corner never cover it. Plain numbers, tested without a browser. */
+/** Where the boards and the found note go, so that they stay clear of each other in small or zoomed-in windows. Plain numbers, tested without a browser. */
 
 /** The space between boards, and to the window's edge, in px. */
 export const GAP = 8;
@@ -28,4 +28,33 @@ export function boardPlace(windowWidth: number, corner: { readonly right: number
   if ((windowWidth - text - BOARD_FRAME) / 2 >= left) return middle;
   const beside = Math.min(BOARD_TEXT, windowWidth - GAP - left - BOARD_FRAME);
   return beside >= BOARD_TEXT_MIN ? { left, top: GAP, text: beside } : { left: null, top: corner.bottom + GAP, text };
+}
+
+/** Under this width the clock board and a note at the left do not fit side by side, so a found note always opens at the right. */
+export const NARROW = 1040;
+/** A found note is never lower than this: about four lines, and it scrolls. */
+const NOTE_MIN = 120;
+interface Box {
+  readonly left: number;
+  readonly right: number;
+  readonly top: number;
+  readonly bottom: number;
+}
+
+/** A found note at the right, from its left edge: below the clock board and above the lot board where they are in the same columns. `height` is for the whole window. */
+export function notePlace(windowHeight: number, left: number, clock: Box | null, lots: Box | null): { readonly top: number; readonly height: number } {
+  const top = clock !== null && clock.right + GAP > left ? clock.bottom + GAP : GAP;
+  const end = lots !== null && lots.right > left ? lots.top - GAP : windowHeight - GAP;
+  return { top, height: Math.max(NOTE_MIN, end - top) };
+}
+
+/** The bottom right dock's distance from the window's edge, and the space between its windows (the engine's). */
+const DOCK_BOTTOM = 28;
+const DOCK_GAP = 6;
+/** Less than this shows no whole line of the lot board. */
+const LOTS_MIN = 40;
+/** How high the lot board may be with these windows open above it (the bag, a card), or 0 when there is no room for it. `top` is the bottom of the clock board where that is in the same columns. */
+export function lotsHeight(windowHeight: number, others: readonly number[], top = 0): number {
+  const room = windowHeight - DOCK_BOTTOM - GAP - top - others.reduce((n, h) => n + h + DOCK_GAP, 0);
+  return room < LOTS_MIN ? 0 : room;
 }

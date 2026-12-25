@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { BOARD_FRAME, boardPlace, GAP } from '../modules/auction/layout.ts';
+import { BOARD_FRAME, boardPlace, GAP, lotsHeight, notePlace } from '../modules/auction/layout.ts';
 import { GOLD, INK, LOGIN_BUTTON, LOSS, MUTED, PAPER, PROFIT, TWIST } from '../modules/auction/theme.ts';
 
 const luminance = (hex: string): number => {
@@ -29,4 +29,27 @@ test('the clock board is in the middle of a wide window and never under the card
   // No room beside them: below.
   expect(boardPlace(390, corner)).toEqual({ left: null, top: corner.bottom + GAP, text: 330 });
   expect(boardPlace(320, corner).text).toBe(320 - 2 * GAP - BOARD_FRAME);
+});
+
+test('#170: a found note fits between the clock board and the lot board in a small window', () => {
+  const clock = { left: 296, right: 652, top: 8, bottom: 84 };
+  const lots = { left: 553, right: 845, top: 262, bottom: 452 };
+  expect(notePlace(480, 511, clock, lots)).toEqual({ top: 92, height: 162 });
+  // A wide window: beside the clock board, above the lot board.
+  expect(notePlace(720, 938, { ...clock, left: 462, right: 818 }, { ...lots, left: 980, right: 1272, top: 500 })).toEqual({ top: GAP, height: 484 });
+  // No boards, or hardly any room: never lower than a few lines.
+  expect(notePlace(720, 938, null, null)).toEqual({ top: GAP, height: 704 });
+  expect(notePlace(390, 502, clock, { ...lots, top: 172 }).height).toBe(120);
+});
+
+test('#170: the lot board gives its height to the windows above it, and goes when no line fits', () => {
+  expect(lotsHeight(720, [])).toBe(684);
+  expect(lotsHeight(720, [304])).toBe(374);
+  expect(lotsHeight(480, [304])).toBe(134);
+  expect(lotsHeight(390, [304])).toBe(44);
+  // Below the clock board, where that is in the same columns.
+  expect(lotsHeight(720, [304], 84)).toBe(290);
+  expect(lotsHeight(480, [304], 84)).toBe(50);
+  expect(lotsHeight(480, [304], 110)).toBe(0);
+  expect(lotsHeight(360, [304])).toBe(0);
 });
