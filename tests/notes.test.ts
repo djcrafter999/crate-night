@@ -66,6 +66,31 @@ scenario('R37: a character with all 12 notes gets a blank page', async (t) => {
   expect(recordOf(p1)!.notes).toHaveLength(12);
 }, 60_000);
 
+scenario('R37: over 13 matches one character finds notes 1 to 12 in order, then a blank page', async (t) => {
+  const world = await t.startGame(QUICK, { seed: 7 });
+  const auction = world.server.modules.use('auction');
+  // A long history: p1's events must reach back over all 13 matches.
+  const players = await Promise.all(['p1', 'p2', 'p3', 'p4'].map((n) => world.bot(n, { history: 1_000_000 })));
+  const p1 = players[0]!;
+  const found = () => p1.events().filter((e) => e.name === 'logbook:note').map((e) => e.data as { number: number | null; text: string });
+  for (let night = 1; night <= 13; night++) {
+    await startMatch(world, players);
+    await untilPhase(world, 'sealed_bid');
+    expect(await p1.intent('auction:bid', { amount: 25 })).toEqual({ ok: true });
+    await untilPhase(world, 'last_reveal');
+    await world.advance({ ticks: 2 });
+    expect(found(), `match ${night}`).toHaveLength(night);
+    // Everyone goes back to the quay and signs again.
+    for (let i = 0; i < 400 && auction.match() !== null; i++) await world.advance({ ticks: 1 });
+    await world.advance({ ticks: 2 });
+  }
+  const twelve = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
+  expect(found().map((f) => f.number)).toEqual([...twelve, null]);
+  for (const n of twelve) expect(found()[n - 1]!.text).toBe(notes.find((x) => x.number === n)!.text);
+  expect(found()[12]!.text).toMatch(/blank page/i);
+  expect(recordOf(p1)!.notes).toEqual(twelve);
+}, 120_000);
+
 scenario('R37: note texts never reach the browser in the content download', async (t) => {
   const world = await t.startGame(game);
   const { modules, project } = world.server;

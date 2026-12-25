@@ -155,7 +155,7 @@ turning up in winning crates.
 **Done when.**
 
 - [x] Scenario tests cover R34 to R38.
-- [ ] A test finds 12 notes in a row for one character in order and
+- [x] A test finds 12 notes in a row for one character in order and
   then gets a blank page.
 - [x] A test checks the strongbox payout table and the note texts never
   reach a browser before use or discovery.
