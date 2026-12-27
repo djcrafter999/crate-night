@@ -1,14 +1,14 @@
 # Crate Night: engine notes
 
-- **Targets:** Flagstone v1.3.0 (the packet was written for v1.1.1;
+- **Targets:** Flagstone v1.4.0, checked 2026-12-27 (the packet was written for v1.1.1;
   see "Changes since v1.1.1" below)
 - **Packet made:** 2026-12-16, Game Studio round 2026-12-v1.1.1-r6
 - **Engine versions are pinned exactly** in `package.json`.
 
 ## Changes since v1.1.1
 
-Checked against the engine CHANGELOG for 1.1.2 to 1.3.0 and the
-v1.3.0 server API (`ServerContext` in `@flagstone-engine/server`).
+Checked against the engine CHANGELOG for 1.1.2 to 1.4.0 and the
+v1.4.0 server API (`ServerContext` in `@flagstone-engine/server`).
 
 - **1.2.0 `flagstone capture`** drives one player in the real browser
   client with bots as the others and saves PNG stills and GIFs; a failed
@@ -46,6 +46,21 @@ v1.3.0 server API (`ServerContext` in `@flagstone-engine/server`).
 - **Moving a spawned entity** needs no engine change: setting its
   `Position` moves it (checked on 1.3.0; see "Moving a figure without
   the npc module").
+- **1.4.0 needed no change in the game.** All 177 tests pass, a save made
+  on 1.3.0 loads the same on both, and there is no database migration.
+  48 bot matches with the same seeds end the same as on 1.3.0.
+- **1.4.0 command `aliases`** end the prefix gap for `/leave`, `/logbook`
+  and `/title`. The game does not use them yet: #98.
+- **1.4.0 `ctx.guard(Intent, check)`** also gives a guard the intent's
+  data. Not needed: every drop is refused, and ground items have owners.
+- **1.4.0 `ctx.savedStore`** commits a module's store with the next save.
+  The logbook still uses `ctx.store`, which works as before.
+- **1.4.0 memory setting:** the `Dockerfile` and
+  `deploy/crate-night.service` already set
+  `MALLOC_MMAP_THRESHOLD_=1048576` (docs/balance.md, Memory).
+- **1.4.0, the rest** (containers, plots, skills, npc, combat respawn, the
+  dialogue double click, sounds in one map copy) is for modules this game
+  has off, or adds what it does not need: sounds go to named players.
 - **Still open:** per-copy item data (the logbook workaround stands).
 
 ## Modules
@@ -152,7 +167,7 @@ approach fails a test._
 ### Moving a figure without the npc module
 
 - **Needed for:** regulars stepping on and off their pads, M3.
-- **In v1.3.0:** not a gap. Setting the `Position` of an entity the
+- **In v1.4.0:** not a gap. Setting the `Position` of an entity the
   game spawned moves it at once: it keeps its id, every player sees the
   move, the tile it leaves is free and the new one is taken. The engine
   does not check that the new tile is free; the game must.
@@ -173,7 +188,7 @@ approach fails a test._
 
 - **Needed for:** R33, M2 ("make the hall channel the default tab in
   the hall").
-- **In v1.3.0:** the chat client's `channel({ channel, label, slash,
+- **In v1.4.0:** the chat client's `channel({ channel, label, slash,
   color })` adds a tab, but the window always opens on All, and plain
   lines typed under All go to `local`. Nothing lets a module pick the
   open tab or where All's lines go.
@@ -198,20 +213,18 @@ approach fails a test._
 
 - **Needed for:** `/rules` (M3), `/leave` (R31, M3), `/logbook` and
   `/title` (M4, M5).
-- **In v1.3.0:** `ctx.command` names must start with `<module>:` or
-  `<module>-`; the chat window runs any other `/word` as a command line,
-  and the client has no slash hook but `chat.channel({ slash })`, which
-  adds a tab.
-- **What the game does:** the commands carry the prefix
+- **In v1.4.0:** closed for commands the server runs. A `player` command
+  takes short `aliases`, and `/help` lists them. The client still has no
+  slash hook, so `/rules`, which opens a card in the browser, needs a
+  server command that tells the client to open it.
+- **What the game does:** not changed yet. The commands carry the prefix
   (`/auction-leave`), and each has a button or key as the main way in:
   the notice board and R open the rules card. Tracked in #98.
-- **Engine issue draft:** "Let a module add player commands without its
-  prefix" (text in #98).
 
 ### The login page's title
 
 - **Needed for:** a newcomer's first screen (#160).
-- **In v1.3.0:** the page and the login heading say "Flagstone"; the
+- **In v1.4.0:** the page and the login heading say "Flagstone"; the
   game's `name` is not used there.
 - **What the game does:** `modules/auction/client.ts` (`ENGINE-GAP`) sets
   `document.title` when the page loads, and the login heading copies it.
@@ -222,7 +235,7 @@ approach fails a test._
 ### The shop window
 
 - **Needed for:** the pawn counter, which only buys (#161).
-- **In v1.3.0:** "For sale" is shown over an empty list, and each press
+- **In v1.4.0:** "For sale" is shown over an empty list, and each press
   sells or buys one item, though the intents take a count.
 - **What the game does:** nothing.
 - **Status:** accepted on 2026-12-25, buying included. Not built, and not
@@ -231,7 +244,7 @@ approach fails a test._
 ### Closing windows with Escape
 
 - **Needed for:** newcomers, who try Escape first (#162).
-- **In v1.3.0:** no window closes on Escape. A module can bind the key and
+- **In v1.4.0:** no window closes on Escape. A module can bind the key and
   close its own windows; the bag and the Sound window have no browser API
   to close them.
 - **What the game does:** `modules/auction/windows.ts` (`ENGINE-GAP`)
@@ -244,7 +257,7 @@ approach fails a test._
 
 - **Needed for:** seeing the whole rail from the outer booths in windows
   768 to 900 px high (#163).
-- **In v1.3.0:** the zoom looks only at the window's shorter side, and a
+- **In v1.4.0:** the zoom looks only at the window's shorter side, and a
   game has no setting for the least number of tiles to show.
 - **What the game does:** nothing. The standings and the clock board name
   who is still in.
@@ -256,7 +269,7 @@ approach fails a test._
 
 - **Needed for:** reading every seat's name while all eight stand in
   their booths, 2 tiles apart, in windows under 768 px high (#150).
-- **In v1.3.0:** a name tag is one line at a fixed place, and a client
+- **In v1.4.0:** a name tag is one line at a fixed place, and a client
   module's `decorate` can change only its colour. Tags are not kept apart,
   so two 16-letter names overlap.
 - **What the game does:** nothing in the booths. The standings list every
@@ -272,7 +285,7 @@ approach fails a test._
 ### The size of text on the map
 
 - **Needed for:** reading names and crate labels comfortably (#168).
-- **In v1.3.0:** name tags are 10 px and floating text 11 px at every
+- **In v1.4.0:** name tags are 10 px and floating text 11 px at every
   window size; a game has no setting for either.
 - **What the game does:** nothing. The standings name every seat with its
   booth, and the lot board lists the crates.
@@ -283,7 +296,7 @@ approach fails a test._
 
 - **Needed for:** someone who opens a link on a phone (#169). Touch play
   is out of scope.
-- **In v1.3.0:** the page has no viewport tag, so a phone draws it 980 px
+- **In v1.4.0:** the page has no viewport tag, so a phone draws it 980 px
   wide and shrinks it: 12 px text shows at about 5 px.
 - **What the game does:** nothing.
 - **Status:** accepted on 2026-12-25, planned for the release after 1.4.0.
@@ -291,7 +304,7 @@ approach fails a test._
 ### The login screens' button colours
 
 - **Needed for:** reading the buttons on the login and character screens.
-- **In v1.3.0:** white on the default `--tw-ui-accent` is 3.08 to 1, and on
+- **In v1.4.0:** white on the default `--tw-ui-accent` is 3.08 to 1, and on
   `--tw-ui-danger` 3.63 to 1.
 - **What the game does:** it sets its own colours through those variables
   (`installLoginTheme` in `modules/auction/theme.ts`), 4.5 to 1 or more.
@@ -302,7 +315,7 @@ approach fails a test._
 
 - **Needed for:** the pawn counter in windows under about 1000 px wide, or
   zoomed in to 150% (#170).
-- **In v1.3.0:** the shop, the bag and the chat have fixed sizes and
+- **In v1.4.0:** the shop, the bag and the chat have fixed sizes and
   places, and no setting for either. The shop covers part of the chat and
   the standings, and at 640 x 480 part of the bag.
 - **What the game does:** it moves only its own boards
