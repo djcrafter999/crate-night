@@ -34,19 +34,19 @@ scenario('R39: the fifth match earns Regular at Closing; an unearned title is re
   const players = await bots(world, 4);
   const [p1] = players as [Bot];
   setRecord(world, p1, { ...EMPTY_RECORD, matches: 4 });
-  expect(await p1.command('logbook-title Regular')).toMatchObject({ ok: false, output: 'You have not earned Regular yet.' });
+  expect(await p1.command('title Regular')).toMatchObject({ ok: false, output: 'You have not earned Regular yet.' });
   await startMatch(world, players);
   await untilPhase(world, 'closing');
   await world.advance({ ticks: 3 });
   expect(recordOf(p1).matches).toBe(5);
-  expect(titleLines(p1)).toEqual(['Title earned: Regular. Choose it with /logbook-title Regular.']);
+  expect(titleLines(p1)).toEqual(['Title earned: Regular. Choose it with /title Regular.']);
   expect(titleLines(players[1]!)).toEqual([]);
-  expect(await p1.command('logbook-title Sharp Eye')).toMatchObject({ ok: false });
-  expect(await p1.command('logbook-title Duke')).toMatchObject({ ok: false });
-  expect(await p1.command('logbook-title regular')).toMatchObject({ ok: true });
+  expect(await p1.command('title Sharp Eye')).toMatchObject({ ok: false });
+  expect(await p1.command('title Duke')).toMatchObject({ ok: false });
+  expect(await p1.command('title regular')).toMatchObject({ ok: true });
   await world.advance({ ticks: 2 });
   expect(recordOf(p1).title).toBe('Regular');
-  expect(await p1.command('logbook-title')).toMatchObject({ ok: true });
+  expect(await p1.command('title')).toMatchObject({ ok: true });
   await world.advance({ ticks: 2 });
   expect(recordOf(p1).title).toBeNull();
 }, 60_000);
@@ -59,7 +59,7 @@ scenario('R39: a +210 lot at Closing earns Sharp Eye', async (t) => {
   logbook.addMatch(character, { won: true, coin: 510, bestLot: 210, sets: [] });
   await world.advance({ ticks: 2 });
   expect(logbook.titles(character)).toEqual(['Sharp Eye']);
-  expect(titleLines(p1)).toEqual(['Title earned: Sharp Eye. Choose it with /logbook-title Sharp Eye.']);
+  expect(titleLines(p1)).toEqual(['Title earned: Sharp Eye. Choose it with /title Sharp Eye.']);
 }, 60_000);
 
 scenario("R39: the chosen title shows in the other seats' standings", async (t) => {

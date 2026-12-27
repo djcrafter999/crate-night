@@ -46,7 +46,7 @@ scenario('#125: a player who leaves the match is plain on the quay; regulars kee
   await startMatch(world, [p1!, p2!]);
   expect(seenBy(p1!, 'p2')).toBe(boothSprite(2));
   expect(seenBy(p1!, 'Old Pell')).toBe('crate-night:spr_figures');
-  await p2!.command('auction-leave');
+  await p2!.command('leave');
   await world.advance({ ticks: 3 });
   expect(p2!.mapId()).toBe('crate-night:quay');
   expect(spriteOn(world, p2!.self().id)).toBe(PLAIN);

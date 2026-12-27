@@ -280,7 +280,7 @@ export const auction = defineClient(auctionModule, (ctx) => {
       const leave = document.createElement('button');
       leave.dataset.action = 'leave';
       leave.style.cssText = 'position:absolute;top:3px;right:8px;font-size:12px;line-height:14px;padding:0 8px';
-      confirmButton(leave, { label: 'Leave the match', again: 'Click again to leave', confirmed: () => void ctx.command('/auction-leave') });
+      confirmButton(leave, { label: 'Leave the match', again: 'Click again to leave', confirmed: () => void ctx.command('/leave') });
       el.append(text, leave);
       const last = { key: '' };
       ctx.onFrame(() => {

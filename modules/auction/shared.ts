@@ -369,7 +369,7 @@ export const StandingsEvent = defineEvent({
         lots: z.number().int(),
         /** In the current lot (null outside Clock). */
         inLot: z.boolean().nullable(),
-        /** The seat's player left with /auction-leave (R31) or is disconnected (R30). */
+        /** The seat's player left with /leave (R31) or is disconnected (R30). */
         away: z.enum(['left', 'away']).optional(),
         /** The title the seat's player chose to show (R39). */
         title: z.string().optional(),

@@ -101,6 +101,7 @@ export const logbook = defineServer(logbookModule, (ctx): LogbookApi => {
   });
   ctx.command({
     name: 'logbook-open',
+    aliases: ['logbook'],
     role: 'player',
     usage: '',
     description: 'Open your Logbook: matches, wins, best night, best lot, sets sold and the crate notes found (R38).',
@@ -115,6 +116,7 @@ export const logbook = defineServer(logbookModule, (ctx): LogbookApi => {
   // R39: choosing an earned title to show in standings (no name: show none).
   ctx.command({
     name: 'logbook-title',
+    aliases: ['title'],
     role: 'player',
     usage: '[title]',
     description: `Show an earned title in standings: ${TITLES.join(', ')}. With no title, show none (R39).`,
@@ -192,7 +194,7 @@ export const logbook = defineServer(logbookModule, (ctx): LogbookApi => {
       const at = find(character);
       const fresh = titles(character).filter((t) => !before.includes(t));
       if (at !== undefined && fresh.length > 0 && ctx.has('chat'))
-        for (const t of fresh) ctx.use('chat').system(`Title earned: ${t}. Choose it with /logbook-title ${t}.`, [at.entity]);
+        for (const t of fresh) ctx.use('chat').system(`Title earned: ${t}. Choose it with /title ${t}.`, [at.entity]);
     },
     foundNote(character) {
       const number = nextNote(record(character).notes);

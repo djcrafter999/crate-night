@@ -248,11 +248,10 @@ keeps them equal), as CC-BY licenses would require.
   from the moment its connection drops until it is back. (Back within
   the engine's linger time, 10 s, the character never left: it was
   moved with the booths.)
-- **R31. Leaving.** The `/leave` command during a match (for now
-  `/auction-leave`, or the standings panel's Leave button, clicked
-  twice; #98) sends the player to where they signed (the hall floor or
-  the quay); their seat stays in the standings with the coin it had,
-  marked "left", out of every remaining lot and the Last Lot, and gets
+- **R31. Leaving.** The `/leave` command during a match (or the
+  standings panel's Leave button, clicked twice) sends the player to
+  where they signed (the hall floor or the quay); their seat stays in
+  the standings with the coin it had, marked "left", out of every remaining lot and the Last Lot, and gets
   no logbook record. They cannot go back into that match.
 - **R32. Regulars.** A regular is a house bidder with 300 coin. It
   decides its ceiling for each lot from the public hints alone, using
@@ -301,7 +300,7 @@ keeps them equal), as CC-BY licenses would require.
   +200 profit or more), Collector (each of the 4 sets sold at least
   once), Archivist (all 12 notes), Auctioneer's Favourite (10 wins). A
   player picks one earned title to show in standings
-  (`/logbook-title <name>`; no name shows none); a title earned at
+  (`/title <name>`; no name shows none); a title earned at
   Closing is named to its player in chat, and the Logbook lists them.
 - **R40. Best nights.** The notice board on the quay shows the 10
   highest final coin totals ever, with the character name and the
@@ -388,7 +387,7 @@ Saved per character: matches, wins, best night, best lot profit, sets
 sold, notes found, ledger read, chosen title (R37 to R39, R41). The
 auction module hands it each human seat's result at Closing; a player
 who is gone by then gets it at their next login. The
-best-nights board is kept in the module's key-value store (R40). The `/logbook-open` command, the L key
+best-nights board is kept in the module's key-value store (R40). The `/logbook` command, the L key
 and the notice board on the quay open the Logbook panel.
 
 ## Progression and economy
@@ -492,7 +491,7 @@ nights). Settings are in `docs/engine-notes.md`.
   flashes or shakes.
 - **Note reader** (popup when a note is found, at the side of the window
   away from the stage; in the middle when read from the Logbook) and the **Logbook**
-  panel (`/logbook-open`, the L key, or the notice board): matches,
+  panel (`/logbook`, the L key, or the notice board): matches,
   wins, best night, best single lot, sets sold by name, the chosen
   title, and a button per note found that opens it again in the note
   reader.
@@ -503,9 +502,9 @@ nights). Settings are in `docs/engine-notes.md`.
   their x or key until the engine closes windows itself (#162).
 - **Engine panels:** the bag (I) for checking cargo; the shop window
   for the pawnbroker; chat, with the Hall tab (`/h`); the Sound window (O).
-- **Commands:** `/leave`, `/logbook`, `/title <name>`, `/rules`. Until
-  #98 is done they are `/auction-leave`, `/logbook-open` and so on, and each
-  has a button or key as well: L for the Logbook, R for the rules card.
+- **Commands:** `/leave`, `/logbook`, `/title <name>`, `/rules`
+  (not built yet: #98). Each but `/title` has a button or key as well:
+  Leave on the standings panel, L for the Logbook, R for the rules card.
 
 ## Out of scope
 
