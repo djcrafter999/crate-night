@@ -68,18 +68,62 @@ daily and keep 14 days:
   ```
 
   Backups land in the volume, in `data/backups/`. Copy them off the host
-  too (`docker compose cp game:/game/data/backups ./backups`).
+  too (`docker compose -f deploy/compose.yaml cp game:/game/data/backups/. ./backups`).
 - **systemd:** `deploy/crate-night-backup.service` and `.timer` do the
   same; enable the timer with `systemctl enable --now
   crate-night-backup.timer`.
 
 ### Restoring
 
-1. Stop the game: `docker compose -f deploy/compose.yaml stop game`.
-2. Copy the backup over the database:
-   `docker compose -f deploy/compose.yaml cp backups/crate-night-<time>.db game:/game/data/crate-night.db`
-   (and remove any `crate-night.db-wal` and `-shm` files beside it).
-3. Start it: `docker compose -f deploy/compose.yaml start game`.
+The order matters. After a crash, the newest writes are still in
+`crate-night.db-wal` beside the database. If that file is there when the
+server starts, SQLite applies it to the backup you copied in, so the
+backup is not restored and nothing says so. Stop the server and delete
+`crate-night.db-wal` and `crate-night.db-shm` before the backup goes in.
+Everything saved since the backup is lost.
+
+With Docker, from `/srv/crate-night`:
+
+1. Stop the game:
+
+   ```sh
+   docker compose -f deploy/compose.yaml stop game
+   ```
+
+2. Pick a backup in the volume:
+
+   ```sh
+   docker compose -f deploy/compose.yaml run --rm --no-deps game ls data/backups
+   ```
+
+   If the one you want is only off the host, put it there first:
+   `docker compose -f deploy/compose.yaml cp backups/crate-night-<time>.db game:/game/data/backups/`.
+3. Delete the old database with its `-wal` and `-shm` files, and put the
+   backup in its place. If the backup's name is wrong, this stops before
+   it deletes anything:
+
+   ```sh
+   docker compose -f deploy/compose.yaml run --rm --no-deps game sh -c 'cp data/backups/crate-night-<time>.db data/restore.db && rm -f data/crate-night.db data/crate-night.db-wal data/crate-night.db-shm && mv data/restore.db data/crate-night.db'
+   ```
+
+   Don't use `docker compose cp` straight onto `crate-night.db`: the file
+   then belongs to root, the game can't write to it, and every login
+   fails.
+4. Start it:
+
+   ```sh
+   docker compose -f deploy/compose.yaml start game
+   ```
+
+5. Log in with an account that is older than the backup, to check it.
+
+With systemd, the same from `/srv/crate-night`:
+
+```sh
+sudo systemctl stop crate-night
+sudo -u flagstone sh -c 'cp data/backups/crate-night-<time>.db data/restore.db && rm -f data/crate-night.db data/crate-night.db-wal data/crate-night.db-shm && mv data/restore.db data/crate-night.db'
+sudo systemctl start crate-night
+```
 
 What a backup holds: accounts and characters, each character's logbook
 record (matches, wins, best night, notes, sets, title) and the
