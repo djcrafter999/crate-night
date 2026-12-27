@@ -11,7 +11,7 @@ const QUICK = gameWith(
 const recordOf = (b: Bot) => b.self().components['logbook:record'] as LogbookRecord;
 const shown = (b: Bot): LogbookView[] => b.events().filter((e) => e.name === 'logbook:show').map((e) => e.data as LogbookView);
 
-scenario('R38: /logbook-open shows the record of the match just played, to its owner only', async (t) => {
+scenario('R38: /logbook shows the record of the match just played, to its owner only', async (t) => {
   const world = await t.startGame(QUICK, { seed: 5 });
   const players = await bots(world, 4);
   const [p1, p2] = players as [Bot, Bot];
@@ -20,7 +20,7 @@ scenario('R38: /logbook-open shows the record of the match just played, to its o
   await world.advance({ ticks: 3 });
   expect(recordOf(p1).matches).toBe(1);
 
-  expect(await p1.command('logbook-open')).toMatchObject({ ok: true });
+  expect(await p1.command('logbook')).toMatchObject({ ok: true });
   await world.advance({ ticks: 2 });
   const [view] = shown(p1);
   expect(view).toBeDefined();

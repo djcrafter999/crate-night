@@ -348,9 +348,9 @@ export const auction = defineServer(auctionModule, (ctx): AuctionApi => {
     r.match.welcome(entity);
   });
   // R31: leaving a match for the quay. The seat stays in the standings with its coin, out of every lot left, with no record.
-  // (Named with the module's prefix until the engine allows /leave: #98.)
   ctx.command({
     name: 'auction-leave',
+    aliases: ['leave'],
     role: 'player',
     usage: '',
     description: 'Leave your match for the quay; your seat stays in the standings, out of every lot left (R31).',

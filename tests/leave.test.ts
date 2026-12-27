@@ -15,12 +15,12 @@ scenario('R31: after leaving, the bot is on the quay, its seat in the standings 
   await untilPhase(world, 'reveal', 1, 1);
   const coin = auction.match()!.seatViews.find((s) => s.name === 'p1')!.coin;
   expect(coin).toBeLessThan(300);
-  expect(await p1!.command('auction-leave')).toMatchObject({ ok: true });
+  expect(await p1!.command('leave')).toMatchObject({ ok: true });
   await world.advance({ ticks: 3 });
   expect(p1!.mapId()).toBe('crate-night:quay');
   expect(p2!.heard().some((l) => l.channel === 'system' && l.text === `p1 has left the hall. Their seat stays at ${coin} coin.`)).toBe(true);
   // Leaving twice is refused: they are not in a match any more.
-  expect(await p1!.command('auction-leave')).toMatchObject({ ok: false });
+  expect(await p1!.command('leave')).toMatchObject({ ok: false });
   // The standings keep the seat, with its coin, marked as left.
   const standings = p2!.events().filter((e) => e.name === 'auction:standings').at(-1)!.data as { seats: { name: string; coin: number; away?: string }[] };
   expect(standings.seats.find((s) => s.name === 'p1')).toMatchObject({ coin, away: 'left' });

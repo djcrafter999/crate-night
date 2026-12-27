@@ -10,7 +10,7 @@ export const leave = capture(async (c) => {
   await c.waitFor(async () => (await board()).includes('Preview'), { timeoutMs: 40_000, message: 'the Preview' });
   c.record({ fps: 5 });
   await c.wait(800);
-  c.expect((await bots[2]!.command('auction-leave')).ok, 'cole leaves');
+  c.expect((await bots[2]!.command('leave')).ok, 'cole leaves');
   await c.waitFor(async () => ((await c.player.panel('auction:standings')) ?? '').includes('(left)'), { message: 'the standings mark cole as left' });
   await c.wait(1200);
   await c.shot('left');

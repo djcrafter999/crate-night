@@ -65,7 +65,7 @@ scenario('R31, R38: a seat that used /leave adds nothing to its record', async (
   const [p1, p2] = players as [Bot, Bot];
   await startMatch(world, players);
   await untilPhase(world, 'preview', 1);
-  expect(await p1.command('auction-leave')).toMatchObject({ ok: true });
+  expect(await p1.command('leave')).toMatchObject({ ok: true });
   await untilPhase(world, 'closing');
   await world.advance({ ticks: 3 });
   expect(recordOf(p1)?.matches ?? 0).toBe(0);

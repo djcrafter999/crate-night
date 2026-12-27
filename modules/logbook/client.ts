@@ -127,7 +127,7 @@ function logbookRows(v: LogbookView, read: (n: { number: number; act: number; te
   out.push(head('Titles'));
   if (v.titles.length === 0) out.push(row('None yet: Regular (5 matches), Sharp Eye (+200 on one lot), Collector (all 4 sets), Archivist (all 12 notes), Auctioneer\'s Favourite (10 wins).', `color:${MUTED}`));
   for (const t of v.titles) out.push(row(`${t}${t === r.title ? ' (shown)' : ''}`));
-  if (v.titles.length > 0) out.push(row('Show one in standings with /logbook-title <name>.', `font-size:12px;color:${MUTED}`));
+  if (v.titles.length > 0) out.push(row('Show one in standings with /title <name>.', `font-size:12px;color:${MUTED}`));
   out.push(head(`Crate notes: ${v.notes.length} of 12`));
   if (v.notes.length === 0) out.push(row('None yet. Some Quiet Crates hold a folded page.', `color:${MUTED}`));
   const list = document.createElement('div');

@@ -80,7 +80,7 @@ export const NoteFound = defineEvent({
   broadcast: false,
 });
 
-/** Asks for the Logbook panel: the notice board on the quay sends it (the `/logbook-open` command does the same). */
+/** Asks for the Logbook panel: the notice board on the quay sends it (the `/logbook` command does the same). */
 export const OpenIntent = defineIntent({
   name: 'logbook:open',
   schema: z.strictObject({}),
@@ -155,7 +155,7 @@ export interface LogbookApi {
   readLedger(character: string): boolean;
   /** R40: the best-nights board, highest first. */
   bestNights(): BestNight[];
-  /** Opens the Logbook panel for a player in the world (R38): `/logbook-open` and the notice board. */
+  /** Opens the Logbook panel for a player in the world (R38): `/logbook` and the notice board. */
   show(player: EntityId): void;
   /** The game's sets, by content ID and name, for the panel and the Collector title: the module that owns them gives them once at start. */
   describeSets(sets: readonly { id: string; name: string }[]): void;
