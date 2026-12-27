@@ -357,6 +357,9 @@ export const RevealEvent = defineEvent({
   broadcast: false,
 });
 
+/** Opens the rules card, for the player who typed /rules. */
+export const RulesEvent = defineEvent({ name: 'auction:rules', schema: z.strictObject({}), broadcast: false });
+
 /** Every seat's coin and lots won (R24), sent whenever they change. */
 export const StandingsEvent = defineEvent({
   name: 'auction:standings',
@@ -426,7 +429,7 @@ export const auctionModule = defineModule({
   entityTypes: { figure: FigureProps, plinth_crate: PlinthCrateProps, last_lot_stand: LastLotStandProps, stage_crate: StageCrateProps },
   components: { FigureTag, CrateTag },
   intents: { TalkIntent, InspectIntent, BidIntent, SellSetIntent },
-  events: { InspectingEvent, InspectEvent, YourBidEvent, CollectorEvent, TableEvent, PhaseEvent, ClosingEvent, LotsEvent, ClockEvent, RevealEvent, StandingsEvent },
+  events: { InspectingEvent, InspectEvent, YourBidEvent, CollectorEvent, TableEvent, PhaseEvent, ClosingEvent, LotsEvent, ClockEvent, RevealEvent, RulesEvent, StandingsEvent },
 });
 
 /** What other modules and scripts get from ctx.use('auction'). */

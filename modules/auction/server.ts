@@ -20,7 +20,7 @@ import { paymentPart } from './payment.ts';
 import { guideFrom } from './regulars.ts';
 import { createPurse, regularsPart } from './regulars-part.ts';
 import { names, revealPart } from './reveal.ts';
-import { type AuctionApi, auctionModule, BidIntent, InspectIntent, type Regular, SellSetIntent } from './shared.ts';
+import { type AuctionApi, auctionModule, BidIntent, InspectIntent, type Regular, RulesEvent, SellSetIntent } from './shared.ts';
 import { sealedPart } from './sealed.ts';
 import { signingTable } from './table.ts';
 
@@ -366,6 +366,21 @@ export const auction = defineServer(auctionModule, (ctx): AuctionApi => {
       r.match.instance.requestTransfer(player.entity, { map: QUAY, ...table.back });
       chat.system(`${seat.name} has left the hall. Their seat stays at ${seat.awayCoin} coin.`, r.match.present().filter((e) => e !== player.entity));
       return { ok: true, output: 'You leave the hall for the quay. Your seat stays in the standings, out of every lot left.' };
+    },
+  });
+
+  // The rules card is a window of the browser client: this asks the player's own browser to open it (#98).
+  ctx.command({
+    name: 'auction-rules',
+    aliases: ['rules'],
+    role: 'player',
+    usage: '',
+    description: 'Open the rules card: the rules in five short lines.',
+    run: (_args, actor) => {
+      const player = ctx.players().find((p) => p.online && p.account === actor.name);
+      if (player === undefined) return { ok: false, output: 'You are not in the world.' };
+      ctx.notify(RulesEvent, {}, [player.entity]);
+      return { ok: true, output: 'You read the rules card.' };
     },
   });
 
