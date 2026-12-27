@@ -1,6 +1,6 @@
 import { capture } from '@flagstone-engine/cli';
 
-/** #98: /title, /logbook and /leave typed in the real chat window, the last during a match (R31, R38, R39). */
+/** #98: /title, /logbook, /rules and /leave typed in the real chat window, the last during a match (R31, R38, R39). */
 export const commands = capture(async (c) => {
   await c.admin('logbook-set capture {"matches":7,"wins":3,"bestNight":512,"bestLot":214}');
   const panel = async (id: string) => (await c.player.panel(id)) ?? '';
@@ -18,6 +18,12 @@ export const commands = capture(async (c) => {
   await c.wait(600);
   await c.shot('commands-logbook', { clip: 'page' });
   await c.player.press('Escape');
+  await type('/rules', 'commands-rules-typed');
+  await c.waitFor(async () => (await panel('auction:rules')).includes('Win:'), { message: '/rules opens the rules card' });
+  await c.wait(600);
+  await c.shot('commands-rules', { clip: 'page' });
+  await c.player.press('Escape');
+  await c.waitFor(async () => (await c.player.panel('auction:rules')) === null, { message: 'Escape closes the rules card' });
   const bots = await Promise.all(['ann', 'bram', 'cole'].map((n) => c.bot(n)));
   for (const [i, b] of bots.entries()) await c.admin(`teleport ${b.self().name} ${8 + i} 8`);
   await c.player.walkTo(12, 9);

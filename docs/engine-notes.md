@@ -49,8 +49,8 @@ v1.4.0 server API (`ServerContext` in `@flagstone-engine/server`).
 - **1.4.0 needed no change in the game.** All 177 tests pass, a save made
   on 1.3.0 loads the same on both, and there is no database migration.
   48 bot matches with the same seeds end the same as on 1.3.0.
-- **1.4.0 command `aliases`** end the prefix gap: `/leave`, `/logbook` and
-  `/title` use them (#98).
+- **1.4.0 command `aliases`** end the prefix gap: `/leave`, `/logbook`,
+  `/title` and `/rules` use them (#98).
 - **1.4.0 `ctx.guard(Intent, check)`** also gives a guard the intent's
   data. Not needed: every drop is refused, and ground items have owners.
 - **1.4.0 `ctx.savedStore`** commits a module's store with the next save.
@@ -215,12 +215,12 @@ approach fails a test._
   `/title` (M4, M5).
 - **In v1.4.0:** closed for commands the server runs. A `player` command
   takes short `aliases`, and `/help` lists them. The client still has no
-  slash hook, so `/rules`, which opens a card in the browser, needs a
-  server command that tells the client to open it.
-- **What the game does:** `/leave`, `/logbook` and `/title` are aliases
-  of `auction-leave`, `logbook-open` and `logbook-title`, whose full
-  names still work. `/rules` is not built: R opens the rules card.
-  Tracked in #98.
+  slash hook of its own.
+- **What the game does:** `/leave`, `/rules`, `/logbook` and `/title` are
+  aliases of `auction-leave`, `auction-rules`, `logbook-open` and
+  `logbook-title`, whose full names also work. `/rules` runs on the
+  server, which sends that player's browser an event (`auction:rules`)
+  to open the rules card (#98).
 
 ### The login page's title
 

@@ -26,6 +26,7 @@ import {
   type Phase,
   PhaseEvent,
   RevealEvent,
+  RulesEvent,
   SellSetIntent,
   StandingsEvent,
   TableEvent,
@@ -646,7 +647,7 @@ export const auction = defineClient(auctionModule, (ctx) => {
     } else bidPanel.close();
   });
 
-  // The rules card (design.md, Rules card): the rules in five short lines, from the R key (the notice board opens the Logbook, which points here).
+  // The rules card (design.md, Rules card): the rules in five short lines, from the R key and /rules (the notice board opens the Logbook, which points here).
   const rulesCard = closable(ctx.panel({
     id: 'auction:rules',
     title: 'The rules',
@@ -676,6 +677,7 @@ export const auction = defineClient(auctionModule, (ctx) => {
     },
   }));
   ctx.bind('KeyR', 'The rules card', () => rulesCard.toggle());
+  ctx.on(RulesEvent, () => rulesCard.open()); // /rules
 
   // #65: the credits, from the Credits button on the rules card: every source in CREDITS.md with its license.
   const creditsPanel = closable(ctx.panel({

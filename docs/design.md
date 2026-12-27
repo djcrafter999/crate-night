@@ -502,8 +502,8 @@ nights). Settings are in `docs/engine-notes.md`.
   their x or key until the engine closes windows itself (#162).
 - **Engine panels:** the bag (I) for checking cargo; the shop window
   for the pawnbroker; chat, with the Hall tab (`/h`); the Sound window (O).
-- **Commands:** `/leave`, `/logbook`, `/title <name>`, `/rules`
-  (not built yet: #98). Each but `/title` has a button or key as well:
+- **Commands:** `/leave`, `/logbook`, `/title <name>`, `/rules`.
+  Each but `/title` has a button or key as well:
   Leave on the standings panel, L for the Logbook, R for the rules card.
 
 ## Out of scope
