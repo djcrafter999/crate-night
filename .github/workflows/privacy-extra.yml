@@ -21,3 +21,7 @@ jobs:
       - run: node .github/privacy-extra.mjs
         env:
           PRIVATE_WORDS: ${{ secrets.PRIVATE_WORDS }}
+      # For one run: every current file, against the full word list.
+      - run: node .github/privacy-check.mjs --tree
+        env:
+          PRIVATE_WORDS: ${{ secrets.PRIVATE_WORDS }}
