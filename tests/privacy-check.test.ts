@@ -63,7 +63,7 @@ function run(words = '', pull?: { title: string; body: string }) {
 }
 
 test('privacy checks: a clean change passes, next to old text that would not', () => {
-  commit({ 'old.md': `Write to ${at('old', 'corp.com')} or /${'Users'}/old\nline 2\n`, 'a.ts': 'const icon = "art@2x.png";\n' }, 'maps: add the mill');
+  commit({ 'old.md': `Write to ${at('old', 'corp.com')} or /${'Users'}/old\nline 2\n`, 'a.ts': 'const icon = "art@2x.png";\n// zod@4.1.0-beta.rc\n' }, 'maps: add the mill');
   git('mv', 'old.md', 'moved.md');
   commit({}, 'docs: move a file');
   const r = run('', { title: 'Add the mill', body: 'Generated with [Claude Code](https://claude.ai/code)' });
@@ -78,15 +78,20 @@ test('privacy checks: find each kind of detail and never print it', () => {
     ['a key, token', `ghp_${'a1B2'.repeat(9)}`],
     ['a key, token', `https://hooks.slack.com/${'services'}/T000/B000/x000`],
     ['a key, token', `postgres://admin:${'hunter22'}@db.internal/x`],
-    ['a password in a link', `postgres://admin:${'pw'}@db.internal/x`],
-    ['a password or key written in the text', `password${' = '}"correct-horse-battery"`],
+    ['a password in a link', `postgres://admin:${'p}w'}@localhost/x`],
+    ['a key, token', `postgres://admin:${'pw'}@db.internal/x`],
+    ['a key, token', `password${' = '}"correct-horse-battery"`],
+    ['a password or key written in the text', `secret${' = '}"correct-horse-battery"`],
+    ['a password or key written in the text', `password${' = '}\`correct-horse-battery\``],
     ['a private claude.ai link', `https://${'claude'}.ai/artifact/abc`],
-    ['a private Claude site', `https://abc.${'claude'}.site/`],
-    ['an automatic credit line', `Claude-${'Session'}: x`],
+    ['a private claude.ai link', `https://abc.${'claude'}.site/`],
+    ['a private claude.ai link', `Claude-${'Session'}: x`],
     ['an automatic credit line', `<!-- claude-projects-${'attribution'}: {} -->`],
-    ['an automatic credit line', `Requested ${'by'} **Someone**`],
+    ['a "Requested by" line', `Requested ${'by'} **Someone**`],
     ['a home folder', `/${'Users'}/someone/game`],
+    ['a home folder', `C:\\${'Users'}\\someone`],
     ['an email address', at('person', 'corp.com')],
+    ['an email address', at('person', 'corp.com_old')],
     ["a repository that .github/privacy-check.json doesn't list", 'someone/hidden-game#12'],
   ];
   commit({ 'notes.md': samples.map(([, text]) => text).join('\n') }, 'docs: add notes');
@@ -111,15 +116,15 @@ test('privacy checks: read messages, addresses, title, description and earlier c
 });
 
 test('privacy checks: use the private word list without printing a word, also in file names and pictures', () => {
-  const words = '# names\nZorblax\nmarbo\n';
-  const allowed = 'marbo is a harbour here';
+  const words = '# names\nZorblax\nmarb\n';
+  const allowed = 'marb is a harbour here';
   const exception = { rule: 'private-word', file: 'ok.md', sha256: createHash('sha256').update(allowed).digest('hex'), why: 'a harbour that shares the word' };
   commit(
     {
       '.github/privacy-check.json': JSON.stringify({ exceptions: [exception] }),
       'zorblax.md': `x\n${at('person', 'corp.com')}\n`,
-      'c.md': 'the zorblax plan\nmarbone is fine\nMyZorblaxClient\n',
-      'ok.md': `${allowed}\nmarbo\n`,
+      'c.md': 'the zorblax plan\nmarbled is fine\nMyZorblaxClient\n',
+      'ok.md': `${allowed}\nmarb\n`,
       'e.png': Buffer.concat([Buffer.from([137, 80, 0, 1]), Buffer.from('Author\0Zorblax\0')]),
     },
     'docs: add files',
@@ -130,7 +135,7 @@ test('privacy checks: use the private word list without printing a word, also in
   for (const where of ['c.md, line 1:', 'c.md, line 3:', 'ok.md, line 2:', 'e.png: private word']) expect(r.out).toContain(where);
   for (const where of ['c.md, line 2:', 'ok.md, line 1:']) expect(r.out).not.toContain(where);
   expect(r.out).toMatch(/changed file \d, line 2: an email address/);
-  expect(r.out).not.toMatch(/zorblax|marbo/i);
+  expect(r.out).not.toMatch(/zorblax|marb/i);
   expect(run().out).toContain('No private words were given');
 });
 

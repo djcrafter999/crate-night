@@ -1,9 +1,11 @@
 #!/usr/bin/env node
 // This game's additions to the shared privacy check (privacy-check.mjs, a copy
-// that is not edited here). It finds what the shared check does not look for:
-// email addresses in files and texts, automatic credit lines, home folder
-// paths that name a user, private Claude sites, and passwords without a digit
-// or shorter than the shared check's limit.
+// that is not edited here). It keeps the rules that the shared check covers
+// only in part, until it covers them:
+// - a value in quotes after "secret" or "token" without a digit, or in backticks
+// - a password in a link that holds a ">" or "}"
+// - an email address with a digit, "_" or "-" right after it
+// - the comment that names who a project's pull request is for
 //
 //   node .github/privacy-extra.mjs [--base <ref>]  the commits on this branch (default origin/main)
 //   node .github/privacy-extra.mjs --text <file>   a text before you post it
@@ -22,9 +24,7 @@ const RULES = [
     name: 'a password or key written in the text',
     re: /(?:password|passwd|secret|token|api[_-]?key|access[_-]?key)["']?\s*[:=]\s*["'`](?![^"'`]*\$\{)[^\s"'`]{12,}["'`]/i,
   },
-  { name: 'a private Claude site', re: /\.claude\.site\b/i },
-  { name: 'an automatic credit line that points at a private page or person', re: /claude-projects-[a]ttribution|claude-session\s*:|requested by \*\*/i },
-  { name: 'a home folder that names its user', re: /(?:\/Users\/|[A-Z]:\\+Users\\+)(?!Shared\b|Public\b)\w/ },
+  { name: 'an automatic credit line that points at a private page or person', re: /claude-projects-[a]ttribution/i },
 ];
 
 const EMAIL = /[A-Za-z0-9._%+-]+@(?:[A-Za-z0-9-]+\.)+[A-Za-z]{2,}/g;
@@ -48,7 +48,8 @@ function emailAllowed(email) {
     e.endsWith('@users.noreply.github.com') ||
     ['noreply@github.com', 'noreply@anthropic.com', 'git@github.com'].includes(e) ||
     /[@.]example\.(?:com|org|net)$|\.(?:example|test|invalid|localhost)$/.test(e) ||
-    // art@2x.png is a file, not an address.
+    // name@4.1.0-beta.x is a package version, art@2x.png is a file.
+    /@\d+\.\d+\.\d+-(?:alpha|beta|rc|next|canary|dev)\.\w+$/.test(e) ||
     /\.(?:png|jpe?g|gif|webp|svg|ogg|json|js|mjs|ts|css|html|md)$/.test(e)
   );
 }

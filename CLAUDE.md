@@ -69,11 +69,13 @@ authors, branches, pull requests, issues, comments and logs.
   comment: both with `--text <file>`. A match is fixed, not skipped.
 - `privacy-check.mjs` is the check that all Flagstone repositories share.
   Don't edit it: a fix goes into the plugin's privacy-check skill, and this
-  copy is replaced. `privacy-extra.mjs` is ours. It adds email addresses in
-  files and texts, automatic credit lines, home folder paths, private Claude
-  sites, and passwords the shared check lets through.
-- Both run on every pull request and again when its text is edited. They
-  read every commit it adds. The log says where a match is, never what.
+  copy is replaced. `privacy-extra.mjs` is ours. It keeps the few rules
+  that the shared check covers only in part; the top of the file lists them.
+- Both run in the CI job that `main` requires, so a match blocks the merge.
+  They run again when the pull request's text is edited, and read every
+  commit it adds. The log says where a match is, never what.
+- Each push to `main` checks every current file with the shared check.
+- The shared check lists the pictures a branch changes. Look at each one.
 - Words that are private themselves never go in a file here. The checks
   take them from the repository secret `PRIVATE_WORDS`, and the shared one
   stops without them. For a local run, set the environment variable
