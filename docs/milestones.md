@@ -237,5 +237,5 @@ loses 96%, no strategy over 39%) and the load test (tick p99 at most
 14.3 ms with 96 bots in 12 matches). Going live is held until there is
 a production host: the deploy workflow, smoke test, operations guide,
 soak test and release notes are built, and #62, #63, #64 and #66 stay
-open for the steps that need the server. Report:
-[Crate Night: M6 report](https://claude.ai/artifact/SHPXjVoXggqk35gUR1UfZJ).
+open for the steps that need the server. The owner
+has the M6 report.

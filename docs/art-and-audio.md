@@ -46,7 +46,7 @@ final swap is M5.
   if no pack fits. Stencil labels are text drawn by the client, not art.
 - **When:** placeholders until M5. M5 (#47) chose art drawn in code:
   the download sites are not reachable from where the game is built, and
-  the flagstone-studio plugin's pixel-art skill gives a repeatable way
+  the studio's own pixel-art skill gives a repeatable way
   to draw everything (`art-scripts/`). Sounds are synthesised the same
   way (`tools/make-audio.py`). No pack is used; the repository stays
   public.
