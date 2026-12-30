@@ -21,7 +21,13 @@ beforeEach(() => {
 afterEach(() => rmSync(dir, { recursive: true, force: true }));
 
 function git(...args: string[]) {
-  return execFileSync('git', args, { cwd: dir, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+  return gitAs(noReply, ...args);
+}
+
+/** Sets both addresses, so that ones in the environment don't replace them. */
+function gitAs(email: string, ...args: string[]) {
+  const who = { GIT_AUTHOR_NAME: 'someone', GIT_AUTHOR_EMAIL: email, GIT_COMMITTER_NAME: 'someone', GIT_COMMITTER_EMAIL: email };
+  return execFileSync('git', args, { cwd: dir, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], env: { ...process.env, ...who } });
 }
 
 function commit(files: Record<string, string | Buffer>, message: string, email = noReply) {
@@ -30,7 +36,7 @@ function commit(files: Record<string, string | Buffer>, message: string, email =
     writeFileSync(join(dir, path), text);
   }
   git('add', '-A');
-  git('-c', 'user.name=someone', '-c', `user.email=${email}`, 'commit', '-q', '-m', message);
+  gitAs(email, 'commit', '-q', '-m', message);
 }
 
 function run(env: Record<string, string> = {}) {
