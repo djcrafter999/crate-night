@@ -28,11 +28,6 @@ jobs:
         run: node .github/privacy-extra.mjs
         env:
           PRIVATE_WORDS: ${{ secrets.PRIVATE_WORDS }}
-      - name: Every current file, for one run
-        if: github.event_name == 'pull_request'
-        run: node .github/privacy-check.mjs --tree
-        env:
-          PRIVATE_WORDS: ${{ secrets.PRIVATE_WORDS }}
       - run: npm ci
       - run: npx flagstone validate
       - run: npx flagstone test
