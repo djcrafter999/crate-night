@@ -75,7 +75,10 @@ authors, branches, pull requests, issues, comments and logs.
 - Both run on every pull request and again when its text is edited. They
   read every commit it adds. The log says where a match is, never what.
 - Words that are private themselves never go in a file here. The checks
-  take them from the repository secret `PRIVATE_WORDS`.
+  take them from the repository secret `PRIVATE_WORDS`, and the shared one
+  stops without them. For a local run, set the environment variable
+  `PRIVATE_WORDS` to the ones you know, with `;` between them. The pull
+  request's run uses the full list.
 - They cannot judge meaning, read text drawn in a picture, or see issues
   and comments. Read those against this list yourself.
 - Loosening or skipping the check waits for the owner's yes.
