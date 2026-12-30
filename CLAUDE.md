@@ -53,6 +53,30 @@ The marketplace repository is private: you need GitHub access to it.
   features, in `docs/engine-notes.md`. Label the open issue for each
   stand-in `engine`.
 
+## Public repository check
+
+Treat everything here as public: files, pictures, commit messages and
+authors, branches, pull requests, issues, comments and logs.
+
+- Leave out: keys and passwords, anything about the owner's name, job or
+  private life (write "the owner"), links to private Claude pages, chat
+  text, names and links of private repositories (the plugin setting is the
+  one exception), and security problems that are not meant to be public.
+- Commit as a GitHub no-reply address. Leave out credit lines that carry a
+  session or project link, or a person's name, also when a tool adds them.
+- `.github/workflows/privacy.yml` runs `.github/privacy-check.mjs` on every
+  pull request and again when its text is edited. It reads what the pull
+  request adds: every commit, file names, its title and description. A hit
+  names the place and the rule, never the text.
+- Run it before each push: `node .github/privacy-check.mjs` (set `PR_TITLE`
+  and `PR_BODY` to check the pull request's text too).
+- Words that are private themselves never go in a file here. The check
+  takes them from the repository secret `PRIVATE_WORDS`; without it, only
+  the general rules run.
+- It cannot judge meaning, read text drawn in a picture, or see issues and
+  comments. Read those against this list yourself.
+- Loosening or skipping the check waits for the owner's yes.
+
 ## Rules
 
 - Content is JSON in `content/`; logic is TypeScript in `scripts/`.
