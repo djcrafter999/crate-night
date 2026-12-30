@@ -1,32 +1,22 @@
-# Looks for private details in what a pull request adds, its title and its
-# description (.github/privacy-check.mjs). Runs again when the text is edited.
-# Optional repository secret: PRIVATE_WORDS, the list of private words. The
-# format is at the top of the script. Without it only the general rules run.
-name: Privacy
-
+# Fails a pull request that would make private information public.
+# "edited" runs it again when the title or description changes.
+name: privacy
 on:
   pull_request:
-    types: [opened, reopened, synchronize, edited]
-
+    types: [opened, synchronize, reopened, edited]
 permissions:
   contents: read
-
-concurrency:
-  group: privacy-${{ github.event.pull_request.number }}
-  cancel-in-progress: true
-
 jobs:
   privacy:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v4
         with:
           fetch-depth: 0
           persist-credentials: false
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@v4
         with:
-          node-version-file: .nvmrc
+          node-version: 24.11.0
       - run: node .github/privacy-check.mjs
         env:
           PRIVATE_WORDS: ${{ secrets.PRIVATE_WORDS }}

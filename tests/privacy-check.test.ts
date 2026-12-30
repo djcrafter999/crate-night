@@ -1,12 +1,14 @@
 import { execFileSync, spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { afterEach, beforeEach, expect, test } from 'vitest';
 
-// .github/privacy-check.mjs, run on a small repository of its own. The bad
-// samples are put together here, so that this file passes the check itself.
-const script = resolve('.github/privacy-check.mjs');
+// The shared .github/privacy-check.mjs and this game's privacy-extra.mjs, run
+// together on a small repository of their own. The bad samples are put
+// together here, so that this file passes the checks itself.
+const scripts = ['privacy-check.mjs', 'privacy-extra.mjs'].map((name) => resolve('.github', name));
 const noReply = '1+someone@users.noreply.github.com';
 const at = (name: string, host: string) => `${name}@${host}`;
 
@@ -14,8 +16,10 @@ let dir: string;
 beforeEach(() => {
   dir = mkdtempSync(join(tmpdir(), 'privacy-'));
   git('init', '-q', '-b', 'main');
+  git('remote', 'add', 'origin', 'https://github.com/someone/game.git');
   // Old text that breaks a rule: it must not turn a pull request red.
-  commit({ 'old.md': `Write to ${at('old', 'corp.com')}\nline two\n` }, 'start');
+  commit({ 'old.md': `Write to ${at('old', 'corp.com')} or /${'Users'}/old\nline two\n` }, 'start');
+  git('update-ref', 'refs/remotes/origin/main', 'main');
   git('checkout', '-q', '-b', 'work');
 });
 afterEach(() => rmSync(dir, { recursive: true, force: true }));
@@ -39,87 +43,109 @@ function commit(files: Record<string, string | Buffer>, message: string, email =
   gitAs(email, 'commit', '-q', '-m', message);
 }
 
-function run(env: Record<string, string> = {}) {
-  const { GITHUB_EVENT_PATH: _event, PRIVATE_WORDS: _words, ...rest } = process.env;
-  const r = spawnSync('node', [script, 'main'], { cwd: dir, encoding: 'utf8', env: { ...rest, ...env } });
-  return { ok: r.status === 0, out: r.stdout + r.stderr };
+/** Runs both checks: on the branch, or on a pull request with this text. */
+function run(words = '', pull?: { title: string; body: string }) {
+  const env: Record<string, string | undefined> = { ...process.env, HOME: dir, PRIVATE_WORDS: words };
+  for (const name of ['GITHUB_ACTIONS', 'GITHUB_EVENT_PATH']) delete env[name];
+  env.GITHUB_REPOSITORY = 'someone/game';
+  const args = ['--base', 'main'];
+  if (pull) {
+    const repo = { full_name: 'someone/game' };
+    const sha = (ref: string) => git('rev-parse', ref).trim();
+    const event = { pull_request: { ...pull, head: { sha: sha('HEAD'), ref: 'work', repo }, base: { sha: sha('main'), ref: 'main', repo } } };
+    env.GITHUB_EVENT_PATH = join(dir, '.git', 'event.json');
+    env.GITHUB_ACTIONS = 'true';
+    writeFileSync(env.GITHUB_EVENT_PATH, JSON.stringify(event));
+    args.length = 0;
+  }
+  const runs = scripts.map((script) => spawnSync('node', [script, ...args], { cwd: dir, encoding: 'utf8', env }));
+  return { status: runs.map((r) => r.status), out: runs.map((r) => r.stdout + r.stderr).join('') };
 }
 
-test('privacy check: a clean change passes, next to old text that would not', () => {
-  commit({ 'old.md': `Write to ${at('old', 'corp.com')}\nline 2\n`, 'a.ts': 'const icon = "art@2x.png";\n' }, 'maps: add the mill');
+test('privacy checks: a clean change passes, next to old text that would not', () => {
+  commit({ 'old.md': `Write to ${at('old', 'corp.com')} or /${'Users'}/old\nline 2\n`, 'a.ts': 'const icon = "art@2x.png";\n' }, 'maps: add the mill');
   git('mv', 'old.md', 'moved.md');
   commit({}, 'docs: move a file');
-  const r = run({ PR_TITLE: 'Add the mill', PR_BODY: 'Generated with [Claude Code](https://claude.ai/code)' });
-  expect(r.out).toContain('No private details found.');
-  expect(r.ok).toBe(true);
+  const r = run('', { title: 'Add the mill', body: 'Generated with [Claude Code](https://claude.ai/code)' });
+  expect(r.out).toContain('Privacy check: nothing found.');
+  expect(r.out).toContain('Extra privacy check: nothing found.');
+  expect(r.status).toEqual([0, 0]);
 });
 
-test('privacy check: finds each kind of detail and never prints it', () => {
+test('privacy checks: find each kind of detail and never print it', () => {
   const samples: [string, string][] = [
-    ['a private key', `-----BEGIN OPENSSH ${'PRIVATE'} KEY-----`],
-    ['an access key or token', `ghp_${'a1B2'.repeat(9)}`],
-    ['a webhook address', `https://hooks.slack.com/${'services'}/T000/B000`],
-    ['a password in a link', `postgres://admin:${'hunter22'}@db.internal/x`],
+    ['a key, token', `-----BEGIN OPENSSH ${'PRIVATE'} KEY-----`],
+    ['a key, token', `ghp_${'a1B2'.repeat(9)}`],
+    ['a key, token', `https://hooks.slack.com/${'services'}/T000/B000/x000`],
+    ['a key, token', `postgres://admin:${'hunter22'}@db.internal/x`],
+    ['a password in a link', `postgres://admin:${'pw'}@db.internal/x`],
     ['a password or key written in the text', `password${' = '}"correct-horse-battery"`],
-    ['a link to a private Claude page', `https://claude.ai/${'artifact'}/abc`],
+    ['a private claude.ai link', `https://${'claude'}.ai/artifact/abc`],
+    ['a private Claude site', `https://abc.${'claude'}.site/`],
     ['an automatic credit line', `Claude-${'Session'}: x`],
     ['an automatic credit line', `<!-- claude-projects-${'attribution'}: {} -->`],
+    ['an automatic credit line', `Requested ${'by'} **Someone**`],
     ['a home folder', `/${'Users'}/someone/game`],
     ['an email address', at('person', 'corp.com')],
-    ['a repository that is not on the public list', `djcrafter999/${'hidden-game'}#12`],
+    ["a repository that .github/privacy-check.json doesn't list", 'someone/hidden-game#12'],
   ];
   commit({ 'notes.md': samples.map(([, text]) => text).join('\n') }, 'docs: add notes');
   const r = run();
-  expect(r.ok).toBe(false);
+  expect(r.status).toEqual([1, 1]);
   samples.forEach(([rule, text], i) => {
-    expect(r.out).toMatch(new RegExp(`notes\\.md:${i + 1}: ${rule}`));
+    expect(r.out).toContain(`notes.md, line ${i + 1}: ${rule}`);
     expect(r.out).not.toContain(text);
   });
 });
 
-test('privacy check: reads messages, addresses, title, description and earlier commits', () => {
+test('privacy checks: read messages, addresses, title, description and earlier commits', () => {
   const mail = at('person', 'corp.com');
   commit({ 'b.md': mail }, 'docs: add b');
   commit({ 'b.md': 'fixed' }, `docs: fix b\n\nThanks to ${mail}`, mail);
-  const r = run({ PR_TITLE: `Ask ${mail}`, PR_BODY: `fine\n${mail}` });
-  expect(r.ok).toBe(false);
-  for (const where of ['b.md:1: an email', 'message, line 3: an email', 'author: not a GitHub', 'committer: not a GitHub', 'title, line 1', 'description, line 2']) {
+  const r = run('', { title: `Ask ${mail}`, body: `fine\n${mail}` });
+  expect(r.status).toEqual([1, 1]);
+  for (const where of ['b.md, line 1: an email', 'message, line 3: an email', 'the author address is not', 'the committer address is not', 'the title, line 1', 'the description, line 2']) {
     expect(r.out).toContain(where);
   }
   expect(r.out).not.toContain(mail);
 });
 
-test('privacy check: uses the private word list without printing a word, also in file names and pictures', () => {
-  const words = '# names\nZorblax\n*quibnix*\nmarbo | ok.md\n';
+test('privacy checks: use the private word list without printing a word, also in file names and pictures', () => {
+  const words = '# names\nZorblax\nmarbo\n';
+  const allowed = 'marbo is a harbour here';
+  const exception = { rule: 'private-word', file: 'ok.md', sha256: createHash('sha256').update(allowed).digest('hex'), why: 'a harbour that shares the word' };
   commit(
     {
-      'zorblax.md': 'x\n',
-      'c.md': 'the zorblax plan\nzorblaxes are fine\nMyQuibnixClient\n',
-      'ok.md': 'marbo\n',
-      'd.md': 'marbo\n',
+      '.github/privacy-check.json': JSON.stringify({ exceptions: [exception] }),
+      'zorblax.md': `x\n${at('person', 'corp.com')}\n`,
+      'c.md': 'the zorblax plan\nmarbone is fine\nMyZorblaxClient\n',
+      'ok.md': `${allowed}\nmarbo\n`,
       'e.png': Buffer.concat([Buffer.from([137, 80, 0, 1]), Buffer.from('Author\0Zorblax\0')]),
     },
     'docs: add files',
   );
-  const r = run({ PRIVATE_WORDS: words });
-  expect(r.ok).toBe(false);
-  expect(r.out).toMatch(/name of changed file \d: a word on the private list/);
-  for (const where of ['c.md:1:', 'c.md:3:', 'd.md:1:', 'e.png (inside the file):']) expect(r.out).toContain(where);
-  for (const where of ['c.md:2:', 'ok.md:']) expect(r.out).not.toContain(where);
-  expect(r.out).not.toMatch(/zorblax|quibnix|marbo/i);
-  expect(run().out).toContain('No private word list here');
+  const r = run(words);
+  expect(r.status).toEqual([1, 1]);
+  expect(r.out).toContain("private word, entry 1, in a file's name");
+  for (const where of ['c.md, line 1:', 'c.md, line 3:', 'ok.md, line 2:', 'e.png: private word']) expect(r.out).toContain(where);
+  for (const where of ['c.md, line 2:', 'ok.md, line 1:']) expect(r.out).not.toContain(where);
+  expect(r.out).toMatch(/changed file \d, line 2: an email address/);
+  expect(r.out).not.toMatch(/zorblax|marbo/i);
+  expect(run().out).toContain('No private words were given');
 });
 
-test('privacy check: an address on the allow list may commit, and text that a merge adds is read', () => {
+test('privacy checks: an address on the allow list may commit, and text that a merge adds is read', () => {
   const mail = at('public', 'studio.dev');
-  commit({ 'f.md': 'x\n' }, 'docs: add f', mail);
-  expect(run({ PRIVATE_WORDS: `allow-email: ${mail}` }).ok).toBe(true);
+  const words = `zorblax\nallow-email: ${mail}`;
+  commit({ 'f.md': `${mail}\n` }, 'docs: add f', mail);
+  expect(run(words).status).toEqual([0, 0]);
   git('checkout', '-q', 'main');
-  commit({ 'g.md': `${mail}\n` }, 'docs: add g');
+  commit({ 'g.md': `${at('main', 'corp.com')}\n` }, 'docs: add g');
   git('checkout', '-q', 'work');
   git('merge', '-q', '--no-commit', '--no-ff', 'main');
-  commit({ 'f.md': `${at('person', 'corp.com')}\n` }, 'merge main', noReply);
-  const r = run({ PRIVATE_WORDS: `allow-email: ${mail}` });
-  expect(r.out).toContain('all changes together, f.md:1: an email address');
+  commit({ 'f.md': `${at('person', 'corp.com')} zorblax\n` }, 'merge main');
+  const r = run(words);
+  expect(r.out).toContain('all changes together, f.md, line 1: an email address');
+  expect(r.out).toContain('f.md, line 1: private word, entry 1');
   expect(r.out).not.toContain('g.md');
 });
