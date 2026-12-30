@@ -497,9 +497,11 @@ nights). Settings are in `docs/engine-notes.md`.
   reader.
 - **Collector's panel** (M4): the four sets, which items the player
   holds, and a Sell Set button.
-- **Escape** closes the newest open window: the rules card, credits, hint
-  card, Logbook, a note, then the shop. The bag and the Sound window close with
-  their x or key until the engine closes windows itself (#162).
+- **Escape** closes the open window that opened last, one per press, the bag
+  and the shop included (the engine does this). If the sealed bid's window was
+  closed, its keys (-, = and B) first open it again.
+- **View:** a window at least 928 px wide shows 29 tiles or more across, so
+  every booth sees the whole rail (`minTiles` in `flagstone.config.ts`).
 - **Engine panels:** the bag (I) for checking cargo; the shop window
   for the pawnbroker; chat, with the Hall tab (`/h`); the Sound window (O).
 - **Commands:** `/leave`, `/logbook`, `/title <name>`, `/rules`.

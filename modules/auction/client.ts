@@ -4,7 +4,6 @@ import type {} from '@flagstone-engine/chat/client';
 import type {} from '@flagstone-engine/inventory/client';
 import { Bag } from '@flagstone-engine/inventory/shared';
 import type {} from '@flagstone-engine/shops/client';
-import { CloseShopIntent } from '@flagstone-engine/shops/shared';
 import { Name } from '@flagstone-engine/sim';
 import { Record as LogbookRecord } from '../logbook/shared.ts';
 import { confirmButton } from './confirm.ts';
@@ -33,11 +32,7 @@ import {
   TalkIntent,
   YourBidEvent,
 } from './shared.ts';
-import { closable, closeNewest } from './windows.ts';
 
-// The browser tab and the login box's heading, which copies it. It runs when the page loads, before the login page is drawn.
-// ENGINE-GAP: https://github.com/djcrafter999/crate-night/issues/160. Remove when the engine uses the game's `name`.
-if (typeof document !== 'undefined') document.title = 'Crate Night';
 installLoginTheme();
 
 const TICK_MS = 50;
@@ -402,7 +397,7 @@ export const auction = defineClient(auctionModule, (ctx) => {
     });
   };
   ctx.bind('KeyE', 'Inspect the crate on the hint card', () => inspectCard());
-  const hintCard = closable(ctx.panel({
+  const hintCard = ctx.panel({
     id: 'auction:hint',
     title: 'Hint card',
     position: 'bottom-right',
@@ -467,7 +462,7 @@ export const auction = defineClient(auctionModule, (ctx) => {
       });
       return undefined;
     },
-  }));
+  });
   ctx.onEntityClick((id) => {
     if (ctx.entity(id)?.get(CrateTag) === undefined) return false;
     if (card !== id) refusal = '';
@@ -636,24 +631,30 @@ export const auction = defineClient(auctionModule, (ctx) => {
       return undefined;
     },
   });
-  ctx.bind('Equal', 'Raise the sealed bid by 5', () => phase?.phase === 'sealed_bid' && nudge(5));
-  ctx.bind('Minus', 'Lower the sealed bid by 5', () => phase?.phase === 'sealed_bid' && nudge(-5));
-  ctx.bind('KeyB', 'Place the sealed bid', () => phase?.phase === 'sealed_bid' && sendBid());
+  const seated = (): boolean => standings.some((s) => s.name === myName());
+  /** A bid key. With the window closed (Escape or its x) it only opens it again, so that nobody bids an amount they can't see. */
+  const bidKey = (act: () => void) => (): void => {
+    if (phase?.phase !== 'sealed_bid' || !seated()) return;
+    if (bidPanel.isOpen) act();
+    else bidPanel.open();
+  };
+  ctx.bind('Equal', 'Raise the sealed bid by 5', bidKey(() => nudge(5)));
+  ctx.bind('Minus', 'Lower the sealed bid by 5', bidKey(() => nudge(-5)));
+  ctx.bind('KeyB', 'Place the sealed bid', bidKey(sendBid));
   ctx.on(PhaseEvent, (p) => {
-    const seated = standings.some((s) => s.name === myName());
-    if (p.phase === 'sealed_bid' && seated) {
+    if (p.phase === 'sealed_bid' && seated()) {
       bidPanel.open();
       if (field !== null) field.value = '20';
     } else bidPanel.close();
   });
 
   // The rules card (design.md, Rules card): the rules in five short lines, from the R key and /rules (the notice board opens the Logbook, which points here).
-  const rulesCard = closable(ctx.panel({
+  const rulesCard = ctx.panel({
     id: 'auction:rules',
     title: 'The rules',
     position: 'center',
     mount(el) {
-      el.style.cssText = 'max-width:min(420px, calc(100vw - 40px));line-height:1.45';
+      el.style.cssText = 'width:min(420px, calc(100vw - 40px));line-height:1.45';
       const card = ctx.content('lines').get(RULES_CARD);
       for (const l of card?.lines ?? []) {
         const row = document.createElement('p');
@@ -675,17 +676,17 @@ export const auction = defineClient(auctionModule, (ctx) => {
       el.append(credits);
       return undefined;
     },
-  }));
+  });
   ctx.bind('KeyR', 'The rules card', () => rulesCard.toggle());
   ctx.on(RulesEvent, () => rulesCard.open()); // /rules
 
   // #65: the credits, from the Credits button on the rules card: every source in CREDITS.md with its license.
-  const creditsPanel = closable(ctx.panel({
+  const creditsPanel = ctx.panel({
     id: 'auction:credits',
     title: 'Credits',
     position: 'center',
     mount(el) {
-      el.style.cssText = 'max-width:min(520px, calc(100vw - 40px));line-height:1.4;font-size:13px';
+      el.style.cssText = 'width:min(520px, calc(100vw - 40px));line-height:1.4;font-size:13px';
       const intro = document.createElement('p');
       intro.style.cssText = `margin:0 0 8px;color:${MUTED}`;
       intro.textContent = 'Crate Night runs on the Flagstone engine. Its art, sounds and music:';
@@ -701,14 +702,10 @@ export const auction = defineClient(auctionModule, (ctx) => {
       }
       return undefined;
     },
-  }));
+  });
   ctx.bind('KeyH', 'The credits', () => {
     rulesCard.close();
     creditsPanel.toggle();
-  });
-
-  ctx.bind('Escape', 'Close the newest window', () => {
-    if (!closeNewest() && ctx.use('shops').current() !== null) void ctx.send(CloseShopIntent, {});
   });
 
   // The quay's signing tables (R1, R2, R4): who is signed at each and the countdown. Shown on the quay only.

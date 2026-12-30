@@ -15,6 +15,8 @@ export default defineGame({
   allowDiagonal: false,
   // The whole hall (44 x 32) is in view from anywhere in it: standings, pads and the stage are public (R24).
   viewRadius: 44,
+  // The booths' rail is 15 tiles wide: with 29 across, booth 1 and booth 8 see each other wherever the window has room for it (#163).
+  minTiles: { across: 29 },
   // Players arrive on Gullet Quay and sign there; each match plays in its own hall copy (R1, R4).
   startMap: 'crate-night:quay',
   startPosition: { x: 20, y: 9 },

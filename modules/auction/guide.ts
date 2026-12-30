@@ -74,7 +74,7 @@ export function matchLine(v: LineView): string {
     case 'sell_break':
     case 'last_call': {
       const last = v.phase === 'last_call' ? ' What is left in your bag counts for nothing.' : '';
-      if (v.atCounter && v.cargo > 0) return `Press Sell for each item.${last}`;
+      if (v.atCounter && v.cargo > 0) return `Press Sell for one, or Sell all for a stack.${last}`;
       if (v.cargo > 0) return `You hold ${items(v.cargo)}. Walk east (right) to Penhallow's counter to sell.${last}`;
       if (v.strongboxes > 0) return `Open your strongbox: I for your bag, then double-click it.${last}`;
       return v.phase === 'last_call' ? 'Nothing left to sell. The night closes next.' : 'Nothing to sell. The next round starts soon.';
