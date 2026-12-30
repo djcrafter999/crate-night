@@ -12,14 +12,14 @@ A Flagstone game (top-down, tile-based, multiplayer, in the browser).
 
 ## Plugin
 
-`.claude/settings.json` adds the `flagstone-studio` marketplace and
-enables its plugin (skills for making Flagstone games, such as drawing
-pixel art in code). Claude Code offers to install it when it trusts this
-folder. To install it by hand:
+`.claude/settings.json` adds the studio's plugin marketplace and enables
+its plugin (skills for making Flagstone games, such as drawing pixel art
+in code). Claude Code offers to install it when it trusts this folder. To
+install it by hand, take the two names from that file:
 
 ```
-/plugin marketplace add djcrafter999/flagstone-studio
-/plugin install flagstone-studio@flagstone-studio
+/plugin marketplace add <the marketplace's "repo">
+/plugin install <the name under "enabledPlugins">
 ```
 
 The marketplace repository is private: you need GitHub access to it.
@@ -64,17 +64,23 @@ authors, branches, pull requests, issues, comments and logs.
   one exception), and security problems that are not meant to be public.
 - Commit as a GitHub no-reply address. Leave out credit lines that carry a
   session or project link, or a person's name, also when a tool adds them.
-- `.github/workflows/privacy.yml` runs `.github/privacy-check.mjs` on every
-  pull request and again when its text is edited. It reads what the pull
-  request adds: every commit, file names, its title and description. A hit
-  names the place and the rule, never the text.
-- Run it before each push: `node .github/privacy-check.mjs` (set `PR_TITLE`
-  and `PR_BODY` to check the pull request's text too).
-- Words that are private themselves never go in a file here. The check
-  takes them from the repository secret `PRIVATE_WORDS`; without it, only
-  the general rules run.
-- It cannot judge meaning, read text drawn in a picture, or see issues and
-  comments. Read those against this list yourself.
+- Before every push: `node .github/privacy-check.mjs` and
+  `node .github/privacy-extra.mjs`. Before posting a pull request, issue or
+  comment: both with `--text <file>`. A match is fixed, not skipped.
+- `privacy-check.mjs` is the check that all Flagstone repositories share.
+  Don't edit it: a fix goes into the plugin's privacy-check skill, and this
+  copy is replaced. `privacy-extra.mjs` is ours. It adds email addresses in
+  files and texts, automatic credit lines, home folder paths, private Claude
+  sites, and passwords the shared check lets through.
+- Both run on every pull request and again when its text is edited. They
+  read every commit it adds. The log says where a match is, never what.
+- Words that are private themselves never go in a file here. The checks
+  take them from the repository secret `PRIVATE_WORDS`, and the shared one
+  stops without them. For a local run, set the environment variable
+  `PRIVATE_WORDS` to the ones you know, with `;` between them. The pull
+  request's run uses the full list.
+- They cannot judge meaning, read text drawn in a picture, or see issues
+  and comments. Read those against this list yourself.
 - Loosening or skipping the check waits for the owner's yes.
 
 ## Rules
