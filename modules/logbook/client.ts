@@ -1,7 +1,6 @@
 import { defineClient, type PanelHandle, type PanelPosition } from '@flagstone-engine/client';
 import { GOLD, installTheme, MUTED } from '../auction/theme.ts';
 import { GAP, NARROW, notePlace } from '../auction/layout.ts';
-import { closable } from '../auction/windows.ts';
 import { type LogbookView, LogbookEvent, logbookModule, NoteFound, OpenIntent } from './shared.ts';
 
 const ACTS: Record<number, string> = { 1: 'Act 1: Unclaimed', 2: 'Act 2: False Stencils', 3: 'Act 3: Closing Time' };
@@ -23,7 +22,7 @@ export const logbook = defineClient(logbookModule, (ctx) => {
     const box = document.querySelector(`[data-panel="${id}"]`)?.getBoundingClientRect();
     return box === undefined || box.width === 0 ? null : box;
   };
-  const noteReader = (id: string, position: PanelPosition, maxWidth: number): PanelHandle => closable(ctx.panel({
+  const noteReader = (id: string, position: PanelPosition, maxWidth: number): PanelHandle => ctx.panel({
     id,
     title: 'A crate note',
     position,
@@ -53,7 +52,7 @@ export const logbook = defineClient(logbookModule, (ctx) => {
       });
       return undefined;
     },
-  }));
+  });
   // Read from the Logbook, a note is in the middle. Found in a match, it opens at the side (#164): in the middle it
   // covered the player while the time to sell ran out.
   const reader = noteReader('logbook:note', 'center', 440);
@@ -73,12 +72,12 @@ export const logbook = defineClient(logbookModule, (ctx) => {
   // The Logbook panel: the record, sets sold and the notes found, each re-readable in the note reader.
   let view: LogbookView | null = null;
   let drawn: LogbookView | null = null;
-  const panel = closable(ctx.panel({
+  const panel = ctx.panel({
     id: 'logbook:panel',
     title: 'Logbook',
     position: 'center',
     mount(el) {
-      el.style.cssText = 'width:min(560px, calc(100vw - 40px));max-height:calc(100vh - 80px);overflow:auto;line-height:1.4';
+      el.style.cssText = 'width:min(560px, calc(100vw - 40px));line-height:1.4';
       ctx.onFrame(() => {
         if (view === null || view === drawn) return;
         drawn = view;
@@ -86,7 +85,7 @@ export const logbook = defineClient(logbookModule, (ctx) => {
       });
       return undefined;
     },
-  }));
+  });
   ctx.on(LogbookEvent, (v) => {
     view = v;
     panel.open();

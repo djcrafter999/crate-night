@@ -1,14 +1,14 @@
 # Crate Night: engine notes
 
-- **Targets:** Flagstone v1.4.0, checked 2026-12-27 (the packet was written for v1.1.1;
+- **Targets:** Flagstone v1.6.0, checked 2027-01-02 (the packet was written for v1.1.1;
   see "Changes since v1.1.1" below)
 - **Packet made:** 2026-12-16, Game Studio round 2026-12-v1.1.1-r6
 - **Engine versions are pinned exactly** in `package.json`.
 
 ## Changes since v1.1.1
 
-Checked against the engine CHANGELOG for 1.1.2 to 1.4.0 and the
-v1.4.0 server API (`ServerContext` in `@flagstone-engine/server`).
+Checked against the engine CHANGELOG for 1.1.2 to 1.6.0 and the
+v1.6.0 server API (`ServerContext` in `@flagstone-engine/server`).
 
 - **1.2.0 `flagstone capture`** drives one player in the real browser
   client with bots as the others and saves PNG stills and GIFs; a failed
@@ -61,6 +61,49 @@ v1.4.0 server API (`ServerContext` in `@flagstone-engine/server`).
 - **1.4.0, the rest** (containers, plots, skills, npc, combat respawn, the
   dialogue double click, sounds in one map copy) is for modules this game
   has off, or adds what it does not need: sounds go to named players.
+- **1.5.0 was skipped:** the game goes from 1.4.0 to 1.6.0 in one step.
+- **1.5.0 migrates the database** the first time the server starts on it, and
+  older versions then refuse that file: take a backup first
+  (docs/operations.md). A save made on 1.4.0 loads with nothing lost.
+- **1.5.0 ended four gaps:** the login
+  page has the game's name (#160), the shop window has "Sell all" and no empty
+  "For sale" (#161), Escape closes every window (#162), and the page has a
+  phone's real width (#169). `document.title` and `modules/auction/windows.ts`
+  are gone. `tests/windows.test.ts` now checks the
+  engine's own window host.
+- **1.5.0 `minTiles`** is set to 29 across (#163): the outer booths are 14 tiles
+  apart, so each needs 14 and a half on its side. 40 would also halve the
+  picture at 1920 x 1080, which shows the whole rail already.
+- **1.5.0 windows scroll by themselves** when they are taller than the page, so
+  the Logbook has no height limit of its own any more.
+- **1.5.0 fixed the login buttons' colours.** The game's own (`installLoginTheme` in
+  `modules/auction/theme.ts`) stay: they are its look, not a stand-in.
+- **1.5.0 in a narrow page:** the rules card and the credits now set their
+  width, because the engine's docks give a window less than half the page.
+- **1.5.0, checked and not used here:** mana, health and bonuses to a maximum
+  (no stats module), effect layers (the game draws none of its own), and
+  sounds from out of view (`viewRadius` 44 covers the whole hall, and sounds go
+  to named players who are in it). The restore steps in docs/operations.md
+  already delete the `-wal` and `-shm` files.
+- **1.6.0 `labelOffset`** keeps the names in the hall apart (#150): every second
+  booth's name, and Vole's beside the lot, stand one line higher
+  (`tagLifted` in `modules/auction/layout.ts`).
+- **1.6.0 `mapText`** makes names 12 px and floating text 13 px (#168).
+  `aboveDark` is not set: the game has no darkness or weather.
+- **1.6.0 `uiTextScale`** is not set. The game's own cards use fixed sizes of 12 px
+  or more, and larger chat and shop windows would cover more of them (#170).
+  The count on a stack in the bag stays 10 px.
+- **1.6.0 reduced motion:** the pad glow (who is still in) and the inspect ring
+  (who leaned in) are `essential`, so players who ask their system for less
+  motion still see them. The reveal bursts, dust and lamps only decorate.
+- **1.6.0 draws windows above the HUD,** so at 390 px the chat no longer covers the
+  sealed bid and the collector's table.
+- **1.6.0 window buttons** show on touch screens: Bag, Equipment and Sound. The
+  game has no equipment, and the rules card and Logbook have no button there,
+  because they open from key bindings of the game's own.
+- **1.6.0, checked and nothing to change:** opened windows take the keyboard
+  focus (the walking keys and the bid keys work as before), no dialogue or
+  number keys here, no script uses `teleport`, and `validate` has no TW1080.
 - **Still open:** per-copy item data (the logbook workaround stands).
 
 ## Modules
@@ -188,7 +231,7 @@ approach fails a test._
 
 - **Needed for:** R33, M2 ("make the hall channel the default tab in
   the hall").
-- **In v1.4.0:** the chat client's `channel({ channel, label, slash,
+- **In v1.6.0:** the chat client's `channel({ channel, label, slash,
   color })` adds a tab, but the window always opens on All, and plain
   lines typed under All go to `local`. Nothing lets a module pick the
   open tab or where All's lines go.
@@ -222,105 +265,15 @@ approach fails a test._
   server, which sends that player's browser an event (`auction:rules`)
   to open the rules card (#98).
 
-### The login page's title
-
-- **Needed for:** a newcomer's first screen (#160).
-- **In v1.4.0:** the page and the login heading say "Flagstone"; the
-  game's `name` is not used there.
-- **What the game does:** `modules/auction/client.ts` (`ENGINE-GAP`) sets
-  `document.title` when the page loads, and the login heading copies it.
-  The engine team suggested and tested this. Remove it when the engine
-  uses the game's `name`.
-- **Status:** accepted on 2026-12-25. Not built, and not in 1.4.0.
-
-### The shop window
-
-- **Needed for:** the pawn counter, which only buys (#161).
-- **In v1.4.0:** "For sale" is shown over an empty list, and each press
-  sells or buys one item, though the intents take a count.
-- **What the game does:** nothing.
-- **Status:** accepted on 2026-12-25, buying included. Not built, and not
-  in 1.4.0.
-
-### Closing windows with Escape
-
-- **Needed for:** newcomers, who try Escape first (#162).
-- **In v1.4.0:** no window closes on Escape. A module can bind the key and
-  close its own windows; the bag and the Sound window have no browser API
-  to close them.
-- **What the game does:** `modules/auction/windows.ts` (`ENGINE-GAP`)
-  closes the newest of the game's own windows, then the shop through its
-  `shops:close` intent. Remove it when the engine does this for every
-  window.
-- **Status:** accepted on 2026-12-25. Not built, and not in 1.4.0.
-
-### The least number of tiles in view
-
-- **Needed for:** seeing the whole rail from the outer booths in windows
-  768 to 900 px high (#163).
-- **In v1.4.0:** the zoom looks only at the window's shorter side, and a
-  game has no setting for the least number of tiles to show.
-- **What the game does:** nothing. The standings and the clock board name
-  who is still in.
-- **Status:** accepted on 2026-12-25. Not built, and not in 1.4.0. Zoom
-  cannot go below 1, so a small window may still show fewer tiles than a
-  game asks for.
-
-### Name tags that run into each other
-
-- **Needed for:** reading every seat's name while all eight stand in
-  their booths, 2 tiles apart, in windows under 768 px high (#150).
-- **In v1.4.0:** a name tag is one line at a fixed place, and a client
-  module's `decorate` can change only its colour. Tags are not kept apart,
-  so two 16-letter names overlap.
-- **What the game does:** nothing in the booths. The standings list every
-  seat's name with its booth number. The Gathering spaces its seats out
-  instead (#108).
-- **Status:** reported on 2026-12-25 and accepted by the engine project;
-  the report is in #150. Not built, and in no release yet. The likely
-  shape is two fields on `Decoration`: `label` replaces the shown name (an
-  empty text hides the tag), and `labelOffset` moves it up or down in
-  screen pixels, so every second booth's tag could sit higher. The
-  renderer will not space tags out by itself.
-
-### The size of text on the map
-
-- **Needed for:** reading names and crate labels comfortably (#168).
-- **In v1.4.0:** name tags are 10 px and floating text 11 px at every
-  window size; a game has no setting for either.
-- **What the game does:** nothing. The standings name every seat with its
-  booth, and the lot board lists the crates.
-- **Status:** accepted into the engine's backlog on 2026-12-25. Not being
-  built yet, and no release is set.
-
-### The page on a phone
-
-- **Needed for:** someone who opens a link on a phone (#169). Touch play
-  is out of scope.
-- **In v1.4.0:** the page has no viewport tag, so a phone draws it 980 px
-  wide and shrinks it: 12 px text shows at about 5 px.
-- **What the game does:** nothing.
-- **Status:** accepted on 2026-12-25, planned for the release after 1.4.0.
-
-### The login screens' button colours
-
-- **Needed for:** reading the buttons on the login and character screens.
-- **In v1.4.0:** white on the default `--tw-ui-accent` is 3.08 to 1, and on
-  `--tw-ui-danger` 3.63 to 1.
-- **What the game does:** it sets its own colours through those variables
-  (`installLoginTheme` in `modules/auction/theme.ts`), 4.5 to 1 or more.
-  This is the engine's own way to theme them, so it stays.
-- **Status:** the accent colour is planned for the release after 1.4.0.
-
 ### Where the engine's windows stand in a small window
 
 - **Needed for:** the pawn counter in windows under about 1000 px wide, or
   zoomed in to 150% (#170).
-- **In v1.4.0:** the shop, the bag and the chat have fixed sizes and
+- **In v1.6.0:** the shop, the bag and the chat have fixed sizes and
   places, and no setting for either. The shop covers part of the chat and
   the standings, and at 640 x 480 part of the bag.
 - **What the game does:** it moves only its own boards
   (`modules/auction/layout.ts`).
 - **Status:** accepted into the engine's backlog on 2026-12-25 as low
-  priority, no release set. The overlap at phone size is looked at together
-  with the phone page size (#169).
+  priority, no release set. Since 1.6.0 a window is drawn above the chat,
+  so the window itself can always be read; what is under it can not.

@@ -53,7 +53,7 @@ test('R15, R22: a winner hears what the crate is worth, and that staying on the 
 
 test('R25, R36, R7: in a selling phase the match line sends a player with cargo to the counter', () => {
   expect(line({ phase: 'sell_break', cargo: 5 })).toBe("You hold 5 items. Walk east (right) to Penhallow's counter to sell.");
-  expect(line({ phase: 'sell_break', cargo: 1, atCounter: true })).toBe('Press Sell for each item.');
+  expect(line({ phase: 'sell_break', cargo: 1, atCounter: true })).toBe('Press Sell for one, or Sell all for a stack.');
   expect(line({ phase: 'last_call', cargo: 1 })).toContain('counts for nothing');
   expect(line({ phase: 'sell_break', strongboxes: 1 })).toContain('double-click');
   expect(line({ phase: 'sell_break' })).toContain('Nothing to sell');
