@@ -7,7 +7,8 @@ class FakeElement {
   className = '';
   textContent = '';
   hidden = false;
-  readonly style: Record<string, string> = {};
+  tabIndex = 0;
+  readonly style = { setProperty: (): void => {} };
   readonly dataset: Record<string, string> = {};
   readonly children: FakeElement[] = [];
   private readonly clicks: (() => void)[] = [];
@@ -17,6 +18,11 @@ class FakeElement {
   addEventListener(_type: string, listener: () => void): void {
     this.clicks.push(listener);
   }
+  setAttribute(): void {}
+  contains(): boolean {
+    return false;
+  }
+  focus(): void {}
   click(): void {
     for (const listener of this.clicks) listener();
   }
@@ -26,7 +32,9 @@ class FakeElement {
 }
 
 beforeAll(() => {
-  vi.stubGlobal('document', { createElement: () => new FakeElement(), getElementById: () => null, head: new FakeElement() });
+  vi.stubGlobal('document', { createElement: () => new FakeElement(), getElementById: () => null, head: new FakeElement(), activeElement: null });
+  vi.stubGlobal('HTMLElement', FakeElement);
+  vi.stubGlobal('MutationObserver', class { observe(): void {} disconnect(): void {} });
   vi.stubGlobal('getComputedStyle', () => ({ position: 'relative' }));
   vi.stubGlobal('ResizeObserver', class { observe(): void {} disconnect(): void {} });
 });
