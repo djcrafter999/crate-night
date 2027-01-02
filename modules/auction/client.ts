@@ -9,7 +9,7 @@ import { Record as LogbookRecord } from '../logbook/shared.ts';
 import { confirmButton } from './confirm.ts';
 import { countItems, matchLine, tableLines, TWIST_TEXT } from './guide.ts';
 import { BRASS, BRASS_LIGHT, BRASS_NUMERAL, CARD, GOLD, INK, installLoginTheme, installTheme, LOSS, MUTED, PROFIT, TWIST } from './theme.ts';
-import { BOARD_TEXT, boardPlace, lotsHeight } from './layout.ts';
+import { BOARD_TEXT, boardPlace, lotsHeight, TAG_LIFT, tagLifted } from './layout.ts';
 import {
   auctionModule,
   ClockEvent,
@@ -113,6 +113,13 @@ export const auction = defineClient(auctionModule, (ctx) => {
     void ctx.send(TalkIntent, { entity: id });
     return true;
   }, 5);
+
+  // #150: names side by side in the hall stand on two lines.
+  ctx.decorate((entity) => {
+    const at = entity.position;
+    if (ctx.map()?.id !== HALL || at === undefined) return undefined;
+    return tagLifted(at) ? { labelOffset: TAG_LIFT } : undefined;
+  });
 
   // State from the server's events.
   const tables = new Map<string, { table: string; signed: string[]; pads: number; startsAt: number | null; fillsAt: number | null; full: boolean; regulars: string[] }>();

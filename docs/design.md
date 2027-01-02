@@ -501,7 +501,9 @@ nights). Settings are in `docs/engine-notes.md`.
   and the shop included (the engine does this). If the sealed bid's window was
   closed, its keys (-, = and B) first open it again.
 - **View:** a window at least 928 px wide shows 29 tiles or more across, so
-  every booth sees the whole rail (`minTiles` in `flagstone.config.ts`).
+  every booth sees the whole rail (`minTiles` in `flagstone.config.ts`). Names
+  on the map are 12 px high. Every second booth's name stands a line higher, so
+  that two 16-letter names side by side can both be read.
 - **Engine panels:** the bag (I) for checking cargo; the shop window
   for the pawnbroker; chat, with the Hall tab (`/h`); the Sound window (O).
 - **Commands:** `/leave`, `/logbook`, `/title <name>`, `/rules`.

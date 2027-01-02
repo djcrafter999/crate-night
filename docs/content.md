@@ -411,8 +411,8 @@ reader when found and in the Logbook afterwards.
 | `crate-night:p_splinters` | Burst of brown wood chips, gravity down | Reveal, bands good, wash, loss | M2 |
 | `crate-night:p_jackpot` | Gold sparkle, additive blend, rising | Reveal, band jackpot | M2 |
 | `crate-night:p_dud` | Grey puff, slow | Reveal, band disaster | M2 |
-| `crate-night:p_pad_glow` | Soft warm glow attached to a seat that is in the lot | While in during Clock | M2 |
-| `crate-night:p_inspect` | Small ring of motes over a crate being inspected (seen by all: everyone knows who leaned in, not what they heard) | Inspect | M2 |
+| `crate-night:p_pad_glow` | Soft warm glow attached to a seat that is in the lot; shown with reduced motion too | While in during Clock | M2 |
+| `crate-night:p_inspect` | Small ring of motes over a crate being inspected (seen by all: everyone knows who leaned in, not what they heard); shown with reduced motion too | Inspect | M2 |
 | `crate-night:p_dust` | Slow drifting dust, steady emitter | Dock floor | M2 |
 | `crate-night:p_lamp` | Lamp flicker motes, steady | Quay lamps | M5 |
 

@@ -30,6 +30,23 @@ export function boardPlace(windowWidth: number, corner: { readonly right: number
   return beside >= BOARD_TEXT_MIN ? { left, top: GAP, text: beside } : { left: null, top: corner.bottom + GAP, text };
 }
 
+/** How far a lifted name tag moves up, in px: one line of `mapText.names` (flagstone.config.ts) with its outline. */
+export const TAG_LIFT = 16;
+/** The rail's pads and the tiles behind them, and the first booth's column (map-scripts/hall.ts). */
+const BOOTH_ROWS: readonly number[] = [9, 10];
+const FIRST_BOOTH = 14;
+/** Vole's lectern, 3 tiles from the lot stand. */
+const LECTERN = { x: 18, y: 7 };
+/**
+ * Name tags in the hall that go one line up, so that names side by side stay apart (#150): every second booth's, and
+ * Vole's beside the lot.
+ */
+export function tagLifted(at: { readonly x: number; readonly y: number }): boolean {
+  const [x, y] = [Math.round(at.x), Math.round(at.y)];
+  if (x === LECTERN.x && y === LECTERN.y) return true;
+  return BOOTH_ROWS.includes(y) && x > FIRST_BOOTH && x <= FIRST_BOOTH + 14 && (x - FIRST_BOOTH) % 4 === 2;
+}
+
 /** Under this width the clock board and a note at the left do not fit side by side, so a found note always opens at the right. */
 export const NARROW = 1040;
 /** A found note is never lower than this: about four lines, and it scrolls. */

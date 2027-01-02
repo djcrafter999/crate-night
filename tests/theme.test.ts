@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest';
-import { BOARD_FRAME, boardPlace, GAP, lotsHeight, notePlace } from '../modules/auction/layout.ts';
+import { BOOTH_X } from '../map-scripts/hall.ts';
+import { BOARD_FRAME, boardPlace, GAP, lotsHeight, notePlace, TAG_LIFT, tagLifted } from '../modules/auction/layout.ts';
 import { GOLD, INK, LOGIN_BUTTON, LOSS, MUTED, PAPER, PROFIT, TWIST } from '../modules/auction/theme.ts';
 
 const luminance = (hex: string): number => {
@@ -52,4 +53,18 @@ test('#170: the lot board gives its height to the windows above it, and goes whe
   expect(lotsHeight(480, [304], 84)).toBe(50);
   expect(lotsHeight(480, [304], 110)).toBe(0);
   expect(lotsHeight(360, [304])).toBe(0);
+});
+
+test('#150: no two names side by side in the hall are on one line, the longest ones too', () => {
+  const lifted = (x: number, y: number) => tagLifted({ x, y });
+  // Booths are 2 tiles apart; on their pad and behind it.
+  for (const y of [9, 10]) expect(BOOTH_X.map((x) => lifted(x, y))).toEqual([false, true, false, true, false, true, false, true]);
+  // The next name on the same line is 4 tiles away: 16 letters at 12 px, 0.61 em each, in a window with the smallest zoom.
+  expect(4 * 32).toBeGreaterThan(16 * 12 * 0.61);
+  expect(TAG_LIFT).toBeGreaterThanOrEqual(12 + 3);
+  // Vole beside the lot on the stage.
+  expect(lifted(18, 7)).toBe(true);
+  expect(lifted(21, 7)).toBe(false);
+  // Anywhere else names stay where they are.
+  for (const [x, y] of [[13, 9], [15, 9], [30, 9], [16, 16], [16, 8]] as const) expect(lifted(x, y), `${x}, ${y}`).toBe(false);
 });

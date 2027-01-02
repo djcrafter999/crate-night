@@ -17,6 +17,8 @@ export default defineGame({
   viewRadius: 44,
   // The booths' rail is 15 tiles wide: with 29 across, booth 1 and booth 8 see each other wherever the window has room for it (#163).
   minTiles: { across: 29 },
+  // Names and the lots' labels are as large as the text on the cards (#168); modules/auction/layout.ts keeps them apart.
+  mapText: { names: 12, floating: 13 },
   // Players arrive on Gullet Quay and sign there; each match plays in its own hall copy (R1, R4).
   startMap: 'crate-night:quay',
   startPosition: { x: 20, y: 9 },
